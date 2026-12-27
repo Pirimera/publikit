@@ -6,6 +6,7 @@ import { json, libraries } from './workspace.mjs';
 import { publicRepository, source } from './project.mjs';
 import { checkDistribution, commonVersion } from './versions.mjs';
 import { inspectArchive } from './archive.mjs';
+import { releasePlan } from './release-waves.mjs';
 
 const digest = (text) => createHash('sha256').update(text).digest('hex');
 
@@ -14,29 +15,32 @@ export function review(directory) {
   const index = json(join(directory, 'artifacts.json'));
   const manifests = libraries();
   const version = commonVersion(manifests);
+  const plan = releasePlan([...manifests.values()]);
   assert.match(version, /-beta\.\d+$/, 'Only beta candidates are supported');
   assert.equal(report.version, version);
   assert.equal(report.checks, 'passed');
   assert.equal(report.published, false);
   assert.deepEqual(report.source, source(), 'Review requires the original checkout');
-  assert.equal(report.packages.length, manifests.size);
-  assert.equal(index.length, manifests.size);
+  for (const rows of [report.packages, index]) {
+    assert.deepEqual(rows.map((row) => row.name), [...plan.keys()], 'Unexpected release order');
+  }
   const matrix = report.consumers.map(({ manager, optional, types, cli, schema, browser }) => {
     assert(types && cli && schema && browser, 'Missing consumer evidence');
     return manager + (optional ? '-extended' : '-core');
   });
   assert.deepEqual(matrix.sort(), ['bun-core', 'bun-extended', 'npm-core', 'npm-extended']);
 
-  const expected = new Set(manifests.keys());
-  const packages = index.map(({ name, file, integrity, ...item }) => {
-    assert(expected.delete(name), 'Unexpected or duplicate package ' + name);
+  const archived = [];
+  const packages = index.map(({ name, file, integrity, ...item }, position) => {
+    const { wave, requires } = plan.get(name);
     assert.equal(item.version, version);
     assert.equal(file, 'publikit-' + basename(name) + '-' + version + '.tgz');
     const path = join(directory, file);
     assert(lstatSync(path).isFile(), 'Expected a regular archive');
     const sha512 = 'sha512-' + createHash('sha512').update(readFileSync(path)).digest('base64');
     assert.equal(sha512, integrity, name + ' integrity mismatch');
-    const row = report.packages.find((p) => p.name === name);
+    const row = report.packages[position];
+    assert.deepEqual(row.requires, requires, name + ' dependency mismatch');
     assert.equal(row?.integrity, integrity);
     assert.equal(row.archive, file);
     assert.equal(row.version, version);
@@ -47,20 +51,31 @@ export function review(directory) {
     assert.deepEqual(archive.manifest, row.manifest);
     assert.equal(archive.manifest.name, name);
     checkDistribution(archive.manifest, manifests, version);
+    archived.push(archive.manifest);
     const held = Boolean(archive.manifest.private);
     assert.equal(row.held, held);
     assert.equal(item.private, held);
     assert.deepEqual(row.holdReasons, item.holdReasons);
     assert.equal(held, row.holdReasons.length > 0);
     if (!held) assert.deepEqual(archive.manifest.publishConfig, { access: 'public', tag: 'beta' });
-    return { name, file, sha512, held, reasons: row.holdReasons };
+    return { wave, name, file, sha512, held, reasons: row.holdReasons };
   });
+  assert.deepEqual([...releasePlan(archived)], [...plan], 'Archive dependencies differ from source');
   assert.deepEqual(readdirSync(directory).filter((file) => file.endsWith('.tgz')).sort(),
     packages.map((pkg) => pkg.file).sort());
   return { source: report.source, version, tag: 'beta', packages };
 }
 
-export function checkApproval(summary, approval, commit) {
+async function readRegistry(name) {
+  const response = await fetch('https://registry.npmjs.org/' + name, {
+    signal: AbortSignal.timeout(20000),
+    redirect: 'error',
+  });
+  assert(response.ok, name + ' registry HTTP ' + response.status);
+  return response.json();
+}
+
+export async function checkApproval(summary, approval, commit, read = readRegistry) {
   const { version, tag, packages, source: origin } = summary;
   assert.match(commit, /^[0-9a-f]{40}$/);
   assert.equal(origin.commit, commit, 'Commit changed');
@@ -69,12 +84,26 @@ export function checkApproval(summary, approval, commit) {
   assert.equal(approval.version, version, 'Version changed');
   assert.equal(approval.tag, tag, 'Tag changed');
   assert.equal(tag, 'beta');
+  const plan = releasePlan([...libraries().values()]);
+  assert.deepEqual(packages.map(({ name, wave }) => [name, wave]),
+    [...plan].map(([name, { wave }]) => [name, wave]), 'Unexpected review membership or order');
+  const selected = packages.filter((pkg) => pkg.wave === approval.wave);
+  assert(selected.length, 'Unknown wave');
   const names = approval.packages.split(',').map((name) => name.trim());
-  const selected = packages.filter((pkg) => names.includes(pkg.name));
-  assert(names.length && names.every(Boolean), 'Empty approval');
-  assert.deepEqual(selected.map((pkg) => pkg.name), names, 'Unknown, duplicate or unordered package');
-  assert(selected.every((pkg) => !pkg.held && pkg.reasons.length === 0), 'Private package selected');
+  assert.deepEqual(names, selected.map((pkg) => pkg.name), 'Approve exactly one complete wave in review order');
+  const previous = packages.slice(0, packages.indexOf(selected[0]));
+  assert([...previous, ...selected].every((pkg) => pkg.held === false && pkg.reasons.length === 0),
+    'Private package in selected or earlier wave');
   assert.equal(approval.digest, digest(serialize(summary)), 'Archive review digest changed');
+  for (const { name, sha512 } of previous) {
+    const metadata = await read(name);
+    const published = metadata.versions?.[version];
+    assert.equal(metadata.name, name);
+    assert.equal(metadata['dist-tags']?.beta, version, name + ' missing previous beta');
+    assert.equal(published?.name, name);
+    assert.equal(published.version, version);
+    assert.equal(published.dist?.integrity, sha512, name + ' previous archive mismatch');
+  }
   return selected;
 }
 
@@ -89,12 +118,16 @@ if (import.meta.main) {
   const file = join(directory, 'review.json');
   if (mode === 'prepare') {
     writeFileSync(file, text);
-    console.log('Review SHA-256:', digest(text));
-    console.log('Packages eligible for approval:', summary.packages.filter((p) => !p.held).map((p) => p.name));
+    console.log('Review SHA-256:', digest(text), '\n');
+    for (const [wave, rows] of Object.entries(Object.groupBy(summary.packages, (pkg) => pkg.wave))) {
+      console.log('Wave', wave, '·', rows.filter((pkg) => pkg.held).length, 'held\n');
+      console.log('    ' + rows.map((pkg) => pkg.name).join(',') + '\n');
+    }
   } else {
     assert.equal(readFileSync(file, 'utf8'), text, 'Review file changed');
     assert(publicRepository, 'Source verification pending');
-    const selected = checkApproval(summary, {
+    const selected = await checkApproval(summary, {
+      wave: process.env.RELEASE_WAVE,
       version: process.env.RELEASE_VERSION,
       tag: process.env.RELEASE_TAG,
       packages: process.env.RELEASE_PACKAGES,

@@ -20,14 +20,22 @@ node scripts/test-journal.mjs --artifacts <directory>
 node scripts/review-release.mjs prepare <directory>
 ```
 
-Review the tested commit, installation matrix, registry observations and dry-run reports in `report.json`. Compare `artifacts.json` with the contents of each archive. The last command reads the actual tarballs, verifies the SHA-512 values, inspects the manifests and writes a separate `review.json` containing the source, release version, tag, ordered package names, holds and archive digests. Inspect that file and record its SHA-256. A local dirty checkout can generate evidence but cannot pass approval.
+Review the tested commit, installation matrix, registry observations and dry-run reports in `report.json`. Compare `artifacts.json` with the contents of each archive. The last command reads the actual tarballs, verifies the SHA-512 values, inspects the manifests and writes a separate `review.json` containing the source, release version, tag, waves, ordered package names, holds and archive digests. Inspect that file and record its SHA-256. A local dirty checkout can generate evidence but cannot pass approval.
+
+## Review one wave
+
+The [release plan](../scripts/release-waves.mjs) assigns each library to one wave. A contains the eight core libraries and tools, B the eight application components and C the four specialized packages. The packer computes the order within each wave from dependencies, peers and optional dependencies. A dependency on a later wave stops the build. The reviewer checks the order and dependency graph against both source and packaged manifests.
+
+Choose a single wave. Copy its complete list of scoped package names in order from the review output. Confirm the names against the reviewed file before submitting the manual check. The digest covers all three waves. A change to any archive requires another review. Never remove a held package from the list to make a wave pass.
+
+For B and C the verifier reads the public npm registry for every earlier package. Its name, exact version, beta tag and SHA-512 integrity must match the same review. Missing or unavailable registry evidence stops verification. Check the previous wave's installation results separately before proceeding. A successful verification performs no registry writes.
 
 ## Automation and approval
 
 - [CI](../.github/workflows/ci.yml) runs package and source checks. [Website](../.github/workflows/website.yml) builds and tests the site. Neither deploys it.
 - [Release check](../.github/workflows/release-check.yml) tests one set of archives with npm, Bun, the installed CLI and Field Journal. Only main branch runs retain the evidence for manual review. Review the run summary and download its artifact within seven days.
-- [Verify release approval](../.github/workflows/release.yml) runs manually on main. Supply the successful release-check run ID, exact version, approved comma-separated package names in review order, beta tag and reviewed SHA-256. The digest covers every archive SHA-512 in the set. The job rejects a different commit, an unexpected workflow, a private package, a changed file or a mismatched selection.
+- [Verify release approval](../.github/workflows/release.yml) runs manually on main. Supply the latest release-check run ID, exact version, wave, comma-separated package names in review order, beta tag and reviewed SHA-256. CI, Website and Release check must each have a successful latest main push or manual run for the current head. Use the artifact from the latest attempt of that release check. A newer failed or unfinished run blocks verification.
 
-These workflows have read-only repository permissions. They do not publish to npm, create tags or deploy the website. The approval check remains closed until the public repository metadata is verified. Future publication requires a separately reviewed protected release environment and an explicit decision for each group.
+These workflows have read-only repository permissions. They do not publish to npm, create tags or deploy the website. Approval requires both public visibility reported by GitHub and the verified repository metadata in the checkout. Future publication requires a separately reviewed protected release environment and an explicit decision for each group.
 
 Before publishing, verify the private reporting channel, scope access, package history, selected version, dependency order and rollback plan. If the registry has no active package, a missing record cannot establish that a version has never been used. Review the [npm unpublish rules](https://docs.npmjs.com/policies/unpublish/). Stop the group on failure and check registry state before retrying. Never reuse a published version.

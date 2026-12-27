@@ -37,8 +37,7 @@ jobs:
           node scripts/test-catalog.mjs --artifacts "$dir"
           bun run build
           node scripts/test-journal.mjs --artifacts "$dir"
-          node scripts/review-release.mjs prepare "$dir"
-          sha256sum "$dir/review.json" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/review-release.mjs prepare "$dir" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "CANDIDATE=$dir" >> "$GITHUB_ENV"
       - name: Retain the review and its exact inputs
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

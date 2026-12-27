@@ -10,7 +10,8 @@ import { createCatalog } from './catalog/index.mjs';
 import { compile } from './compile.mjs';
 import { checkProjectLinks, checkPublicDirectory, publicRepository } from './project.mjs';
 import { checkGrant, externalSection } from './licenses.mjs';
-import { json, libraries, packages, publicationOrder, repo, run } from './workspace.mjs';
+import { json, libraries, packages, repo, run } from './workspace.mjs';
+import { releasePlan } from './release-waves.mjs';
 
 import { themeForStyles } from '../packages/cli/lib/styles.mjs';
 
@@ -134,14 +135,14 @@ export function releaseHolds(pkg, requires, built) {
 export function buildArchives(scratch) {
   verifyInventory(workspaceInventory());
   const manifests = libraries();
-  const order = publicationOrder([...manifests.values()]);
+  const order = releasePlan([...manifests.values()]);
   const stage = mkdtempSync(join(tmpdir(), 'publikit-pack-'));
   const result = new Map();
   const pins = manifests.get('@publikit/ui').dependencies;
   try {
     compile(manifests, stage);
     const writeCatalog = createCatalog(manifests);
-    for (const [name, requires] of order) {
+    for (const [name, { requires }] of order) {
       const local = manifests.get(name);
       const folder = basename(name);
       const dir = join(packages, folder);
@@ -183,7 +184,7 @@ export function buildArchives(scratch) {
       }
       result.set(name, { name, requires, local, archive, path, holdReasons });
     }
-    assert.deepEqual(publicationOrder([...result.values()].map((row) => row.archive.manifest)), order);
+    assert.deepEqual([...releasePlan([...result.values()].map((row) => row.archive.manifest))], [...order]);
     return result;
   } finally {
     rmSync(stage, { recursive: true, force: true, maxRetries: 3 });

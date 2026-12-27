@@ -73,7 +73,7 @@ charting and language decoder out of default UI bundles.
 | Named stories and recipes in `catalog/` | Live previews, copyable files, CLI recipes and example tests |
 | Task guides in `docs/` and technical notes beside the owning package | Localized documentation with stable API identifiers |
 | `skills/publikit/SKILL.md` and its references | The skill distributed with the CLI |
-| Package manifests and the lockfile | Dependency order, style imports, staged manifests and release inventory |
+| Package manifests, lockfile and [release waves](./scripts/release-waves.mjs) | Dependency order, style imports, staged manifests and release inventory. Wave membership only affects release order. |
 
 A demo has one stable identifier across the website, CLI and tests. Adding a
 component means exporting its types, covering its behaviour, recording usage
@@ -107,9 +107,9 @@ directions, both themes and narrow screens.
   Verify optional peers present and absent, CSS output, copied examples and
   report rendering. Check that the installed files contain the required licenses
   and notices.
-- The local packer sets a common candidate version and pins internal dependencies.
-  The standalone release process will use Changesets and read the common version
-  from package manifests. Keep the schema version separate from the npm version.
+- Changesets versions the libraries together. The packer reads the common version
+  from package manifests and pins internal dependencies. Keep the schema version
+  separate from the npm version.
 - Build each candidate once. Record source commit, archive contents, SHA-512,
   dependencies and registry tags. A separate, explicitly approved workflow may
   publish only reviewed archives in dependency order. Verify their digests and

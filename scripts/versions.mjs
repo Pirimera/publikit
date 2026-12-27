@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { json, libraries, publicationOrder, repo, run } from './workspace.mjs';
+import { json, libraries, repo, run } from './workspace.mjs';
+import { releasePlan } from './release-waves.mjs';
 
 const config = json(join(repo, '.changeset/config.json'));
 const journalPath = join(repo, 'examples/field-journal/package.json');
@@ -29,7 +30,7 @@ export function commonVersion(manifests, settings = config) {
       }
     }
   }
-  publicationOrder([...manifests.values()]);
+  releasePlan([...manifests.values()]);
   return version;
 }
 
