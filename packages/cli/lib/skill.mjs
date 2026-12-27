@@ -10,9 +10,9 @@ const stat = (path) => lstatSync(path, { throwIfNoEntry: false });
 const normalize = (text) => text.replaceAll('\r\n', '\n');
 const stamp = (version, body) => createHash('sha256').update(version + '\n' + body).digest('hex');
 
-function installedHere(root) {
+export function installedHere(root) {
   const manifest = join(root, 'package.json');
-  if (!stat(manifest)?.isFile()) throw failure('MISSING_PROJECT', 'Run from the project containing package.json');
+  if (!stat(manifest)?.isFile()) return false;
   const host = JSON.parse(readFileSync(manifest, 'utf8').replace(/^\uFEFF/, ''));
   const name = '@publikit/cli';
   if (!host.dependencies?.[name] && !host.devDependencies?.[name]) return false;
@@ -24,12 +24,13 @@ function installedHere(root) {
   }
 }
 
-function bundled(root) {
+function bundled(root, source) {
+  if (!stat(join(root, 'package.json'))?.isFile()) throw failure('MISSING_PROJECT', 'Run from the project containing package.json');
   if (!installedHere(root))
     throw failure('LOCAL_CLI_REQUIRED', 'Declare @publikit/cli in this project and run its installed binary');
   const { version } = JSON.parse(readFileSync(join(cli, 'package.json'), 'utf8'));
-  const path = join(cli, 'skills/publikit/SKILL.md');
-  if (!stat(path)?.isFile()) throw failure('MISSING_SKILL', 'Use a packaged CLI with its bundled skill');
+  const path = source ?? join(cli, 'skills/publikit/SKILL.md');
+  if (!stat(path)?.isFile()) throw failure('MISSING_SKILL', 'Restore the skill for this CLI installation', path);
   const body = normalize(readFileSync(path, 'utf8'));
   return { version, content: body + '\n<!-- publikit-skill ' + version + ' ' + stamp(version, body) + ' -->\n' };
 }
@@ -50,9 +51,9 @@ function current(root, create) {
   return normalize(readFileSync(target, 'utf8'));
 }
 
-export function manageSkill(project, action) {
+export function manageSkill(project, action, source) {
   const root = realpathSync(project);
-  const { version, content } = bundled(root);
+  const { version, content } = bundled(root, source);
   const previous = current(root, action === 'install');
   const result = { action, file, version, changed: false };
   if (previous === content) return result;

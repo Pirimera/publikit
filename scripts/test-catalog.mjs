@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { mkdirSync, mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { installConsumer, installNpm } from './baseline/consumer.mjs';
@@ -36,6 +36,7 @@ try {
   );
   const require = createRequire(join(dir, 'package.json'));
   const cli = join(dir, 'node_modules/@publikit/cli');
+  assert(!existsSync(join(cli, 'workspace.mjs')), 'Archive must not load a checkout adapter');
   assert.equal(
     readFileSync(join(cli, 'skills/publikit/SKILL.md'), 'utf8'),
     readFileSync(join(repo, 'skills/publikit/SKILL.md'), 'utf8'),

@@ -16,15 +16,30 @@ const text = {
     'Açılır öğelerin de devralması için belgeye lang ve dir ekleyin. Etiketleri UiLabelsProvider ile çevirin. Tab, yön tuşları ve Escape ile deneyin. İki okuma yönünde de pencere kapandığında odağı kontrol edin.',
     'اضبط lang وdir على المستند كي ترثهما النوافذ. مرّر الترجمات عبر UiLabelsProvider. جرّب Tab والأسهم وEscape وتحقّق من موضع التركيز عند إغلاق الحوار بالاتجاهين.',
   ],
+  skillTitle: [
+    'Set up the project skill',
+    'Proje skill’ini kurun',
+    'إعداد مهارة المشروع',
+  ],
+  installSkill: [
+    'Run these commands in the package that lists @publikit/cli directly in dependencies or devDependencies. In a monorepo, use the root only if it declares the CLI itself. Otherwise, change to the package that does. Run the second command in CI to check the skill’s contents and version.',
+    'Komutları @publikit/cli paketini doğrudan dependencies veya devDependencies altında tanımlayan dizinde çalıştırın. Monorepo kökünde bu tanım yoksa ilgili alt pakete geçin. Skill içeriğini ve sürümünü doğrulamak için ikinci komutu CI’da çalıştırın.',
+    'نفّذ الأوامر في مجلد الحزمة التي تُدرج ‎@publikit/cli‎ مباشرة ضمن dependencies أو devDependencies. في المستودع الموحّد، استخدم المجلد الرئيسي فقط إذا كان يعلن هذه التبعية، وإلا فانتقل إلى الحزمة الفرعية التي تعلنها. شغّل الأمر الثاني في بيئة التكامل المستمر للتحقق من محتوى المهارة وإصدارها.',
+  ],
+  updateSkill: [
+    'After upgrading the CLI, update the skill. If you edited the installed file, review your changes first. The CLI preserves local edits.',
+    'CLI sürümünü yükselttikten sonra skill’i güncelleyin. Kurulu dosyayı düzenlediyseniz önce değişikliklerinizi gözden geçirin. CLI yerel değişikliklerinizi korur.',
+    'بعد ترقية الأداة، حدّث المهارة. إذا عدّلت الملف المثبّت، فراجع تغييراتك أولًا. تحتفظ الأداة بالتعديلات المحلية.',
+  ],
   inspect: [
-    'Use the CLI in a project with matching local archives. Ask the Publikit Skill to inspect the installed version. Search by task, inspect the chosen export, then read its recipe and verify it before editing.',
-    'CLI’ı eşleşen yerel arşivlerin kurulu olduğu bir projede çalıştırın. Publikit Skill ile kurulu sürümü inceleyin. Göreve göre arayın, seçtiğiniz bileşenin API’sini ve tarifini okuyun, değiştirmeden önce doğrulayın.',
-    'استخدم CLI في مشروع ثُبّتت فيه أرشيفات متطابقة. اطلب من Publikit Skill فحص الإصدار المثبّت. ابحث بالمهمة وافحص المكوّن واقرأ وصفته وتحقّق منها قبل التعديل.',
+    'Use the local CLI to check the installed version. Search by task, inspect the chosen export, then read its recipe and verify it before editing.',
+    'Yerel CLI ile kurulu sürümü inceleyin. Göreve göre arayın, seçtiğiniz bileşenin API’sini ve tarifini okuyun, değiştirmeden önce doğrulayın.',
+    'استخدم الأداة المحلية لفحص الإصدار المثبّت. ابحث بالمهمة وافحص المكوّن واقرأ وصفته وتحقّق منها قبل التعديل.',
   ],
   grant: [
-    'Create a session with createPublikitAgent. Register the visible control, expose only the required state and validate arguments before running an action. Check the resulting state, handle refusals and dispose the session on exit.',
-    'createPublikitAgent ile oturum başlatın. Görünür bileşeni kaydedin, yalnızca gerekli durumu paylaşın ve eylem öncesinde argümanları doğrulayın. Sonucu kontrol edin, reddedilen istekleri ele alın ve çıkışta oturumu kapatın.',
-    'أنشئ جلسة باستخدام createPublikitAgent. سجّل المكوّن المرئي واكشف الحالة اللازمة فقط وتحقّق من الوسائط قبل التنفيذ. راجع النتيجة وعالج الرفض وأنهِ الجلسة عند الخروج.',
+    'Installing the skill grants no runtime access. With explicit permission from the host, start a session with createPublikitAgent. Register the visible control and share only the required state. Check permissions and arguments before each action, verify the result and dispose the session on exit.',
+    'Skill kurulumu uygulamaya erişim izni vermez. Uygulama açıkça izin verdiğinde createPublikitAgent ile oturum başlatın. Görünür bileşeni kaydedin ve yalnızca gerekli durumu paylaşın. Her eylemden önce yetkileri ve argümanları doğrulayın, sonucu kontrol edin ve çıkışta oturumu kapatın.',
+    'لا يمنح تثبيت المهارة صلاحية الوصول إلى التطبيق أثناء التشغيل. بعد الحصول على إذن صريح من التطبيق، أنشئ جلسة باستخدام createPublikitAgent. سجّل المكوّن المرئي وشارك الحالة اللازمة فقط. تحقّق من الصلاحيات والوسائط قبل كل إجراء، وراجع النتيجة وأنهِ الجلسة عند الخروج.',
   ],
   schema: [
     'Define the allowed sections and source identifiers before requesting a layout. Keep records and totals in the application. Validate the schema version and each reference before passing a layout to ReportView.',

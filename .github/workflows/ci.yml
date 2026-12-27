@@ -28,6 +28,7 @@ jobs:
       - run: bun run boundaries
       - run: bun run licenses
       - run: bun run test:contracts
+      - run: bun run test:workspace
       - run: bun run typecheck
       - run: bun run lint
       - run: bun run test

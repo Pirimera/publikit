@@ -1,6 +1,7 @@
+import { existsSync } from 'node:fs';
 import { createFiles, failure } from './files.mjs';
 import { doctor, project, readExample } from './project.mjs';
-import { manageSkill } from './skill.mjs';
+import { installedHere, manageSkill } from './skill.mjs';
 import { stylesheet, themeForStyles } from './styles.mjs';
 
 const commands = ['info', 'search', 'inspect', 'recipe', 'styles', 'doctor', 'verify', 'skill'];
@@ -72,8 +73,13 @@ function parse(argv) {
 export async function execute(root, argv) {
   const { command, params, write, output } = parse(argv);
   if (!command) return { commands, skill: skillActions };
-  if (command === 'skill') return manageSkill(root, params[0]);
-  const ctx = project(root);
+  // Only the CLI's own checkout can supply the source adapter. Never discover
+  // executable code by walking a consuming project's directories.
+  const workspace = existsSync(new URL('../workspace.mjs', import.meta.url)) ? await import('../workspace.mjs') : null;
+  if (command === 'skill') return manageSkill(root, params[0], workspace?.skill);
+  const catalogs = workspace && !['info', 'styles'].includes(command) && installedHere(root)
+    ? await workspace.workspaceCatalog() : null;
+  const ctx = project(root, catalogs);
   const requested = params.length ? params : [...ctx.manifests.keys()];
   if (command === 'info') return ctx.info;
   if (command === 'doctor') {

@@ -77,6 +77,18 @@ async function inspect(page, lang, route, mobile) {
     if (route === docs) await page.locator('.lab .controls-right [aria-expanded]').click();
     else await expect(page.locator('#ui-button-1 .doc-sample button').first()).toBeVisible();
   }
+  if (route === 'docs/agents/') {
+    const section = page.locator('#cli');
+    const titles = { en: 'Set up the project skill', tr: 'Proje skill’ini kurun', ar: 'إعداد مهارة المشروع' };
+    await expect(section.locator('h2')).toHaveText(titles[lang]);
+    for (const term of ['@publikit/cli', 'dependencies', 'devDependencies']) {
+      await expect(section.locator('p').first()).toContainText(term);
+    }
+    await expect(page.locator('.toc a[href="#cli"]')).toHaveText(titles[lang]);
+    const examples = section.locator('pre[dir="ltr"] code');
+    await expect(examples.nth(0)).toHaveText('publikit skill install\npublikit skill check --json');
+    await expect(examples.nth(1)).toHaveText('publikit skill update');
+  }
   if (route === docs) {
     await expect(page.locator('pre code').first()).toContainText('locale="' + lang + '"');
     await expect(page.locator('.source pre')).toHaveAttribute('dir', 'ltr');

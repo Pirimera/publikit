@@ -46,7 +46,13 @@ const tokens = `/* Override just the primary action and focus ring. */
 </>}
 {page === 'agents' && <>
   <section class="manual" id="cli">
-    <h2>CLI &amp; Skill</h2>
+    <h2>{guide(lang, 'skillTitle')}</h2>
+    <p>{guide(lang, 'installSkill')}</p>
+    <Snippet t={t} name="CLI" code={`publikit skill install
+publikit skill check --json`} />
+    <p>{guide(lang, 'updateSkill')}</p>
+    <Snippet t={t} name="CLI" code="publikit skill update" />
+    <h3>CLI</h3>
     <p>{guide(lang,'inspect')}</p>
     <Snippet t={t} name="CLI" code={`publikit info
 publikit search "filtered list"

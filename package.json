@@ -34,6 +34,7 @@
     "licenses": "node scripts/licenses.mjs",
     "lint": "eslint . --max-warnings 0",
     "test:catalog": "OPENUI_TELEMETRY_DISABLED=1 node scripts/test-catalog.mjs",
+    "test:workspace": "OPENUI_TELEMETRY_DISABLED=1 node scripts/test-workspace.mjs",
     "test:journal": "OPENUI_TELEMETRY_DISABLED=1 node scripts/test-journal.mjs",
     "test:site": "OPENUI_TELEMETRY_DISABLED=1 bun run --cwd apps/web test:site && OPENUI_TELEMETRY_DISABLED=1 bun run --cwd apps/web test:dev",
     "test:previews": "OPENUI_TELEMETRY_DISABLED=1 node scripts/test-themes.mjs && OPENUI_TELEMETRY_DISABLED=1 node scripts/test-agent.mjs && OPENUI_TELEMETRY_DISABLED=1 node scripts/test-generate.mjs",

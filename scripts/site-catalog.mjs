@@ -1,24 +1,12 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { libraries, repo } from './workspace.mjs';
-import { createCatalog } from './catalog/index.mjs';
+import { repo } from './workspace.mjs';
+import { sourceCatalog } from './catalog/in-memory.mjs';
 import { buildDemoIndex } from './catalog/demo-index.ts';
-import { releaseManifest } from './pack.mjs';
 
-// The archive writer and site share a producer. Collect examples in memory so
-// building the site needs neither a registry nor an installation of release tarballs.
 export function siteCatalog() {
-  const manifests = libraries();
-  const packages = [];
-  const sources = {};
-  const build = createCatalog(manifests, (_, file, code) => {
-    if (file === 'publikit.manifest.json') packages.push(JSON.parse(code));
-    if (!file.startsWith('docs/examples/')) return;
-    const [, , id, name] = file.split('/');
-    (sources[id] ??= {})[name] = code;
-  });
-  for (const pkg of manifests.values()) build(null, releaseManifest(pkg, true));
+  const { packages, sources } = sourceCatalog();
   const index = buildDemoIndex();
   const demos = Object.entries(index).map(([id, info]) => {
     assert.match(id, /^[a-z0-9-]+\/[a-z0-9-]+$/);

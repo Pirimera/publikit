@@ -8,6 +8,7 @@ import { en } from '../content/en';
 import { tr } from '../content/tr';
 import { ar } from '../content/ar';
 import { labels } from '../content/website';
+import { guide } from '../content/guides';
 import { navigation } from '../navigation';
 import Showcase from '../Showcase.astro';
 import Header from '../Header';
@@ -48,7 +49,7 @@ const anchors = item ? {
   ...Object.fromEntries(item.examples.map(e => [e.id, e.story])),
   api: t.props,
 }
-  : page === 'agents' ? { cli: 'CLI & Skill', actions: w.agent }
+  : page === 'agents' ? { cli: guide(lang, 'skillTitle'), actions: w.agent }
   : page === 'generative' ? { report: 'ReportView', stream: w.generate }
   : { setup: t.setup, theme: w.themeShort, accessibility: w.accessShort, catalog: w.catalog, packages: w.packages };
 const paths = ['docs','agents','generative'] as const;

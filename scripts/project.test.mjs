@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { checkLicense, inventory, verifyInventory } from './license-inventory.mjs';
 import { archiveNotices, notice } from './notices.mjs';
 import { clientPackage, verifyAssets } from './site-notices.mjs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import test from 'node:test';
 import { checkProjectLinks, checkoutState, hasAppReference } from './project.mjs';
 import { checkProjectLicenses, externalLicenses, externalRows, externalSection } from './licenses.mjs';
@@ -195,6 +195,65 @@ test('workspace tools and direct dependencies resolve inside this installation',
 
 test('the locked installation has no automatic third-party script grants', () => {
   assert.deepEqual(json(join(repo, 'package.json')).trustedDependencies, []);
+});
+
+const skills = ['.agents/skills/publikit-development', '.agents/skills/ui-sdk', 'skills/publikit'];
+const markdown = (path) => readFileSync(join(repo, path), 'utf8').replaceAll('\r\n', '\n');
+
+test('each skill declares its directory name and a usable description', () => {
+  for (const dir of skills) {
+    const text = markdown(dir + '/SKILL.md');
+    const block = /^---\n([\s\S]*?)\n---\n/.exec(text);
+    assert(block, dir);
+    const header = block[1];
+    const fields = (key) => header.split('\n').filter((line) => line.startsWith(key + ':'));
+    assert.deepEqual(fields('name'), ['name: ' + posix.basename(dir)]);
+    const description = fields('description');
+    assert.equal(description.length, 1, dir);
+    assert.match(description[0], /^description: \S.{0,1023}$/, dir);
+    assert.match(text.slice(block[0].length), /^# \S/m, dir);
+  }
+});
+
+function checkSkillLinks(file, text, files) {
+  for (const [, raw] of text.matchAll(/(?:\]\(|^\[[^\]]+\]:\s+)([^)\s]+)/gm)) {
+    if (/^https?:\/\//.test(raw)) continue;
+    const [href, anchor] = decodeURIComponent(raw).split('#');
+    const target = href ? posix.join(posix.dirname(file), href) : file;
+    assert(!/^(?:\/|\w+:)|\\/.test(href) && files.has(target) && existsSync(join(repo, target)), file + ' → ' + raw);
+    // The CLI copies only SKILL.md into a consumer project.
+    if (file === 'skills/publikit/SKILL.md') assert.equal(target, file, raw);
+    if (anchor) {
+      const headings = [...markdown(target).matchAll(/^#{1,6}\s+(.+)$/gm)].map(([, title]) =>
+        title.toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu, '').replaceAll(' ', '-'));
+      assert(headings.includes(anchor), file + ' → ' + raw);
+    }
+  }
+}
+
+test('skill links and fragments resolve, including nested SDK references', () => {
+  const files = new Set(run(repo, 'git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard').split('\0'));
+  for (const dir of skills) {
+    for (const file of files) {
+      if (file.startsWith(dir + '/') && file.endsWith('.md')) checkSkillLinks(file, markdown(file), files);
+    }
+  }
+  const consumer = 'skills/publikit/SKILL.md';
+  for (const link of ['missing.md', '../../AGENTS.md', '#missing', 'file:///tmp/guide.md', '/SKILL.md']) {
+    assert.throws(() => checkSkillLinks(consumer, '[guide](' + link + ')', files));
+  }
+});
+
+test('the consumer skill works without a Publikit source checkout', () => {
+  const text = markdown('skills/publikit/SKILL.md');
+  const internal = /publikit-development|\.agents\/skills\/ui-sdk|(?:^|[\s`(])(?:packages|apps|catalog|scripts|evals|src)\/|\.\.\/|\b[a-z]:[\\/]|\b(?:bun run (?:candidate|pack:local)|UI_SDK_UPDATES\.md)\b/im;
+  assert.doesNotMatch(text, internal);
+  for (const sample of ['packages/ui/src', '../guide', 'scripts/pack.mjs', 'publikit-development', 'D:\\repo']) {
+    assert.match(sample, internal);
+  }
+  for (const command of ['info --json', 'doctor --json', 'skill check --json']) {
+    assert(text.includes('publikit ' + command), command);
+  }
 });
 
 test('maintainer skill and license match the pinned UI SDK package', () => {

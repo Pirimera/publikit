@@ -1,6 +1,6 @@
 # @publikit/cli
 
-Use the local `publikit` binary from a project with installed Publikit archives and Node 24 or newer. It reads the installed release and its versioned catalogs offline. No credentials or external services are needed. The reusable [Publikit skill](../../skills/publikit/SKILL.md) travels in this package.
+Use the local `publikit` binary with Node 24 or newer. The CLI works offline with installed release archives and with a source workspace. The reusable [Publikit skill](../../skills/publikit/SKILL.md) travels in this package.
 
 ## External packages
 
@@ -10,7 +10,7 @@ Use the local `publikit` binary from a project with installed Publikit archives 
 
 ## Install the project skill
 
-Run the locally installed CLI from the package that declares `@publikit/cli` as a dependency or dev dependency. A workspace can hoist the binary. The commands use only the bundled skill. Installing npm packages never writes agent instructions.
+Run the locally installed CLI from the package that declares `@publikit/cli` as a dependency or dev dependency. A workspace can hoist the binary. A declaration at the root covers the root only. An archive supplies its bundled skill and a source workspace uses the same skill directly from the checkout. Installing npm packages never writes agent instructions.
 
 ```sh
 publikit skill install

@@ -15,6 +15,7 @@ bun run licenses
 bun run lint
 bun run typecheck
 bun run test:contracts
+bun run test:workspace
 bun run test
 bun run build
 ```
@@ -30,6 +31,26 @@ scripts before granting trust. For direct invocations outside the workspace
 scripts set `OPENUI_TELEMETRY_DISABLED=1` and `ASTRO_TELEMETRY_DISABLED=1`.
 Use `bun run dev` for the local site. For browser checks, install Playwright
 Chromium or set `PUBLIKIT_BROWSER=msedge` to use installed Edge.
+
+## Use a source workspace
+
+Pin the whole checkout at a reviewed commit, for example under `vendor/publikit`.
+Add `vendor/publikit/packages/*` to the host's Bun workspaces. Declare the
+libraries and `@publikit/cli` with `workspace:*` in the consuming package.
+Install its peers and provide the TypeScript 6 compiler API at the workspace
+root. Run the local CLI from the package declaring it, even when Bun hoists
+the executable. Run `publikit doctor --json` after adding the stylesheet imports.
+
+Catalog commands rebuild in memory from the checkout on each invocation.
+They share the site's catalog and recipe generator. Only packages resolving
+to this checkout use those results. The CLI reads `skills/publikit/SKILL.md`
+directly and `publikit skill check --json` detects changes to the installed copy.
+Release archives carry their own manifests, example files and skill.
+
+`bun run test:workspace` creates an isolated consumer, repeats installation
+with the frozen lockfile and exercises changes to guidance, a demo and the
+skill in a temporary checkout. `bun run candidate` checks archive consumers
+separately under npm and Bun.
 
 ## Work on a component
 

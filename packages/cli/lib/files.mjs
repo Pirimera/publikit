@@ -23,7 +23,7 @@ function portable(name) {
   );
 }
 
-export function exampleFiles(base, row) {
+export function exampleFiles(base, row, sources) {
   const names = row.files;
   if (
     !Array.isArray(names) ||
@@ -34,6 +34,11 @@ export function exampleFiles(base, row) {
     throw failure('INVALID_FILE', 'Expected unique local TypeScript files including Example.tsx', row.id);
   return Object.fromEntries(
     names.map((name) => {
+      if (sources) {
+        const code = sources[row.id]?.[name];
+        if (typeof code !== 'string') throw failure('INVALID_FILE', 'Missing workspace example source', row.id);
+        return [name, code];
+      }
       const file = join(base, 'docs/examples', row.id, name);
       if (realpathSync(file) !== file || !lstatSync(file).isFile())
         throw failure('INVALID_FILE', 'Expected a regular packaged file', file);

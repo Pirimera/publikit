@@ -1,11 +1,49 @@
 import assert from 'node:assert/strict';
-import { existsSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
-import { json, run } from '../workspace.mjs';
+import { json, repo, run } from '../workspace.mjs';
 import { stylesheet, theme } from '../../packages/cli/lib/styles.mjs';
 import { uiEntry } from '../baseline/ui-entry.mjs';
 import { assertInside } from './install.mjs';
+
+export function checkInstalledTools(dir, rows, skillSource = join(dir, 'node_modules/@publikit/cli/skills/publikit/SKILL.md')) {
+  const base = join(dir, 'node_modules');
+  const cli = json(join(base, '@publikit/cli/package.json'));
+  assert.equal(cli.version, rows.get('@publikit/cli').archive.manifest.version);
+  const info = JSON.parse(run(dir, process.execPath, join(base, cli.name, cli.bin.publikit), 'info', '--json'));
+  assert.deepEqual(info.packages.map((pkg) => pkg.name).sort(), [...rows.keys()].sort());
+  const skill = (action) => JSON.parse(run(dir, process.execPath, join(base, cli.name, cli.bin.publikit), 'skill', action, '--json'));
+  const installed = skill('install');
+  assert.equal(installed.changed, true);
+  assert.equal(installed.version, cli.version);
+  assert.equal(installed.file, '.agents/skills/publikit/SKILL.md');
+  const read = (file) => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
+  const source = read(join(repo, 'skills/publikit/SKILL.md'));
+  assert.equal(read(skillSource), source);
+  const digest = createHash('sha256').update(cli.version + '\n' + source).digest('hex');
+  const expected = source + '\n<!-- publikit-skill ' + cli.version + ' ' + digest + ' -->\n';
+  assert.equal(read(join(dir, installed.file)), expected);
+  assert.equal(skill('check').version, cli.version);
+  assert.equal(skill('update').changed, false);
+  assert.equal(read(join(dir, installed.file)), expected);
+  run(
+    dir,
+    process.execPath,
+    '--input-type=module',
+    '-e',
+    `
+    import assert from 'node:assert/strict';
+    import {validateLayout} from '@publikit/generative/schema';
+    const sources=[{type:'Metric',key:'total',description:'Total'}];
+    const layout={type:'Report',sections:[{type:'Metric',source:'total'}]};
+    assert.equal(validateLayout(layout,sources).status,'ready');
+    assert.notEqual(validateLayout(layout,[]).status,'ready');
+  `,
+  );
+  return info;
+}
 
 export function checkConsumer(dir, rows, optional) {
   const base = join(dir, 'node_modules');
@@ -48,27 +86,7 @@ export function checkConsumer(dir, rows, optional) {
     imports.push('import * as ' + id + ' from ' + JSON.stringify(entry) + ';');
     keys.push('Object.keys(' + id + ').sort()');
   }
-  const cli = manifests.get('@publikit/cli');
-  const info = JSON.parse(run(dir, process.execPath, join(base, cli.name, cli.bin.publikit), 'info', '--json'));
-  assert.equal(info.packages.length, rows.size);
-  const skill = (action) => JSON.parse(run(dir, process.execPath, join(base, cli.name, cli.bin.publikit), 'skill', action, '--json'));
-  assert.equal(skill('install').changed, true);
-  assert.equal(skill('check').version, cli.version);
-  assert.equal(skill('update').changed, false);
-  run(
-    dir,
-    process.execPath,
-    '--input-type=module',
-    '-e',
-    `
-    import assert from 'node:assert/strict';
-    import {validateLayout} from '@publikit/generative/schema';
-    const sources=[{type:'Metric',key:'total',description:'Total'}];
-    const layout={type:'Report',sections:[{type:'Metric',source:'total'}]};
-    assert.equal(validateLayout(layout,sources).status,'ready');
-    assert.notEqual(validateLayout(layout,[]).status,'ready');
-  `,
-  );
+  checkInstalledTools(dir, rows);
   const styles = stylesheet(manifests.keys(), manifests);
   const extras = css.filter((key) => !key.endsWith('/styles.css') && !key.endsWith('/palette.css'));
   const sheet = [
@@ -81,6 +99,9 @@ export function checkConsumer(dir, rows, optional) {
     '@source "./main.tsx";',
   ];
   writeFileSync(join(dir, 'app.css'), sheet.join('\n'));
+  const installedCli = manifests.get('@publikit/cli');
+  const doctor = JSON.parse(run(dir, process.execPath, join(base, installedCli.name, installedCli.bin.publikit), 'doctor', '--json'));
+  assert.deepEqual(doctor.issues, []);
   writeFileSync(
     join(dir, 'index.html'),
     '<link rel="icon" href="data:,"><div id="root"></div><script type="module" src="/main.tsx"></script>',

@@ -23,9 +23,9 @@ function fixture(t) {
     writeFileSync(join(project, 'package.json'), JSON.stringify({ devDependencies: { '@publikit/cli': v } }));
   }
   version('1.0.0');
-  const invoke = (...args) => {
+  const from = (cwd, ...args) => {
     const result = spawnSync(process.execPath, [join(cli, 'bin/publikit.mjs'), 'skill', ...args, '--json'], {
-      cwd: project, encoding: 'utf8',
+      cwd, encoding: 'utf8',
     });
     assert.equal(result.stderr, '');
     const data = JSON.parse(result.stdout);
@@ -33,8 +33,35 @@ function fixture(t) {
     return data;
   };
   const file = join(project, '.agents/skills/publikit/SKILL.md');
-  return { root, project, invoke, version, file, read: () => readFileSync(file, 'utf8') };
+  return { root, project, from, invoke: (...args) => from(project, ...args), version, file, read: () => readFileSync(file, 'utf8') };
 }
+
+test('an incomplete archive cannot substitute a skill from the host checkout', (t) => {
+  const { root, invoke, file } = fixture(t);
+  rmSync(join(root, 'node_modules/@publikit/cli/skills/publikit/SKILL.md'));
+  const host = join(root, 'skills/publikit');
+  mkdirSync(host, { recursive: true });
+  writeFileSync(join(host, 'SKILL.md'), 'Host instructions');
+  assert.equal(invoke('install').error.code, 'MISSING_SKILL');
+  assert(!existsSync(file));
+});
+
+test('a hoisted binary manages only the declaring workspace root or member', (t) => {
+  const { root, project, from, file } = fixture(t);
+  const declare = (cwd, extra) => writeFileSync(join(cwd, 'package.json'), JSON.stringify(extra));
+  declare(root, { workspaces: ['project'] });
+  assert.equal(from(root, 'install').error.code, 'LOCAL_CLI_REQUIRED');
+  assert.equal(from(project, 'install').changed, true);
+  assert(!existsSync(join(root, '.agents')));
+  declare(root, { workspaces: ['project'], dependencies: { '@publikit/cli': '1.0.0' } });
+  declare(project, { peerDependencies: { '@publikit/cli': '*' } });
+  assert.equal(from(root, 'install').changed, true);
+  assert.equal(from(root, 'check').ok, true);
+  for (const action of ['install', 'check', 'update']) {
+    assert.equal(from(project, action).error.code, 'LOCAL_CLI_REQUIRED');
+  }
+  assert(existsSync(file));
+});
 
 test('skill commands resolve the declared CLI, detect version and content drift, and preserve current copies', (t) => {
   const { invoke, read, file, version, project } = fixture(t);

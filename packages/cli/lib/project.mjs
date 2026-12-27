@@ -14,10 +14,10 @@ export function json(file) {
   }
 }
 
-function catalogFor(file, pkg, name) {
+function catalogFor(file, pkg, name, generated) {
   let catalog;
   try {
-    catalog = json(file);
+    catalog = generated ?? json(file);
   } catch (error) {
     if (error.code !== 'INVALID_JSON') throw error;
   }
@@ -60,7 +60,7 @@ function locate(dir, name) {
   }
 }
 
-export function project(root) {
+export function project(root, workspace) {
   const manifests = new Map(),
     catalogs = new Map(),
     paths = new Map(),
@@ -87,9 +87,10 @@ export function project(root) {
     paths.set(name, base);
     manifests.set(name, pkg);
     const file = join(base, 'publikit.manifest.json');
-    if (existsSync(file)) {
+    const generated = workspace?.byPath.get(base);
+    if (generated || existsSync(file)) {
       try {
-        catalogs.set(name, catalogFor(file, pkg, name));
+        catalogs.set(name, catalogFor(file, pkg, name, generated));
       } catch (error) {
         if (!['INVALID_CATALOG', 'CATALOG_MISMATCH'].includes(error.code)) throw error;
         issues.push({ code: error.code, file, message: error.message });
@@ -165,14 +166,16 @@ export function project(root) {
       });
     seen.add(id);
   }
-  return { root, manifests, catalogs, paths, info, issues, components, examples };
+  return { root, manifests, catalogs, paths, info, issues, components, examples, workspace };
 }
 
 export function readExample(context, id) {
   const [row, duplicate] = context.examples.filter((item) => item.id === id);
   if (duplicate) throw failure('DUPLICATE_EXAMPLE', 'Duplicate example ' + id);
   if (!row || !/^[a-z0-9-]+$/.test(id)) throw failure('UNKNOWN_EXAMPLE', 'No installed example ' + id);
-  return { ...row, files: exampleFiles(context.paths.get(row.owner), row) };
+  const base = context.paths.get(row.owner);
+  const sources = context.workspace?.byPath.has(base) ? context.workspace.sources : undefined;
+  return { ...row, files: exampleFiles(base, row, sources) };
 }
 
 // Match quoted strings before looking for imports so content and comments cannot count as CSS entries.
