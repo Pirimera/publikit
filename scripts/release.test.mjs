@@ -7,9 +7,24 @@ import test from 'node:test';
 import { checkImport } from './boundaries.mjs';
 import { releasePlan } from './release-waves.mjs';
 import { checkRuns } from './check-release-runs.mjs';
-import { checkApproval } from './review-release.mjs';
+import { checkApproval, checkConsumers } from './review-release.mjs';
 import { checkDistribution, commonVersion, checkVersions } from './versions.mjs';
 import { json, libraries, repo, run } from './workspace.mjs';
+
+test('require core and extended evidence for npm, pnpm and Bun before release review', () => {
+  const tools = { npm: '11.21.3', pnpm: '12.29.0', bun: '1.5.0' };
+  const consumers = Object.keys(tools).flatMap(manager => [false, true].map(optional => ({
+    manager, optional, types: true, cli: true, schema: true, browser: { excluded: false },
+  })));
+  checkConsumers({ tools, consumers });
+  assert.throws(() => checkConsumers({ tools, consumers: consumers.filter(c => c.manager !== 'pnpm') }));
+  for (const index of [2, 3]) {
+    for (const patch of [{ manager: 'npm' }, { optional: undefined }, { cli: false }, { browser: {} }]) {
+      assert.throws(() => checkConsumers({ tools, consumers: consumers.with(index, { ...consumers[index], ...patch }) }));
+    }
+  }
+  assert.throws(() => checkConsumers({ tools: { ...tools, pnpm: undefined }, consumers }));
+});
 
 test('all packages use the manifest version and exclude private consumers', () => {
   const manifests = libraries();
@@ -221,6 +236,11 @@ test('automation keeps publishing credentials and deployment out of routine chec
       for (const field of ['wave', 'version', 'packages', 'tag', 'digest', 'run_id']) assert(workflow.includes('inputs.' + field));
     } else {
       assert.match(workflow, /pull_request:/);
+      if (name === 'release-check') {
+        assert.match(workflow, /bun run rehearse:release "\$CANDIDATE" "\$digest"/);
+        assert(workflow.indexOf('review-release.mjs prepare') < workflow.indexOf('bun run rehearse:release'));
+        assert(workflow.indexOf('bun run rehearse:release') < workflow.indexOf('actions/upload-artifact'));
+      }
     }
   }
 });

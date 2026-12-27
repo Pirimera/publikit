@@ -1,6 +1,7 @@
 ---
 import { Info, ArrowUpRight } from 'lucide-react';
 import Snippet from './Snippet.astro';
+import Commands from './Commands.astro';
 import { labels } from './content/website';
 import { guide } from './content/guides';
 import { route, type Language, type Page } from './routes';
@@ -30,6 +31,7 @@ const tokens = `/* Override just the primary action and focus ring. */
   <section class="manual" id="setup">
     <h2>{t.setup}</h2>
     <div class="info-box"><Info size={18} aria-hidden /><p>{t.setupNote}</p></div>
+    <Commands lang={lang} t={t} pkg="@publikit/ui" />
     <p>{guide(lang, 'start')}</p>
     <a href={route(lang,'docs','ui/calendar')} class="text-link">{t.live} · Calendar <ArrowUpRight size={16} aria-hidden /></a>
   </section>
@@ -48,17 +50,7 @@ const tokens = `/* Override just the primary action and focus ring. */
   <section class="manual" id="cli">
     <h2>{guide(lang, 'skillTitle')}</h2>
     <p>{guide(lang, 'installSkill')}</p>
-    <Snippet t={t} name="CLI" code={`publikit skill install
-publikit skill check --json`} />
-    <p>{guide(lang, 'updateSkill')}</p>
-    <Snippet t={t} name="CLI" code="publikit skill update" />
-    <h3>CLI</h3>
-    <p>{guide(lang,'inspect')}</p>
-    <Snippet t={t} name="CLI" code={`publikit info
-publikit search "filtered list"
-publikit inspect "@publikit/filtersbar#FiltersBar"
-publikit recipe filtered-list
-publikit verify filtered-list`} />
+    <Commands lang={lang} t={t} pkg="@publikit/cli" />
     <a class="text-link" href={route(lang,'docs','recipes/filtered-list')}>{w.recipe} · Filtered list →</a>
   </section>
   <section class="manual" id="actions">

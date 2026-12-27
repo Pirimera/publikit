@@ -1,5 +1,14 @@
 {
   "name": "@publikit/timeline",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pirimera/publikit.git",
+    "directory": "packages/timeline"
+  },
+  "homepage": "https://github.com/Pirimera/publikit/tree/main/packages/timeline#readme",
+  "bugs": {
+    "url": "https://github.com/Pirimera/publikit/issues"
+  },
   "version": "2.0.0-beta.0",
   "description": "Generic day-based timeline / Gantt grid with drag-to-reschedule",
   "type": "module",

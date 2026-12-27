@@ -11,6 +11,12 @@ Publikit versions the 20 distributable packages together. Source manifests stay 
 
 ## Check the exact archives
 
+Make npm, pnpm and Bun available as described in [Development](development.md).
+Review all six consumer results. Each manager installs the same archives in
+two fresh projects, first without Recharts and then with it. Both installations
+must pass the type, CLI, schema and browser checks. A four-result report from
+an earlier rehearsal cannot satisfy this review.
+
 Run the commands in [Development](development.md) on a clean branch. Install Playwright Chromium or use an installed Edge as described there. Run `bun run candidate` once and use its printed directory in all three commands below.
 
 ```sh
@@ -30,10 +36,28 @@ Choose a single wave. Copy its complete list of scoped package names in order fr
 
 For B and C the verifier reads the public npm registry for every earlier package. Its name, exact version, beta tag and SHA-512 integrity must match the same review. Missing or unavailable registry evidence stops verification. Check the previous wave's installation results separately before proceeding. A successful verification performs no registry writes.
 
+## Rehearse interruptions locally
+
+After preparing the review, run the following command with that directory and its recorded digest.
+
+```sh
+bun run rehearse:release <directory> <review-sha256>
+```
+
+The rehearsal verifies the review and reuses the exact tarballs, including held private archives. It can replay a saved candidate after a commit if the version, manifests and archive checks still match. The separate approval command always checks the original source checkout.
+
+Only the in-memory server on `127.0.0.1` receives writes. It accepts archive bytes using a test-only endpoint and serves npm metadata and downloads. npm installs third-party dependencies from the normal registry with scripts disabled. Each wave gets its own temporary consumer and cache.
+
+- The server drops a connection before storing one archive in A and after storing one in B. The sender stops the wave. On restart it checks the registry before each upload and skips an existing version only after verifying its manifest, downloaded bytes and tags.
+- The next wave requires the previous consumers' successful installation, CLI, skill and schema checks. The receipts include the exact archive digests. Missing evidence or conflicting registry state stops the rehearsal.
+- Recovery runs in reverse order. It restores an old beta tag, removes a newly added beta tag and marks a simulated first release as withdrawn. It verifies that every version is still readable and that other tags including `latest` are unchanged.
+
+Inspect the printed `test-results/release-rehearsal/run-*/report.json` for attempts, interrupted writes, consumer receipts and restored tags. The test histories are synthetic. No npm publication, credentials, unpublish operation or remote tag change is involved. Repeating the command starts a new local registry.
+
 ## Automation and approval
 
 - [CI](../.github/workflows/ci.yml) runs package and source checks. [Website](../.github/workflows/website.yml) builds and tests the site. Neither deploys it.
-- [Release check](../.github/workflows/release-check.yml) tests one set of archives with npm, Bun, the installed CLI and Field Journal. Only main branch runs retain the evidence for manual review. Review the run summary and download its artifact within seven days.
+- [Release check](../.github/workflows/release-check.yml) tests one set of archives with npm, pnpm, Bun, the installed CLI and Field Journal. It runs the local interruption rehearsal on those archives and includes `rehearsal.json` in the evidence. Only main branch runs retain the evidence for manual review. Review the run summary and download its artifact within seven days.
 - [Verify release approval](../.github/workflows/release.yml) runs manually on main. Supply the latest release-check run ID, exact version, wave, comma-separated package names in review order, beta tag and reviewed SHA-256. CI, Website and Release check must each have a successful latest main push or manual run for the current head. Use the artifact from the latest attempt of that release check. A newer failed or unfinished run blocks verification.
 
 These workflows have read-only repository permissions. They do not publish to npm, create tags or deploy the website. Approval requires both public visibility reported by GitHub and the verified repository metadata in the checkout. Future publication requires a separately reviewed protected release environment and an explicit decision for each group.

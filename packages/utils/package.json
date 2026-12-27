@@ -1,5 +1,14 @@
 {
   "name": "@publikit/utils",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pirimera/publikit.git",
+    "directory": "packages/utils"
+  },
+  "homepage": "https://github.com/Pirimera/publikit/tree/main/packages/utils#readme",
+  "bugs": {
+    "url": "https://github.com/Pirimera/publikit/issues"
+  },
   "version": "2.0.0-beta.0",
   "description": "Framework-agnostic utility functions for Publikit packages and applications",
   "type": "module",

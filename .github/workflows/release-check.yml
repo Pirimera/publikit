@@ -26,7 +26,15 @@ jobs:
       - uses: ./.github/actions/setup
       - run: bun run playwright install --with-deps chromium
       - run: bun run versions:check
-      - name: Build once and test npm and Bun consumers
+      - name: Install pnpm for isolated consumers
+        run: |
+          # Use the native executable directly. The wrapper needs a postinstall script.
+          package="@pnpm/exe.linux-$(node -p process.arch)"
+          npm install --prefix "$RUNNER_TEMP/pnpm" --no-save --ignore-scripts --no-audit --no-fund "$package@12.29.0"
+          bin="$RUNNER_TEMP/pnpm/node_modules/$package"
+          test "$("$bin/pnpm" --version)" = 12.29.0
+          echo "$bin" >> "$GITHUB_PATH"
+      - name: Build once and test npm, pnpm and Bun consumers
         run: bun run candidate
       - name: Reuse the exact archives for the CLI and journal
         run: |
@@ -39,6 +47,14 @@ jobs:
           node scripts/test-journal.mjs --artifacts "$dir"
           node scripts/review-release.mjs prepare "$dir" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "CANDIDATE=$dir" >> "$GITHUB_ENV"
+      - name: Rehearse interruptions and tag recovery on loopback
+        run: |
+          set -euo pipefail
+          digest=$(sha256sum "$CANDIDATE/review.json" | cut -d ' ' -f 1)
+          bun run rehearse:release "$CANDIDATE" "$digest"
+          reports=(test-results/release-rehearsal/run-*/report.json)
+          test "${#reports[@]}" = 1
+          cp "${reports[0]}" "$CANDIDATE/rehearsal.json"
       - name: Retain the review and its exact inputs
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

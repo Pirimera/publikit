@@ -1,5 +1,14 @@
 {
   "name": "@publikit/cli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pirimera/publikit.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/Pirimera/publikit/tree/main/packages/cli#readme",
+  "bugs": {
+    "url": "https://github.com/Pirimera/publikit/issues"
+  },
   "version": "2.0.0-beta.0",
   "private": true,
   "type": "module",

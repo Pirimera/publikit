@@ -28,8 +28,8 @@ sitemap when the public origin is confirmed.
 | Page | Visitor task |
 | --- | --- |
 | [Overview](http://localhost:6622/) | Select dates and try a locally verified agent action |
-| [Documentation](http://localhost:6622/docs/) | Review installation status, Tailwind layers, themes, accessibility, languages and package exports |
-| [Agents](http://localhost:6622/docs/agents/) | Inspect installed packages with the CLI and Skill, check recipes and grant scoped actions |
+| [Documentation](http://localhost:6622/docs/) | Choose npm, pnpm or Bun for installation, then review Tailwind layers, themes, accessibility, languages and package exports |
+| [Agents](http://localhost:6622/docs/agents/) | Choose the project's local CLI launcher, install or check the skill, inspect recipes and grant scoped actions |
 | [Generative UI](http://localhost:6622/docs/generative-ui/) | Validate a layout, bind data and handle an interrupted response |
 | [Agent actions](http://localhost:6622/examples/agent/) | Try approved and denied actions and check the observed state |
 | [Report generator](http://localhost:6622/examples/generate/) | Replay recorded JSON responses with synthetic data |

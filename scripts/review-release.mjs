@@ -7,10 +7,34 @@ import { publicRepository, source } from './project.mjs';
 import { checkDistribution, commonVersion } from './versions.mjs';
 import { inspectArchive } from './archive.mjs';
 import { releasePlan } from './release-waves.mjs';
+import { managers } from './package-managers.mjs';
+
+export function checkConsumers({ tools, consumers }) {
+  const expected = [];
+  for (const { name } of managers) {
+    assert.match(tools[name], /^\d+\.\d+\.\d+/, 'Missing tool version for ' + name);
+    expected.push(name + '-core', name + '-extended');
+  }
+  const matrix = consumers.map(({ manager, optional, types, cli, schema, browser }) => {
+    assert.equal(typeof optional, 'boolean');
+    assert(types === true && cli === true && schema === true && browser?.excluded === false,
+      'Missing consumer evidence');
+    return manager + (optional ? '-extended' : '-core');
+  });
+  assert.deepEqual(matrix.sort(), expected.sort(), 'Incomplete consumer matrix');
+}
 
 const digest = (text) => createHash('sha256').update(text).digest('hex');
 
 export function review(directory) {
+  const summary = inspectCandidate(directory);
+  assert.deepEqual(summary.source, source(), 'Review requires the original checkout');
+  return summary;
+}
+
+// Archived evidence can be replayed locally after the checkout advances.
+// Approval always uses review(), which also binds the current checkout.
+export function inspectCandidate(directory) {
   const report = json(join(directory, 'report.json'));
   const index = json(join(directory, 'artifacts.json'));
   const manifests = libraries();
@@ -20,15 +44,10 @@ export function review(directory) {
   assert.equal(report.version, version);
   assert.equal(report.checks, 'passed');
   assert.equal(report.published, false);
-  assert.deepEqual(report.source, source(), 'Review requires the original checkout');
   for (const rows of [report.packages, index]) {
     assert.deepEqual(rows.map((row) => row.name), [...plan.keys()], 'Unexpected release order');
   }
-  const matrix = report.consumers.map(({ manager, optional, types, cli, schema, browser }) => {
-    assert(types && cli && schema && browser, 'Missing consumer evidence');
-    return manager + (optional ? '-extended' : '-core');
-  });
-  assert.deepEqual(matrix.sort(), ['bun-core', 'bun-extended', 'npm-core', 'npm-extended']);
+  checkConsumers(report);
 
   const archived = [];
   const packages = index.map(({ name, file, integrity, ...item }, position) => {

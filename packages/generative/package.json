@@ -1,5 +1,14 @@
 {
   "name": "@publikit/generative",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pirimera/publikit.git",
+    "directory": "packages/generative"
+  },
+  "homepage": "https://github.com/Pirimera/publikit/tree/main/packages/generative#readme",
+  "bugs": {
+    "url": "https://github.com/Pirimera/publikit/issues"
+  },
   "private": true,
   "version": "2.0.0-beta.0",
   "description": "Read-only reports from validated layouts and host-provided data.",

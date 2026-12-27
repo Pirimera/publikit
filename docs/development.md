@@ -50,7 +50,11 @@ Release archives carry their own manifests, example files and skill.
 `bun run test:workspace` creates an isolated consumer, repeats installation
 with the frozen lockfile and exercises changes to guidance, a demo and the
 skill in a temporary checkout. `bun run candidate` checks archive consumers
-separately under npm and Bun.
+separately under npm, pnpm and Bun. Only the archive matrix needs all three
+executables on PATH. Use the [release check](../.github/workflows/release-check.yml)
+version of pnpm (12.29.0). Check `pnpm --version` outside this Bun workspace.
+The candidate records each tool version, uses a fresh store per pnpm installation
+and tests the local CLI launcher with the project's package manager.
 
 ## Work on a component
 

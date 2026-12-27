@@ -12,6 +12,7 @@ import { checkProjectLinks, checkPublicDirectory, publicRepository } from './pro
 import { checkGrant, externalSection } from './licenses.mjs';
 import { json, libraries, packages, repo, run } from './workspace.mjs';
 import { releasePlan } from './release-waves.mjs';
+import { installCommand, managers } from './package-managers.mjs';
 
 import { themeForStyles } from '../packages/cli/lib/styles.mjs';
 
@@ -63,6 +64,10 @@ function writeReadme(dir, target, pkg, catalog) {
     '',
   ];
   if (pkg.name === '@publikit/ui') lines.push('[Agent integration](docs/AGENT.md)', '');
+  lines.push('## Installation', '', 'Use the package manager already configured for your project with Node 24 or newer.', '');
+  for (const manager of managers) {
+    lines.push('**' + manager.name + '**', '', '```sh', installCommand(manager, pkg.name, pkg.version), '```', '');
+  }
   if (pkg.bin || pkg.name === '@publikit/generative') {
     lines.push(
       readFileSync(join(dir, 'README.md'), 'utf8')
@@ -71,7 +76,6 @@ function writeReadme(dir, target, pkg, catalog) {
         .trim(),
     );
   } else {
-    lines.push('## Installation', '', '```sh', 'npm install ' + pkg.name + '@' + pkg.version, '```', '');
     const theme = themeForStyles(catalog.styles);
     if (catalog.styles.length)
       lines.push(

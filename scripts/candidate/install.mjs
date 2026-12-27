@@ -18,7 +18,7 @@ const npm =
 export async function client(dir, manager, args) {
   const env = Object.fromEntries(
     Object.entries(process.env).filter(
-      ([key]) => !/^(npm_|bun_config_|node_auth_token|node_path|node_options)/i.test(key),
+      ([key]) => !/^(npm_|pnpm_|bun_config_|node_auth_token|node_path|node_options)/i.test(key),
     ),
   );
   Object.assign(env, {
@@ -44,10 +44,12 @@ export function assertInside(dir, path) {
   assert(!isAbsolute(sub) && !sub.startsWith('..'), 'Dependency outside fixture: ' + path);
 }
 
-export async function install(dir, manager, rows, optional) {
+export async function install(dir, manager, rows, optional, localRegistry) {
   mkdirSync(dir);
-  const registry = await startRegistry(rows);
+  const registry = localRegistry ?? await startRegistry(rows);
   try {
+    assert.match(registry.url, /^http:\/\/127\.0\.0\.1:\d+\/$/);
+    registry.downloads.clear();
     const manifests = new Map([...rows].map(([name, row]) => [name, row.archive.manifest]));
     const deps = peerVersions(manifests);
     for (const [name, pkg] of manifests) deps[name] = pkg.version;
@@ -65,11 +67,13 @@ export async function install(dir, manager, rows, optional) {
       'registry=https://registry.npmjs.org/\n@publikit:registry=' + registry.url + '\n',
     );
     writeFileSync(join(dir, 'bunfig.toml'), '[install.scopes]\n"@publikit" = "' + registry.url + '"\n');
-    const flags =
-      manager === 'npm'
-        ? ['--install-strategy=linked', '--no-audit', '--no-fund', '--prefer-offline']
-        : ['--linker=isolated', '--no-progress'];
-    await client(dir, manager, ['install', '--ignore-scripts', ...flags]);
+    // Each consumer must fetch its own archives, even when waves share a server.
+    const flags = {
+      npm: ['--install-strategy=linked', '--no-audit', '--no-fund', '--cache=' + dir + '-cache'],
+      pnpm: ['--node-linker=isolated', '--store-dir=' + dir + '-store', '--reporter=append-only'],
+      bun: ['--linker=isolated', '--no-progress'],
+    };
+    await client(dir, manager, ['install', '--ignore-scripts', ...flags[manager]]);
     assert.deepEqual(registry.rejected, []);
     assert.deepEqual(
       registry.downloads,
@@ -86,6 +90,6 @@ export async function install(dir, manager, rows, optional) {
     }
     return deps;
   } finally {
-    registry.close();
+    if (!localRegistry) registry.close();
   }
 }

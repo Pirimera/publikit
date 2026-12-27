@@ -6,7 +6,7 @@ import { archiveNotices, notice } from './notices.mjs';
 import { clientPackage, verifyAssets } from './site-notices.mjs';
 import { join, posix } from 'node:path';
 import test from 'node:test';
-import { checkProjectLinks, checkoutState, hasAppReference } from './project.mjs';
+import { checkProjectLinks, checkoutState, hasAppReference, publicRepository } from './project.mjs';
 import { checkProjectLicenses, externalLicenses, externalRows, externalSection } from './licenses.mjs';
 import { assertInside } from './candidate/install.mjs';
 import { json, libraries, packages, repo, run } from './workspace.mjs';
@@ -38,10 +38,21 @@ test('project license scope and community files are present', () => {
 });
 
 test('source packages stay private and cannot point to an unverified project', () => {
+  assert.equal(publicRepository, 'github.com/Pirimera/publikit');
+  const root = json(join(repo, 'package.json'));
+  assert.equal(root.private, true);
+  checkProjectLinks(root, repo);
   for (const [name, pkg] of libraries()) {
     assert.equal(pkg.private, true);
     const dir = join(packages, name.slice(10));
     checkProjectLinks(pkg, dir);
+    const directory = 'packages/' + name.slice(10);
+    assert.equal(pkg.repository.directory, directory);
+    assert.equal(pkg.homepage, 'https://github.com/Pirimera/publikit/tree/main/' + directory + '#readme');
+    assert(existsSync(join(dir, 'README.md')));
+    assert.throws(() => checkProjectLinks({ ...pkg, homepage: root.homepage }, dir));
+    assert.throws(() => checkProjectLinks({ ...pkg, repository: root.repository }, dir));
+    assert.throws(() => checkProjectLinks({ ...pkg, bugs: { url: pkg.homepage } }, dir));
     const wrong = 'https://example.invalid/another-project';
     for (const field of ['repository', 'bugs', 'homepage'])
       assert.throws(() => checkProjectLinks({ ...pkg, [field]: wrong }, dir));
@@ -254,6 +265,11 @@ test('the consumer skill works without a Publikit source checkout', () => {
   for (const command of ['info --json', 'doctor --json', 'skill check --json']) {
     assert(text.includes('publikit ' + command), command);
   }
+  const guide = markdown('packages/cli/README.md');
+  for (const launch of ['npm exec --offline --no -- publikit', 'pnpm exec publikit', 'bun run publikit']) {
+    assert(text.includes(launch) && guide.includes(launch), launch);
+  }
+  assert.doesNotMatch(text, /\b(?:npx|bunx|pnpm dlx)\b/);
 });
 
 test('maintainer skill and license match the pinned UI SDK package', () => {

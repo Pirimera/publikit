@@ -1,5 +1,14 @@
 {
   "name": "@publikit/ui",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pirimera/publikit.git",
+    "directory": "packages/ui"
+  },
+  "homepage": "https://github.com/Pirimera/publikit/tree/main/packages/ui#readme",
+  "bugs": {
+    "url": "https://github.com/Pirimera/publikit/issues"
+  },
   "version": "2.0.0-beta.0",
   "description": "Shared UI parts and components on UI SDK for Publikit applications.",
   "type": "module",

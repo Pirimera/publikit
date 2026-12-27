@@ -25,10 +25,23 @@ cover development agents.
 - **Architecture** · See the [repository design](./ARCHITECTURE.md) for package
   boundaries, catalog generation and release checks.
 
-The project is preparing for public release. The license terms do not indicate
-that a package version, public repository or deployment is available.
+The [source repository](https://github.com/Pirimera/publikit) is public.
+The npm beta and hosted documentation are still in preparation.
 
 ## Get started
+
+Use Node 24 or newer and your project's package manager. Apps consuming the
+packages can use npm, pnpm or Bun. This repository uses Bun for development.
+
+The commands below are for the upcoming beta on npm. Until it is available,
+use matching preview archives. Start with a React app that meets the
+[UI peer requirements](./packages/ui/package.json). The CLI is optional.
+
+| Manager | Add the UI | Add the local CLI | Check your setup |
+| --- | --- | --- | --- |
+| npm | `npm install @publikit/ui@beta` | `npm install -D @publikit/cli@beta` | `npm exec --offline --no -- publikit doctor --json` |
+| pnpm | `pnpm add @publikit/ui@beta` | `pnpm add -D @publikit/cli@beta` | `pnpm exec publikit doctor --json` |
+| Bun | `bun add @publikit/ui@beta` | `bun add -D @publikit/cli@beta` | `bun run publikit doctor --json` |
 
 1. **Explore the UI.** Run `bun run dev` in [apps/web](./apps/web/README.md)
    with dependencies installed. Visit [localhost:6622](http://localhost:6622)
@@ -144,6 +157,8 @@ an isolated npm installation against the same browser assertions.
 
 ## Coding with an agent
 
+Run commands from the package that directly declares `@publikit/cli`. Use the
+local launcher shown above in place of `publikit` in the examples below.
 In a consuming project, use the [installed CLI](./packages/cli/README.md) and the
 [Publikit skill](./skills/publikit/SKILL.md). Search the installed release
 with `publikit search "filtered list" --json`. Read the selected files with
@@ -258,16 +273,18 @@ The [license policy](./docs/licenses.md) explains the reports, third-party
 notices and review process. The packer verifies the actual notices in each
 archive. The website collects credits from the client build and its assets.
 
-All source packages and local archives are private while the independent
-source repository is unverified. The public catalog commit is null for these
-builds. The local review report still records the checkout commit. See
-`holdReasons` in the artifact index. Each package requires individual review
-and explicit release approval.
+Source manifests stay private. Each package links to its directory in
+[Pirimera/publikit](https://github.com/Pirimera/publikit) and uses the shared
+issue tracker. The packer records the checkout commit in every catalog.
+For local changes, check `source.dirty` and the archive hashes in the report.
+Eligible archives target the public beta tag. Check `holdReasons` in the
+artifact index and obtain explicit approval for each release wave.
 
 ### Rehearse a beta
 
-Run `node scripts/candidate.mjs` with Node and Bun from the repository pins and
-a Playwright browser installed. Set `PUBLIKIT_BROWSER=msedge` to use Edge on
+Run `node scripts/candidate.mjs` with Node and Bun from the repository pins,
+npm, pnpm and a Playwright browser installed. See [development](docs/development.md)
+for the pnpm setup. Set `PUBLIKIT_BROWSER=msedge` to use Edge on
 Windows. The candidate job requires a clean
 checkout of the source repository. Local runs with uncommitted files mark
 `source.dirty` in the report. Use `--clean` to enforce the same check locally.
@@ -275,13 +292,13 @@ checkout of the source repository. Local runs with uncommitted files mark
 Each run writes to a new `test-results/publikit-candidate/beta-*` directory.
 Keep the tarballs, `artifacts.json` and `report.json` together. Check that
 `checks` is `passed` and inspect the commit, tool versions, package manifests,
-license notices, file inventories, SHA-512 digests and all four consumer results.
+license notices, file inventories, SHA-512 digests and all six consumer results.
 The review covers the locked workspace. Recheck license changes if a consumer
 installs different versions or bundles additional integrations.
 
 The registry binds to the loopback interface and serves only the staged scope
 in dependency order. External dependencies still use the public npm registry.
-Fresh projects use npm's linked installation strategy and Bun's isolated linker.
+Fresh projects use npm's linked installation strategy and isolated installs for pnpm and Bun.
 Each manager runs with and without Recharts. The checks cover Node,
 TypeScript, Vite development and production, browser exports and Tailwind sizes.
 Each archive gets an npm dry run against a read-only loopback registry. Public

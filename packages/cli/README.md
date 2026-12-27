@@ -8,6 +8,16 @@ Use the local `publikit` binary with Node 24 or newer. The CLI works offline wit
 |---|---|---|---|
 | `semver` | This package | ISC | Checks installed versions against peer ranges in `doctor` |
 
+## Run the local CLI
+
+Use your project's existing package manager and lockfile. In the examples below, replace the initial `publikit` with the local invocation for your project.
+
+| Package manager | Check the installation |
+| --- | --- |
+| npm | `npm exec --offline --no -- publikit doctor --json` |
+| pnpm | `pnpm exec publikit doctor --json` |
+| Bun | `bun run publikit doctor --json` |
+
 ## Install the project skill
 
 Run the locally installed CLI from the package that declares `@publikit/cli` as a dependency or dev dependency. A workspace can hoist the binary. A declaration at the root covers the root only. An archive supplies its bundled skill and a source workspace uses the same skill directly from the checkout. Installing npm packages never writes agent instructions.

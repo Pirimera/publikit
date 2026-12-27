@@ -1,5 +1,14 @@
 {
   "name": "@publikit/liquid-glass",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pirimera/publikit.git",
+    "directory": "packages/liquid-glass"
+  },
+  "homepage": "https://github.com/Pirimera/publikit/tree/main/packages/liquid-glass#readme",
+  "bugs": {
+    "url": "https://github.com/Pirimera/publikit/issues"
+  },
   "version": "2.0.0-beta.0",
   "description": "Liquid glass surface — WebGL2 glass that bends and frosts the page behind any element (vendored Liquid Glass UI engine)",
   "type": "module",

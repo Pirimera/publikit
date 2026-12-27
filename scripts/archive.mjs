@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { archiveNotices, noticesName } from './notices.mjs';
 import { packages, repo, run } from './workspace.mjs';
+import { installCommand, managers } from './package-managers.mjs';
 
 export function inspectArchive(path) {
   const read = (file) => run(repo, 'tar', '-xOf', path, 'package/' + file);
@@ -12,6 +13,11 @@ export function inspectArchive(path) {
     .map((file) => file.replace(/^package\//, ''))
     .sort();
   const manifest = JSON.parse(read('package.json'));
+  const readme = new Set(read('README.md').split(/\r?\n/));
+  for (const manager of managers) {
+    const command = installCommand(manager, manifest.name, manifest.version);
+    assert(readme.has(command), 'Missing installation command in archive README: ' + command);
+  }
   const files = new Set(contents);
   const skill = 'skills/publikit/SKILL.md';
   assert.deepEqual(

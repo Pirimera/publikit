@@ -1,5 +1,14 @@
 {
   "name": "@publikit/rulebuilder",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pirimera/publikit.git",
+    "directory": "packages/rulebuilder"
+  },
+  "homepage": "https://github.com/Pirimera/publikit/tree/main/packages/rulebuilder#readme",
+  "bugs": {
+    "url": "https://github.com/Pirimera/publikit/issues"
+  },
   "version": "2.0.0-beta.0",
   "description": "Styled rule builder for filters and query UIs",
   "type": "module",

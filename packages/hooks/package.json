@@ -1,5 +1,14 @@
 {
   "name": "@publikit/hooks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pirimera/publikit.git",
+    "directory": "packages/hooks"
+  },
+  "homepage": "https://github.com/Pirimera/publikit/tree/main/packages/hooks#readme",
+  "bugs": {
+    "url": "https://github.com/Pirimera/publikit/issues"
+  },
   "version": "2.0.0-beta.0",
   "description": "Generic, reusable React hooks for Publikit packages and applications",
   "type": "module",
