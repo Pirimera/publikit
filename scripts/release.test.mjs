@@ -237,6 +237,9 @@ test('automation keeps publishing credentials and deployment out of routine chec
     } else {
       assert.match(workflow, /pull_request:/);
       if (name === 'release-check') {
+        const matrix = workflow.indexOf('bun run test:installations --artifacts "$dir"');
+        assert(matrix > workflow.indexOf('bun run candidate'));
+        assert(matrix < workflow.indexOf('review-release.mjs prepare'));
         assert.match(workflow, /bun run rehearse:release "\$CANDIDATE" "\$digest"/);
         assert(workflow.indexOf('review-release.mjs prepare') < workflow.indexOf('bun run rehearse:release'));
         assert(workflow.indexOf('bun run rehearse:release') < workflow.indexOf('actions/upload-artifact'));

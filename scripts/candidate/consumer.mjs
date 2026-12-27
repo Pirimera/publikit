@@ -7,6 +7,7 @@ import { json, repo, run } from '../workspace.mjs';
 import { stylesheet, theme } from '../../packages/cli/lib/styles.mjs';
 import { uiEntry } from '../baseline/ui-entry.mjs';
 import { assertInside } from './install.mjs';
+import { publicPaths } from '../installations/plan.mjs';
 
 export function checkInstalledTools(dir, rows, skillSource = join(dir, 'node_modules/@publikit/cli/skills/publikit/SKILL.md')) {
   const base = join(dir, 'node_modules');
@@ -45,11 +46,11 @@ export function checkInstalledTools(dir, rows, skillSource = join(dir, 'node_mod
   return info;
 }
 
-export function checkConsumer(dir, rows, optional) {
+export function checkConsumer(dir, rows, optional, extraEntries = []) {
   const base = join(dir, 'node_modules');
   const resolve = createRequire(join(dir, 'package.json')).resolve;
   const manifests = new Map();
-  const entries = [],
+  const entries = [...extraEntries],
     css = [],
     imports = [],
     keys = [];
@@ -69,17 +70,7 @@ export function checkConsumer(dir, rows, optional) {
         .find(existsSync);
       assert.equal(realpathSync(linked), realpathSync(join(base, dep)), name + ' duplicate ' + dep);
     }
-    for (const key of Object.keys(pkg.exports)) {
-      const entry = name + key.slice(1);
-      if (key.endsWith('.css')) {
-        css.push(entry);
-        continue;
-      }
-      if (!optional && key === './chart') continue;
-      if (key === './i18n/*.json') {
-        for (const lang of ['ar', 'en', 'tr']) entries.push(entry.replace('*', lang));
-      } else entries.push(entry);
-    }
+    for (const entry of publicPaths(pkg, optional)) (entry.endsWith('.css') ? css : entries).push(entry);
   }
   for (const [index, entry] of entries.entries()) {
     const id = 'api' + index;
@@ -121,7 +112,7 @@ export function checkConsumer(dir, rows, optional) {
     ].join('\n'),
   );
   // A source build sees every module augmentation. A pack author only sees the published declarations.
-  writeFileSync(
+  if (rows.has('@publikit/block-editor')) writeFileSync(
     join(dir, 'editor-command.ts'),
     `import type { CommandItem } from '@publikit/block-editor/pack-kit';
 
@@ -153,7 +144,7 @@ export const mediaCommand: CommandItem['command'] = ({ editor }) => {
     '--noUncheckedSideEffectImports',
     entry,
   );
-  checkTypes('editor-command.ts');
+  if (rows.has('@publikit/block-editor')) checkTypes('editor-command.ts');
   checkTypes('main.tsx');
   return { entries, css };
 }

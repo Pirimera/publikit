@@ -88,7 +88,8 @@ Run `bun run build` and `bun run test:site` in `apps/web`.
 
 See [Release review](./release.md) for Changesets and the approval checks.
 
-- Run `bun run pack:local`. Keep the printed directory and use it for both
+- Run `bun run pack:local`. Keep the printed directory and use it for
+  `bun run test:installations --artifacts <directory>`,
   `node scripts/test-catalog.mjs --artifacts <directory>` and
   `node scripts/test-journal.mjs --artifacts <directory>`. These checks need a
   browser and registry access for third-party dependencies.

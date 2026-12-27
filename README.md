@@ -304,11 +304,15 @@ TypeScript, Vite development and production, browser exports and Tailwind sizes.
 Each archive gets an npm dry run against a read-only loopback registry. Public
 metadata comes from separate unauthenticated reads. No CI step publishes.
 
-To repeat the example checks with those same bytes, replace `<directory>`
-with the candidate directory. Both commands verify the artifact digests first.
+To test individual installs, cumulative release waves and examples, replace
+`<directory>` with the same candidate directory. Keep `installations.json` with
+the archives for [release review](./docs/release.md). Build the site before
+comparing the installed Field Journal with its website preview.
 
 ```sh
+bun run test:installations --artifacts <directory>
 node scripts/test-catalog.mjs --artifacts <directory>
+bun run build
 node scripts/test-journal.mjs --artifacts <directory>
 ```
 

@@ -8,6 +8,7 @@ import { checkDistribution, commonVersion } from './versions.mjs';
 import { inspectArchive } from './archive.mjs';
 import { releasePlan } from './release-waves.mjs';
 import { managers } from './package-managers.mjs';
+import { checkInstallations } from './installations/evidence.mjs';
 
 export function checkConsumers({ tools, consumers }) {
   const expected = [];
@@ -82,7 +83,10 @@ export function inspectCandidate(directory) {
   assert.deepEqual([...releasePlan(archived)], [...plan], 'Archive dependencies differ from source');
   assert.deepEqual(readdirSync(directory).filter((file) => file.endsWith('.tgz')).sort(),
     packages.map((pkg) => pkg.file).sort());
-  return { source: report.source, version, tag: 'beta', packages };
+  const installations = readFileSync(join(directory, 'installations.json'), 'utf8');
+  const rows = new Map(report.packages.map(pkg => [pkg.name, { archive: pkg }]));
+  checkInstallations(JSON.parse(installations), version, plan, rows);
+  return { source: report.source, version, tag: 'beta', packages, installationsSha256: digest(installations) };
 }
 
 async function readRegistry(name) {

@@ -36,17 +36,22 @@ jobs:
           echo "$bin" >> "$GITHUB_PATH"
       - name: Build once and test npm, pnpm and Bun consumers
         run: bun run candidate
-      - name: Reuse the exact archives for the CLI and journal
+      - name: Test individual packages and cumulative waves with all three managers
         run: |
           set -euo pipefail
           dirs=(test-results/publikit-candidate/beta-*)
           test "${#dirs[@]}" = 1
           dir="${dirs[0]}"
+          bun run test:installations --artifacts "$dir"
+          echo "CANDIDATE=$dir" >> "$GITHUB_ENV"
+      - name: Reuse the exact archives for the CLI and journal
+        run: |
+          set -euo pipefail
+          dir="$CANDIDATE"
           node scripts/test-catalog.mjs --artifacts "$dir"
           bun run build
           node scripts/test-journal.mjs --artifacts "$dir"
           node scripts/review-release.mjs prepare "$dir" | tee -a "$GITHUB_STEP_SUMMARY"
-          echo "CANDIDATE=$dir" >> "$GITHUB_ENV"
       - name: Rehearse interruptions and tag recovery on loopback
         run: |
           set -euo pipefail

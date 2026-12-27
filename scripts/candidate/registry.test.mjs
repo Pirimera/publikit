@@ -73,7 +73,7 @@ test('registry only reads listed archives in order and never proxies missing pac
       assert.equal((await fetch(server.url + key)).status, 404);
     }
     assert.equal((await fetch(pkg, { method: 'PUT' })).status, 405);
-    assert.deepEqual(server.rejected, ['PUT']);
+    assert.deepEqual(server.rejected, ['@publikit/missing', 'PUT']);
   } finally {
     server.close();
   }

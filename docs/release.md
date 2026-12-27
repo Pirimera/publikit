@@ -17,9 +17,10 @@ two fresh projects, first without Recharts and then with it. Both installations
 must pass the type, CLI, schema and browser checks. A four-result report from
 an earlier rehearsal cannot satisfy this review.
 
-Run the commands in [Development](development.md) on a clean branch. Install Playwright Chromium or use an installed Edge as described there. Run `bun run candidate` once and use its printed directory in all three commands below.
+Run the commands in [Development](development.md) on a clean branch. Install Playwright Chromium or use an installed Edge as described there. Run `bun run candidate` once and reuse its printed directory below.
 
 ```sh
+bun run test:installations --artifacts <directory>
 node scripts/test-catalog.mjs --artifacts <directory>
 bun run build
 node scripts/test-journal.mjs --artifacts <directory>
@@ -27,6 +28,26 @@ node scripts/review-release.mjs prepare <directory>
 ```
 
 Review the tested commit, installation matrix, registry observations and dry-run reports in `report.json`. Compare `artifacts.json` with the contents of each archive. The last command reads the actual tarballs, verifies the SHA-512 values, inspects the manifests and writes a separate `review.json` containing the source, release version, tag, waves, ordered package names, holds and archive digests. Inspect that file and record its SHA-256. A local dirty checkout can generate evidence but cannot pass approval.
+
+## Inspect the installation matrix
+
+In addition to the six full installations, `test:installations` runs 23 isolated
+projects per manager. The three managers have separate workers and loopback
+registries. Each project starts with a new install directory and cache.
+
+| Case | Direct Publikit dependencies | Checks |
+| --- | --- | --- |
+| One package, repeated for all 20 | Only the requested package | Resolve its transitive dependencies from each importer, bundle public entries without optional peers, or run the standalone CLI and its skill |
+| Wave A | First 8 packages | Recharts, filters, agent actions and validated reports in Field Journal, including offline fallbacks and mobile RTL |
+| Wave B | First 16 packages | Recharts and all ten optional Video.js adapters load in a browser without playing external media |
+| Wave C | All 20 packages | No optional peers, including the chart and media engines. Check editor commands and translations |
+
+The host supplies required external peers. Each registry serves only the expected
+Publikit dependency graph. Every wave checks TypeScript, the installed CLI and
+skill, schema validation and Tailwind rendering in development and production.
+Read `installations.json` alongside `report.json`. Review requires all 69 cases
+and matching archive digests. The SHA-256 of the installation evidence is part
+of `review.json`. Repeating the matrix requires a fresh review of the results.
 
 ## Review one wave
 

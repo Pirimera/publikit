@@ -27,7 +27,10 @@ export async function startRegistry(rows) {
       return error(400);
     }
     const route = routes.get(key);
-    if (!route) return error(404);
+    if (!route) {
+      if (key.startsWith('@publikit/')) rejected.push(key);
+      return error(404);
+    }
     if (route.archive && req.method === 'GET') downloads.add(route.archive);
     answer(200, route.type, route.body);
   });

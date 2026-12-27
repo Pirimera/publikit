@@ -33,7 +33,7 @@ async function smoke(available, registry) {
   const dir = join(temp, 'consumer');
   try {
     registry.downloaded.clear();
-    await install(dir, 'npm', available, false, registry);
+    await install(dir, 'npm', available, false, { registry });
     const info = checkInstalledTools(dir, available);
     return { passed: true, manager: 'npm', installed: info.packages.length, cli: true, skill: true, schema: true,
       archives: Object.fromEntries(registry.downloaded) };
