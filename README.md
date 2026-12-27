@@ -124,7 +124,7 @@ Choose the lowest layer that solves the problem:
 
 Use UI SDK's interaction logic wherever it fits. If UI SDK has no behavior
 for an interaction, implement it locally, document the gap in the package README
-and consider proposing it upstream. For example, [Timeline](./packages/timeline/README.md#behaviour)
+and consider proposing it upstream. For example, [Timeline](./packages/timeline/README.md#interaction)
 uses UI SDK for moving and resizing bars and handles keyboard creation locally.
 
 ### Names and composition

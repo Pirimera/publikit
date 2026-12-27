@@ -3,7 +3,7 @@ description: Propose a new capability for Publikit.
 body:
   - type: markdown
     attributes:
-      value: "Use synthetic examples. Follow SECURITY.md for private reports."
+      value: "Use fictional data and remove secrets. [Report security vulnerabilities privately](https://github.com/Pirimera/publikit/security/advisories/new)."
   - type: textarea
     id: need
     attributes:

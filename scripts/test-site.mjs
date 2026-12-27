@@ -91,15 +91,16 @@ async function inspect(page, lang, route, mobile) {
     const chooser = page.locator('.managers');
     await expect(chooser.getByRole('radio')).toHaveCount(3);
     await expect(chooser.getByRole('radio', { name: 'npm', exact: true })).toBeChecked();
-    for (const [name, install, cli] of [
-      ['npm', 'npm install', 'npm exec --offline --no -- publikit'],
-      ['pnpm', 'pnpm add', 'pnpm exec publikit'],
-      ['Bun', 'bun add', 'bun run publikit'],
+    for (const [name, install, exact, cli] of [
+      ['npm', 'npm install', '--save-exact', 'npm exec --offline --no -- publikit'],
+      ['pnpm', 'pnpm add', '--save-exact', 'pnpm exec publikit'],
+      ['Bun', 'bun add', '--exact', 'bun run publikit'],
     ]) {
       await chooser.getByRole('radio', { name, exact: true }).check();
       const code = chooser.locator('.commands:visible pre[dir="ltr"] code');
       await expect(code).toHaveCount(agents ? 4 : 1);
-      await expect(code.first()).toHaveText(install + (agents ? ' -D @publikit/cli@beta' : ' @publikit/ui@beta'));
+      const pkg = agents ? '@publikit/cli@beta' : '@publikit/ui@beta';
+      await expect(code.first()).toHaveText(install + (agents ? ' -D ' : ' ') + exact + ' ' + pkg);
       if (agents) {
         await expect(code.nth(1)).toHaveText(cli + ' skill install\n' + cli + ' skill check --json');
         await expect(code.nth(2)).toHaveText(cli + ' skill update');

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/Pirimera/publikit/security/advisories/new
+    about: Send sensitive details to the maintainers through a private report.

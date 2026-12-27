@@ -9,6 +9,19 @@ Publikit versions the 20 distributable packages together. Source manifests stay 
 3. Review the changes to package manifests, change notes, changelogs, journal and lockfile together. Run `bun run versions:check` and `bun install --frozen-lockfile`. Recheck any dependency inventory changes. Keep the version change separate from publication.
 4. Exit prerelease mode only for an approved stable transition. The current approval workflow accepts only beta candidates.
 
+## Check public content
+
+- Review the full source tree and the commits since the last review. Scan the
+  generated site and the extracted contents of every archive for credentials
+  and private data. Confirm the scanner read the payloads. Keep reports local
+  and redacted. Review matches in context before classifying them.
+- Run `bun audit` and trace relevant advisories through the lockfile. Check
+  the [dependency guide](dependencies.md) and [license inventory](licenses.md)
+  whenever the graph changes. Inspect the site notices and package credits.
+- Run `bun run test:contracts`. Check the issue forms, private reporting
+  channel and code owner permissions in the official repository. Recheck the
+  required main checks and read-only workflow permissions.
+
 ## Check the exact archives
 
 Make npm, pnpm and Bun available as described in [Development](development.md).
