@@ -1,6 +1,6 @@
 # Publikit catalog
 
-The [site generator](../site-catalog.mjs) reads the same manifests and standalone example files emitted by the archive builder. The CLI returns relative documentation links for each component and example. A package entry and export name form the stable key, e.g. `@publikit/ui#ExpandableDrawer`. The installed schema v1 manifest records the release version and verified public source commit. The commit is null for unpublished local builds. It lists type and value exports by entry, documented components, styles, peer requirements, direct dependencies and examples.
+The [site generator](../site-catalog.mjs) reads the same manifests and standalone example files emitted by the archive builder. The CLI returns relative documentation links for each component and example. A package entry and export name form the stable key, e.g. `@publikit/ui#ExpandableDrawer`. The installed schema v1 manifest records the release version and checkout commit. For a build with uncommitted changes, use the candidate report and archive hashes to identify the exact files. The manifest lists type and value exports by entry, documented components, styles, peer requirements, direct dependencies and examples.
 
 ## Authoring
 

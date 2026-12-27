@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { json, repo, run } from './workspace.mjs';
 
@@ -43,26 +43,24 @@ export function checkPublicDirectory(directory, name) {
   return count;
 }
 
-// Do not infer a public repository from the surrounding checkout. Bind only
-// after the independent project has a verified origin and package locations.
+// Never derive published links from a surrounding checkout or a fork.
 export const publicRepository =
   workspaceName === 'publikit' && workspace.repository?.url === 'git+https://github.com/Pirimera/publikit.git'
     ? 'github.com/Pirimera/publikit'
     : null;
 
 export function checkProjectLinks(pkg, dir) {
-  if (!publicRepository) {
-    for (const key of ['repository', 'homepage', 'bugs'])
-      assert.equal(pkg[key], undefined, pkg.name + ' has an unverified ' + key);
-    return;
-  }
+  assert(publicRepository, 'Expected the verified Publikit repository');
+  const base = 'https://' + publicRepository;
+  const directory = relative(repo, dir).split(sep).join('/');
+  assert.equal(directory, pkg.name === 'publikit' ? '' : 'packages/' + pkg.name.slice('@publikit/'.length));
   assert.deepEqual(pkg.repository, {
     type: 'git',
-    url: 'git+https://' + publicRepository + '.git',
-    directory: relative(repo, dir).split(sep).join('/'),
+    url: 'git+' + base + '.git',
+    ...(directory ? { directory } : {}),
   });
-  assert.equal(pkg.bugs?.url, 'https://' + publicRepository + '/issues');
-  assert(pkg.homepage?.startsWith('https://' + publicRepository + '/'));
+  assert.deepEqual(pkg.bugs, { url: base + '/issues' });
+  assert.equal(pkg.homepage, base + (directory ? '/tree/main/' + directory : '') + '#readme');
 }
 
 // An empty repository can run local checks. It can never pass a clean release check.
@@ -75,6 +73,8 @@ export function checkoutState(status) {
 }
 
 export function source() {
+  checkProjectLinks(workspace, repo);
+  assert(existsSync(join(repo, '.git')), 'Expected a Publikit checkout, not the parent repository');
   const state = checkoutState(run(repo, 'git', 'status', '--porcelain=v2', '--branch', '--untracked-files=normal'));
   if (publicRepository) {
     assert(state.commit, 'Missing public source commit');

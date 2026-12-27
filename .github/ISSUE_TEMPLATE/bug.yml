@@ -3,7 +3,7 @@ description: Report a reproducible problem with Publikit.
 body:
   - type: markdown
     attributes:
-      value: "For vulnerabilities follow SECURITY.md. Use fictional data and remove secrets."
+      value: "Use fictional data and remove secrets. [Report security vulnerabilities privately](https://github.com/Pirimera/publikit/security/advisories/new)."
   - type: input
     id: package
     attributes:

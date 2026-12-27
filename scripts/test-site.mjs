@@ -85,9 +85,29 @@ async function inspect(page, lang, route, mobile) {
       await expect(section.locator('p').first()).toContainText(term);
     }
     await expect(page.locator('.toc a[href="#cli"]')).toHaveText(titles[lang]);
-    const examples = section.locator('pre[dir="ltr"] code');
-    await expect(examples.nth(0)).toHaveText('publikit skill install\npublikit skill check --json');
-    await expect(examples.nth(1)).toHaveText('publikit skill update');
+  }
+  if (route === 'docs/' || route === 'docs/agents/') {
+    const agents = route === 'docs/agents/';
+    const chooser = page.locator('.managers');
+    await expect(chooser.getByRole('radio')).toHaveCount(3);
+    await expect(chooser.getByRole('radio', { name: 'npm', exact: true })).toBeChecked();
+    for (const [name, install, exact, cli] of [
+      ['npm', 'npm install', '--save-exact', 'npm exec --offline --no -- publikit'],
+      ['pnpm', 'pnpm add', '--save-exact', 'pnpm exec publikit'],
+      ['Bun', 'bun add', '--exact', 'bun run publikit'],
+    ]) {
+      await chooser.getByRole('radio', { name, exact: true }).check();
+      const code = chooser.locator('.commands:visible pre[dir="ltr"] code');
+      await expect(code).toHaveCount(agents ? 4 : 1);
+      const pkg = agents ? '@publikit/cli@beta' : '@publikit/ui@beta';
+      await expect(code.first()).toHaveText(install + (agents ? ' -D ' : ' ') + exact + ' ' + pkg);
+      if (agents) {
+        await expect(code.nth(1)).toHaveText(cli + ' skill install\n' + cli + ' skill check --json');
+        await expect(code.nth(2)).toHaveText(cli + ' skill update');
+        await expect(code.nth(3)).toContainText(cli + ' verify filtered-list');
+      }
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path + ' ' + name);
+    }
   }
   if (route === docs) {
     await expect(page.locator('pre code').first()).toContainText('locale="' + lang + '"');

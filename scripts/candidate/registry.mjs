@@ -6,7 +6,13 @@ import { once } from 'node:events';
 import { basename } from 'node:path';
 
 // An immutable scope-only registry. It has no proxy, write route, or filesystem path derived from a request.
-export async function startRegistry(rows) {
+export async function startRegistry(rows, { unpublished = [] } = {}) {
+  // npm checks the target name during publish --dry-run, even for a first release.
+  const absent = new Set(unpublished);
+  for (const name of absent) {
+    assert.match(name, /^@publikit\/[a-z0-9-]+$/);
+    assert(!rows.has(name), name + ' cannot be both installed and unpublished');
+  }
   const routes = new Map();
   const downloads = new Set();
   const rejected = [];
@@ -27,7 +33,10 @@ export async function startRegistry(rows) {
       return error(400);
     }
     const route = routes.get(key);
-    if (!route) return error(404);
+    if (!route) {
+      if (key.startsWith('@publikit/') && !absent.has(key)) rejected.push(key);
+      return error(404);
+    }
     if (route.archive && req.method === 'GET') downloads.add(route.archive);
     answer(200, route.type, route.body);
   });

@@ -1,7 +1,16 @@
 {
   "name": "@publikit/dynamicbar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pirimera/publikit.git",
+    "directory": "packages/dynamicbar"
+  },
+  "homepage": "https://github.com/Pirimera/publikit/tree/main/packages/dynamicbar#readme",
+  "bugs": {
+    "url": "https://github.com/Pirimera/publikit/issues"
+  },
   "version": "2.0.0-beta.0",
-  "description": "Compact live chrome — capsule, clock/countdown, and expandable panel driven by @publikit/live-activity",
+  "description": "A React status bar with a clock, countdowns and an expandable panel for live activities.",
   "type": "module",
   "main": "./src/index.ts",
   "module": "./src/index.ts",

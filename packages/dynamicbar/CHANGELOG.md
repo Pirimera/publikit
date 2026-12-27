@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.0 migration notes
+
+These notes describe changes in the source tree before the first coordinated 2.x release. See the [migration guide](../../docs/migration.md) for upgrade steps.
 
 - Keep capsule actions reachable as labels shrink. Fit the whole panel to available space and measure its animation origin after collision handling.
 - Hold covered peeks and restore focus to the active trigger. Preserve focus in inline panels and ignore Enter during input composition.

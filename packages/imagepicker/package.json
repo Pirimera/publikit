@@ -1,7 +1,16 @@
 {
   "name": "@publikit/imagepicker",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pirimera/publikit.git",
+    "directory": "packages/imagepicker"
+  },
+  "homepage": "https://github.com/Pirimera/publikit/tree/main/packages/imagepicker#readme",
+  "bugs": {
+    "url": "https://github.com/Pirimera/publikit/issues"
+  },
   "version": "2.0.0-beta.0",
-  "description": "Styled image picker with crop, presets, and upload support",
+  "description": "A React image picker with presets, cropping and cancellable uploads through your own storage adapter.",
   "type": "module",
   "main": "./src/index.ts",
   "module": "./src/index.ts",

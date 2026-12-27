@@ -5,7 +5,7 @@ Describe the user task, affected packages and visible behavior.
 ## Verification
 
 List the commands you ran, results and remaining limitations. Use synthetic
-data in examples and screenshots. Follow SECURITY.md for vulnerabilities.
+data in examples and screenshots. Use the [private reporting form](https://github.com/Pirimera/publikit/security/advisories/new) for vulnerabilities.
 
 ## Review
 

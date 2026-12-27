@@ -4,9 +4,10 @@ import { tmpdir } from 'node:os';
 import { checkLicense, inventory, verifyInventory } from './license-inventory.mjs';
 import { archiveNotices, notice } from './notices.mjs';
 import { clientPackage, verifyAssets } from './site-notices.mjs';
-import { join, posix } from 'node:path';
+import { dirname, join, posix } from 'node:path';
+import { createRequire } from 'node:module';
 import test from 'node:test';
-import { checkProjectLinks, checkoutState, hasAppReference } from './project.mjs';
+import { checkProjectLinks, checkoutState, hasAppReference, publicRepository } from './project.mjs';
 import { checkProjectLicenses, externalLicenses, externalRows, externalSection } from './licenses.mjs';
 import { assertInside } from './candidate/install.mjs';
 import { json, libraries, packages, repo, run } from './workspace.mjs';
@@ -38,10 +39,21 @@ test('project license scope and community files are present', () => {
 });
 
 test('source packages stay private and cannot point to an unverified project', () => {
+  assert.equal(publicRepository, 'github.com/Pirimera/publikit');
+  const root = json(join(repo, 'package.json'));
+  assert.equal(root.private, true);
+  checkProjectLinks(root, repo);
   for (const [name, pkg] of libraries()) {
     assert.equal(pkg.private, true);
     const dir = join(packages, name.slice(10));
     checkProjectLinks(pkg, dir);
+    const directory = 'packages/' + name.slice(10);
+    assert.equal(pkg.repository.directory, directory);
+    assert.equal(pkg.homepage, 'https://github.com/Pirimera/publikit/tree/main/' + directory + '#readme');
+    assert(existsSync(join(dir, 'README.md')));
+    assert.throws(() => checkProjectLinks({ ...pkg, homepage: root.homepage }, dir));
+    assert.throws(() => checkProjectLinks({ ...pkg, repository: root.repository }, dir));
+    assert.throws(() => checkProjectLinks({ ...pkg, bugs: { url: pkg.homepage } }, dir));
     const wrong = 'https://example.invalid/another-project';
     for (const field of ['repository', 'bugs', 'homepage'])
       assert.throws(() => checkProjectLinks({ ...pkg, [field]: wrong }, dir));
@@ -215,7 +227,7 @@ test('each skill declares its directory name and a usable description', () => {
   }
 });
 
-function checkSkillLinks(file, text, files) {
+function checkLinks(file, text, files) {
   for (const [, raw] of text.matchAll(/(?:\]\(|^\[[^\]]+\]:\s+)([^)\s]+)/gm)) {
     if (/^https?:\/\//.test(raw)) continue;
     const [href, anchor] = decodeURIComponent(raw).split('#');
@@ -235,13 +247,62 @@ test('skill links and fragments resolve, including nested SDK references', () =>
   const files = new Set(run(repo, 'git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard').split('\0'));
   for (const dir of skills) {
     for (const file of files) {
-      if (file.startsWith(dir + '/') && file.endsWith('.md')) checkSkillLinks(file, markdown(file), files);
+      if (file.startsWith(dir + '/') && file.endsWith('.md')) checkLinks(file, markdown(file), files);
     }
   }
   const consumer = 'skills/publikit/SKILL.md';
   for (const link of ['missing.md', '../../AGENTS.md', '#missing', 'file:///tmp/guide.md', '/SKILL.md']) {
-    assert.throws(() => checkSkillLinks(consumer, '[guide](' + link + ')', files));
+    assert.throws(() => checkLinks(consumer, '[guide](' + link + ')', files));
   }
+});
+
+test('repository guides resolve files, package directories and section links', () => {
+  const files = new Set(run(repo, 'git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard').split('\0'));
+  const targets = new Set(files);
+  for (const file of files) {
+    let dir = posix.dirname(file);
+    while (dir !== '.') {
+      targets.add(dir);
+      targets.add(dir + '/');
+      dir = posix.dirname(dir);
+    }
+  }
+  for (const file of files) {
+    if (!file.endsWith('.md') || skills.some(dir => file.startsWith(dir + '/'))) continue;
+    checkLinks(file, markdown(file).replace(/^```[\s\S]*?^```/gm, ''), targets);
+  }
+  assert.throws(() => checkLinks('README.md', '[Timeline](./packages/timeline/README.md#missing)', targets));
+});
+
+test('security guidance and contribution forms direct private reports to the official repository', () => {
+  const channel = 'https://' + publicRepository + '/security/advisories/new';
+  for (const file of ['SECURITY.md', '.github/PULL_REQUEST_TEMPLATE.md', '.github/ISSUE_TEMPLATE/config.yml',
+    '.github/ISSUE_TEMPLATE/bug.yml', '.github/ISSUE_TEMPLATE/feature.yml']) {
+    assert(markdown(file).includes(channel), file);
+  }
+});
+
+test('the site toolchain still applies SVG and typography selectors with the reviewed dependencies', () => {
+  const web = join(repo, 'apps/web');
+  // Load ESM from Astro's real directory so the test exercises its own SVGO dependency.
+  const astro = dirname(createRequire(join(web, 'package.json')).resolve('astro'));
+  const svg = run(astro, process.execPath, '--input-type=module', '-e', `
+    import { optimize } from 'svgo';
+    const source = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">' +
+      '<style>g > path.dot { fill: #ff0000 }</style><g><path class="dot" d="M1 1h10v10z"/></g></svg>';
+    console.log(optimize(source, { multipass: true }).data);
+  `);
+  assert.match(svg, /<path [^>]*fill[:=" ]+red/);
+  const css = run(web, process.execPath, '--input-type=module', '-e', `
+    import { compile } from 'tailwindcss';
+    import typography from '@tailwindcss/typography';
+    const sheet = await compile('@plugin "@tailwindcss/typography"; @tailwind utilities;', {
+      loadModule: async () => ({ module: typography, base: process.cwd() }),
+    });
+    console.log(sheet.build(['prose']));
+  `);
+  assert.match(css, /\.prose\s*\{/);
+  assert(css.includes(':where(') && css.includes('not-prose'), 'Expected scoped typography styles');
 });
 
 test('the consumer skill works without a Publikit source checkout', () => {
@@ -254,6 +315,11 @@ test('the consumer skill works without a Publikit source checkout', () => {
   for (const command of ['info --json', 'doctor --json', 'skill check --json']) {
     assert(text.includes('publikit ' + command), command);
   }
+  const guide = markdown('packages/cli/README.md');
+  for (const launch of ['npm exec --offline --no -- publikit', 'pnpm exec publikit', 'bun run publikit']) {
+    assert(text.includes(launch) && guide.includes(launch), launch);
+  }
+  assert.doesNotMatch(text, /\b(?:npx|bunx|pnpm dlx)\b/);
 });
 
 test('maintainer skill and license match the pinned UI SDK package', () => {

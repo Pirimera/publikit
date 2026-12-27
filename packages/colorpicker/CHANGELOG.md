@@ -2,7 +2,9 @@
 
 All notable changes to `@publikit/colorpicker` will be documented in this file.
 
-## [Unreleased]
+## 2.0 migration notes
+
+These notes describe changes in the source tree before the first coordinated 2.x release. See the [migration guide](../../docs/migration.md) for upgrade steps.
 
 ### Fixed
 

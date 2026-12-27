@@ -1,7 +1,16 @@
 {
   "name": "@publikit/colorpicker",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pirimera/publikit.git",
+    "directory": "packages/colorpicker"
+  },
+  "homepage": "https://github.com/Pirimera/publikit/tree/main/packages/colorpicker#readme",
+  "bugs": {
+    "url": "https://github.com/Pirimera/publikit/issues"
+  },
   "version": "2.0.0-beta.0",
-  "description": "Solid color picker on the UI SDK color picker parts, with WCAG contrast guidance",
+  "description": "A React color picker with editable channels, opacity controls and WCAG contrast checks.",
   "type": "module",
   "main": "./src/index.ts",
   "module": "./src/index.ts",

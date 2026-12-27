@@ -1,7 +1,16 @@
 {
   "name": "@publikit/activity",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pirimera/publikit.git",
+    "directory": "packages/activity"
+  },
+  "homepage": "https://github.com/Pirimera/publikit/tree/main/packages/activity#readme",
+  "bugs": {
+    "url": "https://github.com/Pirimera/publikit/issues"
+  },
   "version": "2.0.0-beta.0",
-  "description": "Activity and comments timeline: comment threads, event rows, attachments, presence and a composer with mentions",
+  "description": "React comment threads and activity feeds with attachments, mentions and a composable editor.",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",

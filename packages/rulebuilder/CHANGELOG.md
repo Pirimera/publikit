@@ -2,17 +2,9 @@
 
 All notable changes to `@publikit/rulebuilder` will be documented in this file.
 
-## 0.1.0-beta.0 - 2026-06-21
+## 2.0 migration notes
 
-### Changed
-
-- Coordinated beta release: version aligned to `0.1.0-beta.0` across all
-  `@publikit/*` packages (pre-1.0.0).
-- Dependencies target `@publikit/ui@^0.1.0-beta.0` and
-  `@publikit/utils@^0.1.0-beta.0`.
-- Published to npm with dist-tag **`beta`**.
-
-## [Unreleased]
+These notes describe changes in the source tree before the first coordinated 2.x release. See the [migration guide](../../docs/migration.md) for upgrade steps.
 
 ### Added
 
@@ -115,6 +107,16 @@ All notable changes to `@publikit/rulebuilder` will be documented in this file.
   `removeRuleFromGroup`, `removeNestedGroupFromGroup`, and `setChildLogic`.
 - Added `updateRuleInGroup` for immutable direct-rule patches and
   `countGroupConditions` for recursive nested summaries.
+
+## 0.1.0-beta.0 - 2026-06-21
+
+### Changed
+
+- Coordinated beta release: version aligned to `0.1.0-beta.0` across all
+  `@publikit/*` packages (pre-1.0.0).
+- Dependencies target `@publikit/ui@^0.1.0-beta.0` and
+  `@publikit/utils@^0.1.0-beta.0`.
+- Published to npm with dist-tag **`beta`**.
 
 ## [1.1.0] - 2026-06-20
 

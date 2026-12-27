@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.0 migration notes
+
+These notes describe changes in the source tree before the first coordinated 2.x release. See the [migration guide](../../docs/migration.md) for upgrade steps.
 
 - Add optional `scopeKey` to dispose of peeks, toast fallbacks and old callbacks on account changes. Register the presenter before mount effects.
 - Track overlapping activity and countdown publishers separately. Bound long countdown timers and ignore invalid dates.

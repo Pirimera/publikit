@@ -1,6 +1,12 @@
 import { languages, type Language } from '../routes';
 
 const text = {
+  manager: ['Package manager', 'Paket yöneticisi', 'مدير الحزم'],
+  beta: [
+    'Use Node 24 or newer and the package manager your project already uses. The install command is for the upcoming npm beta. If you already have the package locally, skip installation.',
+    'Node 24 veya üstünü ve projenizin paket yöneticisini kullanın. Kurulum komutu npm’de yayımlanacak beta sürümü içindir. Paket yerel olarak kuruluysa bu adımı atlayın.',
+    'استخدم إصدار Node 24 أو أحدث ومدير الحزم المعتمد في مشروعك. أمر التثبيت مخصّص للنسخة التجريبية المرتقبة على npm. تجاوز التثبيت إذا كانت الحزمة متوفرة محليًا.',
+  ],
   start: [
     'Choose a component from the menu and open an example that matches your task. For a multi-file example, copy every file into the same folder and check the listed dependencies.',
     'Menüden bir bileşen seçin ve ihtiyacınıza en yakın örneği açın. Birden fazla dosya varsa hepsini aynı klasöre kopyalayın ve listelenen bağımlılıkları kontrol edin.',
@@ -22,9 +28,9 @@ const text = {
     'إعداد مهارة المشروع',
   ],
   installSkill: [
-    'Run these commands in the package that lists @publikit/cli directly in dependencies or devDependencies. In a monorepo, use the root only if it declares the CLI itself. Otherwise, change to the package that does. Run the second command in CI to check the skill’s contents and version.',
-    'Komutları @publikit/cli paketini doğrudan dependencies veya devDependencies altında tanımlayan dizinde çalıştırın. Monorepo kökünde bu tanım yoksa ilgili alt pakete geçin. Skill içeriğini ve sürümünü doğrulamak için ikinci komutu CI’da çalıştırın.',
-    'نفّذ الأوامر في مجلد الحزمة التي تُدرج ‎@publikit/cli‎ مباشرة ضمن dependencies أو devDependencies. في المستودع الموحّد، استخدم المجلد الرئيسي فقط إذا كان يعلن هذه التبعية، وإلا فانتقل إلى الحزمة الفرعية التي تعلنها. شغّل الأمر الثاني في بيئة التكامل المستمر للتحقق من محتوى المهارة وإصدارها.',
+    'Run these commands in the package that lists @publikit/cli directly in dependencies or devDependencies. In a monorepo, use the root only if it declares the CLI itself. Otherwise, change to the package that does. Run the skill check command in CI to verify the installed instructions and version.',
+    'Komutları @publikit/cli paketini doğrudan dependencies veya devDependencies altında tanımlayan dizinde çalıştırın. Monorepo kökünde bu tanım yoksa ilgili alt pakete geçin. CI’da skill check komutuyla kurulu talimatları ve sürümü doğrulayın.',
+    'نفّذ الأوامر في مجلد الحزمة التي تُدرج ‎@publikit/cli‎ مباشرة ضمن dependencies أو devDependencies. في المستودع الموحّد، استخدم المجلد الرئيسي فقط إذا كان يعلن هذه التبعية، وإلا فانتقل إلى الحزمة الفرعية التي تعلنها. شغّل أمر ‎skill check‎ في بيئة التكامل المستمر للتحقق من محتوى المهارة وإصدارها.',
   ],
   updateSkill: [
     'After upgrading the CLI, update the skill. If you edited the installed file, review your changes first. The CLI preserves local edits.',

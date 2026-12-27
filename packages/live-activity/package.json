@@ -1,7 +1,16 @@
 {
   "name": "@publikit/live-activity",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pirimera/publikit.git",
+    "directory": "packages/live-activity"
+  },
+  "homepage": "https://github.com/Pirimera/publikit/tree/main/packages/live-activity#readme",
+  "bugs": {
+    "url": "https://github.com/Pirimera/publikit/issues"
+  },
   "version": "2.0.0-beta.0",
-  "description": "App-wide live activity bus — publish ongoing work, peeks, and countdowns for a single presenter (with toast fallback)",
+  "description": "Coordinate ongoing work, countdowns and temporary notifications across React components.",
   "type": "module",
   "main": "./src/index.ts",
   "module": "./src/index.ts",

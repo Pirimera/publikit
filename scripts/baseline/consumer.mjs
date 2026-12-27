@@ -21,18 +21,20 @@ export function installNpm(dir, ...extra) {
   } else run(dir, 'npm', ...args);
 }
 
-export function peerVersions(manifests) {
+export function peerVersions(manifests, { types = true, optional = false } = {}) {
   const dependencies = {};
   for (const [name, pkg] of manifests) {
     const base = join(packages, name.slice(10));
     for (const dep of Object.keys(pkg.peerDependencies ?? {})) {
-      if (dep.startsWith('@publikit/') || pkg.peerDependenciesMeta?.[dep]?.optional) continue;
+      if (dep.startsWith('@publikit/') || (!optional && pkg.peerDependenciesMeta?.[dep]?.optional)) continue;
       const local = join(base, 'node_modules', dep, 'package.json');
       dependencies[dep] = json(existsSync(local) ? local : join(repo, 'node_modules', dep, 'package.json')).version;
     }
   }
-  for (const dep of ['@types/react', '@types/react-dom'])
-    dependencies[dep] = json(join(repo, 'node_modules', dep, 'package.json')).version;
+  if (types) {
+    for (const dep of ['@types/react', '@types/react-dom'])
+      dependencies[dep] = json(join(repo, 'node_modules', dep, 'package.json')).version;
+  }
   return dependencies;
 }
 

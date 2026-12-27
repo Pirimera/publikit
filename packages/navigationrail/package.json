@@ -1,7 +1,16 @@
 {
   "name": "@publikit/navigationrail",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pirimera/publikit.git",
+    "directory": "packages/navigationrail"
+  },
+  "homepage": "https://github.com/Pirimera/publikit/tree/main/packages/navigationrail#readme",
+  "bugs": {
+    "url": "https://github.com/Pirimera/publikit/issues"
+  },
   "version": "2.0.0-beta.0",
-  "description": "Styled desktop vertical navigation rail with scroll management, customization, drag-and-drop reordering, and overflow handling",
+  "description": "A desktop navigation rail for React with customizable order, scrolling and overflow controls.",
   "type": "module",
   "main": "./src/index.ts",
   "module": "./src/index.ts",

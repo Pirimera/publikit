@@ -9,6 +9,8 @@ Read the project's instructions, package manifest and mounted stylesheet. Find a
 
 ## Discover the installed API
 
+Use the package manager specified by the project and its lockfile. Keep that manager for dependency changes and checks. Work in the package that directly declares `@publikit/cli`, even if a workspace hoists the binary. For the `publikit` commands below, use the local launcher for that project, such as `npm exec --offline --no -- publikit`, `pnpm exec publikit` or `bun run publikit`. Do not download a substitute CLI or change lockfile formats.
+
 - Run the project's local `publikit info --json` and `publikit doctor --json`. Resolve relevant version, peer, duplicate SDK and CSS issues before choosing an API. Use `publikit skill check --json` to diagnose a project skill that has drifted from the local CLI. Preserve local edits.
 - Search by intent with `publikit search "<task>" --json`. Inspect the relevant export with `publikit inspect "<package>#<export>" --json`. Check props, variants, slots, styles and example IDs.
 - If the CLI is unavailable, read the installed package's `publikit.manifest.json`, `docs/llms.txt`, public declarations and examples. Confirm that a capability exists in the installed version before using it.

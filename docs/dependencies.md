@@ -56,6 +56,22 @@ a [separate notice inventory](./licenses.md#website) with its client code.
 | `@changesets/cli` | MIT | Fixed package versions and release notes |
 | `@json-render/core` | Apache-2.0 | Offline generative UI comparison |
 
+## Site build dependencies
+
+The private workspace pins `css-select` 7.0.0, `css-what` 8.1.0 and
+`domutils` 4.1.2 for the SVG optimizer used by Astro. Tailwind Typography
+uses `postcss-selector-parser` 6.1.6. These pins address
+[selector serialization](https://github.com/advisories/GHSA-4x64-245j-54h4),
+[DOM traversal](https://github.com/advisories/GHSA-42h4-gpjh-8xhf) and
+[selector parsing](https://github.com/advisories/GHSA-67xj-gfww-g738)
+advisories. They apply to the development checkout. Published libraries
+do not impose these overrides on consumers.
+
+Check the upstream ranges when upgrading Astro, SVGO or Tailwind Typography.
+Remove each override once the resolved graph stays patched without it.
+Run `bun audit`, `bun run licenses`, `bun run test:contracts` and
+`bun run build`. Check SVG styling and the rendered typography before merging.
+
 ## Adding or upgrading a package
 
 1. **Reuse first.** Use the platform, UI SDK or a package already listed. Add a

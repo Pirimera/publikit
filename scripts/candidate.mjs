@@ -8,6 +8,7 @@ import { source } from './project.mjs';
 import { audit, dryRun } from './candidate/audit.mjs';
 import { client, install } from './candidate/install.mjs';
 import { checkConsumer } from './candidate/consumer.mjs';
+import { managers } from './package-managers.mjs';
 
 const origin = source();
 if (process.argv.includes('--clean') || process.env.CI === 'true')
@@ -25,8 +26,6 @@ const report = {
   createdAt: new Date().toISOString(),
   tools: {
     node: process.version,
-    bun: run(repo, 'bun', '--version'),
-    npm: await client(temp, 'npm', ['--version']),
     platform: process.platform,
     arch: process.arch,
   },
@@ -40,6 +39,7 @@ function save() {
 }
 const failures = [];
 try {
+  for (const { name } of managers) report.tools[name] = await client(temp, name, ['--version']);
   save();
   const rows = buildArchives(output);
   writeArtifacts(output, rows);
@@ -49,13 +49,15 @@ try {
   await dryRun(temp, rows, report.packages);
   save();
   console.log('Verified dry-run integrity and file lists');
-  for (const manager of ['npm', 'bun']) {
+  for (const { name: manager, exec } of managers) {
     for (const optional of [false, true]) {
       const label = manager + (optional ? '-extended' : '-core');
       const dir = join(temp, label);
       console.log(label, 'installing');
       const dependencies = await install(dir, manager, rows, optional);
       const { entries, css } = checkConsumer(dir, rows, optional);
+      const doctor = await client(dir, manager, [...exec, 'publikit', 'doctor', '--json']);
+      assert.equal(JSON.parse(doctor).ok, true, label + ' local CLI failed');
       console.log(label, 'checking dev and production');
       run(dir, process.execPath, join(import.meta.dirname, 'candidate/browser.mjs'), JSON.stringify(entries));
       const browser = json(join(dir, 'browser.json'));

@@ -2,7 +2,9 @@
 
 All notable changes to `@publikit/ui` will be documented in this file.
 
-## Unreleased
+## 2.0 migration notes
+
+These notes describe changes in the source tree before the first coordinated 2.x release. See the [migration guide](../../docs/migration.md) for upgrade steps.
 
 - Add `constrainContent` to `AnimatedWidth` for controls that shrink with their flex parent and expand when their label changes.
 

@@ -1,6 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## 2.0 migration notes
+
+These notes describe changes in the source tree before the first coordinated 2.x release. See the [migration guide](../../docs/migration.md) for upgrade steps.
 
 - Ship JSON reports only. Move the experimental OpenUI decoder and its tests to the offline evaluation suite.
 

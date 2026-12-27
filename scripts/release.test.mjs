@@ -1,15 +1,80 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
+import { packageReadme } from './pack.mjs';
+import { stylesheet } from '../packages/cli/lib/styles.mjs';
 import { checkImport } from './boundaries.mjs';
 import { releasePlan } from './release-waves.mjs';
 import { checkRuns } from './check-release-runs.mjs';
-import { checkApproval } from './review-release.mjs';
+import { checkApproval, checkConsumers } from './review-release.mjs';
 import { checkDistribution, commonVersion, checkVersions } from './versions.mjs';
 import { json, libraries, repo, run } from './workspace.mjs';
+
+test('npm guides match the release, public entries, peers and ordered stylesheet imports', () => {
+  const manifests = libraries();
+  const descriptions = new Set();
+  for (const [name, pkg] of manifests) {
+    const source = readFileSync(join(repo, pkg.repository.directory, 'README.md'), 'utf8').replaceAll('\r\n', '\n');
+    const styles = stylesheet([name], manifests).imports.map(id => id + '/styles.css');
+    const guide = packageReadme(pkg, { styles }, source);
+    assert(pkg.description.trim() && !descriptions.has(pkg.description), name);
+    descriptions.add(pkg.description);
+    assert(guide.startsWith('# ' + name + '\n\n' + pkg.description + '\n'), name);
+    assert(guide.includes('](docs/migration.md)') && guide.includes(pkg.homepage), name);
+    assert.doesNotMatch(guide, /\.\.\/|bun run eval:|bun run test|workspace:\*/);
+    const dev = pkg.bin ? ' -D' : '';
+    for (const [cmd, exact] of [['npm install', '--save-exact'], ['pnpm add', '--save-exact'], ['bun add', '--exact']]) {
+      assert(guide.includes(cmd + dev + ' ' + exact + ' ' + name + '@' + pkg.version + '\n'), name);
+    }
+    for (const [peer, range] of Object.entries(pkg.peerDependencies ?? {})) {
+      const required = pkg.peerDependenciesMeta?.[peer]?.optional ? 'No' : 'Yes';
+      assert(guide.includes('| `' + peer + '` | `' + range + '` | ' + required + ' |'), name + ' ' + peer);
+    }
+    for (const entry of Object.keys(pkg.exports)) assert(guide.includes('`' + name + entry.slice(1) + '`'));
+    if (pkg.bin) continue;
+    const css = [...guide.matchAll(/^@import "([^"]+)";$/gm)].map(match => match[1]);
+    const palette = styles.includes('@publikit/ui/styles.css') ? ['@publikit/ui/palette.css'] : [];
+    assert.deepEqual(css, styles.length ? ['tailwindcss', ...styles, ...palette] : [], name);
+  }
+});
+
+test('the 2.x migration guide covers every package and preserves manual notes outside release entries', () => {
+  const guide = readFileSync(join(repo, 'docs/migration.md'), 'utf8');
+  for (const launcher of ['npm exec --offline --no --', 'pnpm exec', 'bun run']) {
+    assert(guide.includes(launcher + ' publikit doctor --json'));
+  }
+  for (const [name, pkg] of libraries()) {
+    assert(guide.includes('`' + name + '`'), name);
+    const file = join(repo, pkg.repository.directory, 'CHANGELOG.md');
+    // These two packages started with Changesets and have no hand-written history.
+    if (['@publikit/media', '@publikit/block-editor'].includes(name)) continue;
+    const text = readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, /^## \[?Unreleased\]?\s*$/im, name);
+    const notes = text.split('## 2.0 migration notes');
+    assert.equal(notes.length, 2, name);
+    assert(notes[1].includes('](../../docs/migration.md)'), name);
+    assert.doesNotMatch(notes[0], /^## \[?[01]\./m, name);
+    assert.doesNotMatch(notes[1], /^## 2\.\d+\.\d+/m, name);
+  }
+});
+
+test('require core and extended evidence for npm, pnpm and Bun before release review', () => {
+  const tools = { npm: '11.21.3', pnpm: '12.29.0', bun: '1.5.0' };
+  const consumers = Object.keys(tools).flatMap(manager => [false, true].map(optional => ({
+    manager, optional, types: true, cli: true, schema: true, browser: { excluded: false },
+  })));
+  checkConsumers({ tools, consumers });
+  assert.throws(() => checkConsumers({ tools, consumers: consumers.filter(c => c.manager !== 'pnpm') }));
+  for (const index of [2, 3]) {
+    for (const patch of [{ manager: 'npm' }, { optional: undefined }, { cli: false }, { browser: {} }]) {
+      assert.throws(() => checkConsumers({ tools, consumers: consumers.with(index, { ...consumers[index], ...patch }) }));
+    }
+  }
+  assert.throws(() => checkConsumers({ tools: { ...tools, pnpm: undefined }, consumers }));
+});
 
 test('all packages use the manifest version and exclude private consumers', () => {
   const manifests = libraries();
@@ -187,6 +252,7 @@ test('Changesets advances the fixed beta and writes notes without touching the s
   const dirs = [...libraries().keys()].map((name) => 'packages/' + name.slice(10));
   for (const path of dirs) {
     const pkg = json(join(repo, path, 'package.json'));
+    if (existsSync(join(repo, path, 'CHANGELOG.md'))) copy(path + '/CHANGELOG.md');
     mkdirSync(join(cwd, path), { recursive: true });
     writeFileSync(join(cwd, path, 'package.json'), JSON.stringify({ ...pkg, version: '1.2.3-beta.0' }));
   }
@@ -197,6 +263,22 @@ test('Changesets advances the fixed beta and writes notes without touching the s
   const versions = () => new Set(dirs.map((path) => json(join(cwd, path, 'package.json')).version));
   assert.deepEqual([...versions()], ['1.2.3-beta.1']);
   assert.match(readFileSync(join(cwd, 'packages/ui/CHANGELOG.md'), 'utf8'), /Fix a label/);
+  const targets = [...libraries().keys()].map(name => '"' + name + '": patch');
+  writeFileSync(join(cwd, '.changeset/guides.md'), ['---', ...targets, '---', '', 'Update guides.', ''].join('\n'));
+  cli('version');
+  assert.deepEqual([...versions()], ['1.2.3-beta.2']);
+  for (const path of dirs) {
+    const file = join(repo, path, 'CHANGELOG.md');
+    if (!existsSync(file)) continue;
+    const before = readFileSync(file, 'utf8');
+    const notes = before.indexOf('## 2.0 migration notes');
+    if (notes < 0) continue;
+    const after = readFileSync(join(cwd, path, 'CHANGELOG.md'), 'utf8');
+    assert(after.endsWith(before.slice(notes)), path + ' changed migration history');
+    const version = after.indexOf('## 1.2.3-beta.2');
+    assert(version >= 0 && version < after.indexOf('## 2.0 migration notes'), path);
+    assert(after.startsWith(before.slice(0, before.search(/^## \d+\.\d+/m))), path + ' displaced preamble');
+  }
   cli('pre', 'exit');
   cli('version');
   assert.deepEqual([...versions()], ['1.2.3']);
@@ -221,6 +303,14 @@ test('automation keeps publishing credentials and deployment out of routine chec
       for (const field of ['wave', 'version', 'packages', 'tag', 'digest', 'run_id']) assert(workflow.includes('inputs.' + field));
     } else {
       assert.match(workflow, /pull_request:/);
+      if (name === 'release-check') {
+        const matrix = workflow.indexOf('bun run test:installations --artifacts "$dir"');
+        assert(matrix > workflow.indexOf('bun run candidate'));
+        assert(matrix < workflow.indexOf('review-release.mjs prepare'));
+        assert.match(workflow, /bun run rehearse:release "\$CANDIDATE" "\$digest"/);
+        assert(workflow.indexOf('review-release.mjs prepare') < workflow.indexOf('bun run rehearse:release'));
+        assert(workflow.indexOf('bun run rehearse:release') < workflow.indexOf('actions/upload-artifact'));
+      }
     }
   }
 });

@@ -12,6 +12,7 @@ import { checkProjectLinks, checkPublicDirectory, publicRepository } from './pro
 import { checkGrant, externalSection } from './licenses.mjs';
 import { json, libraries, packages, repo, run } from './workspace.mjs';
 import { releasePlan } from './release-waves.mjs';
+import { installCommand, managers } from './package-managers.mjs';
 
 import { themeForStyles } from '../packages/cli/lib/styles.mjs';
 
@@ -52,53 +53,67 @@ export function releaseManifest(source, held) {
   return pkg;
 }
 
-// Keep source-tree migration notes, release history and maintainer instructions in the repository.
-function writeReadme(dir, target, pkg, catalog) {
+export function packageReadme(pkg, catalog, source) {
   const lines = [
     '# ' + pkg.name,
     '',
     pkg.description,
     '',
-    '[API index](docs/llms.txt) · [Catalog](publikit.manifest.json) · [Documentation license](LICENSE-DOCS.md) · [Third-party notices](' + noticesName + ')',
+    '[Package guide](' + pkg.homepage + ') · [Upgrading to 2.x](https://' + publicRepository + '/blob/main/docs/migration.md) · [Report an issue](' + pkg.bugs.url + ')',
+    '',
+    'The installed package includes the [migration guide](docs/migration.md), [API index](docs/llms.txt), [catalog](publikit.manifest.json), [documentation license](LICENSE-DOCS.md) and [third-party notices](' + noticesName + ').',
+    '',
+    '## Installation',
+    '',
+    'Use Node ' + pkg.engines.node.replace('>=', '') + ' or later. Choose one command and keep all Publikit packages on the same exact version.',
     '',
   ];
-  if (pkg.name === '@publikit/ui') lines.push('[Agent integration](docs/AGENT.md)', '');
-  if (pkg.bin || pkg.name === '@publikit/generative') {
-    lines.push(
-      readFileSync(join(dir, 'README.md'), 'utf8')
-        .replaceAll('../../skills/publikit/', './skills/publikit/')
-        .replace(/^# .*\r?\n/, '')
-        .trim(),
-    );
-  } else {
-    lines.push('## Installation', '', '```sh', 'npm install ' + pkg.name + '@' + pkg.version, '```', '');
+  for (const manager of managers) {
+    lines.push('**' + manager.name + '**', '', '```sh', installCommand(manager, pkg.name, pkg.version), '```', '');
+  }
+  const peers = Object.entries(pkg.peerDependencies ?? {});
+  if (peers.length) {
+    lines.push('## Peer dependencies', '', '| Package | Version | Required |', '| --- | --- | --- |');
+    for (const [name, range] of peers) {
+      const required = pkg.peerDependenciesMeta?.[name]?.optional ? 'No' : 'Yes';
+      lines.push('| `' + name + '` | `' + range + '` | ' + required + ' |');
+    }
+    lines.push('');
+  }
+  if (catalog.styles.length) {
     const theme = themeForStyles(catalog.styles);
-    if (catalog.styles.length)
-      lines.push(
-        '## Tailwind CSS v4',
-        '',
-        theme.palette
-          ? 'Import the styles once in the application stylesheet. The palette is optional when the host supplies theme tokens.'
-          : 'Import these styles once if you use Tailwind CSS.',
-        '',
-        '```css',
-        theme.layers,
-        theme.base,
-        ...catalog.styles.map((key) => '@import "' + key + '";'),
-        ...(theme.palette ? [theme.palette] : []),
-        theme.dark,
-        '```',
-        '',
-      );
+    lines.push(
+      '## Tailwind CSS v4',
+      '',
+      'Merge these imports into the stylesheet mounted by your app. Keep each import once, in the order shown. If your resolver hides transitive dependencies, declare the imported packages directly.',
+      '',
+      ...(theme.palette ? ['Omit the palette if your app provides its own theme tokens.', ''] : []),
+      '```css',
+      theme.layers,
+      theme.base,
+      ...catalog.styles.map((key) => '@import "' + key + '";'),
+      ...(theme.palette ? [theme.palette] : []),
+      theme.dark,
+      '```',
+      '',
+    );
+  }
+  if (pkg.bin) {
+    lines.push(source.replaceAll('../../skills/publikit/', './skills/publikit/').replace(/^# .*\n/, '').trim());
+  } else {
+    if (pkg.name === '@publikit/ui') lines.push('[Agent integration](docs/AGENT.md)', '');
+    if (pkg.name === '@publikit/generative') {
+      lines.push(source.split('\n## External packages\n')[0].replace(/^# .*\n/, '').trim(), '');
+    }
     lines.push(
       '## Public entries',
       '',
       ...Object.keys(pkg.exports).map((key) => '- `' + pkg.name + key.slice(1) + '`'),
       '',
-      externalSection(readFileSync(join(dir, 'README.md'), 'utf8')),
+      externalSection(source),
     );
   }
-  writeFileSync(join(target, 'README.md'), lines.join('\n') + '\n');
+  return lines.join('\n') + '\n';
 }
 
 function assets(dir, target, pkg) {
@@ -161,7 +176,9 @@ export function buildArchives(scratch) {
       }
       assets(dir, target, local);
       const catalog = writeCatalog(target, pkg);
-      writeReadme(dir, target, pkg, catalog);
+      cpSync(join(repo, 'docs/migration.md'), join(target, 'docs/migration.md'));
+      const guide = readFileSync(join(dir, 'README.md'), 'utf8').replaceAll('\r\n', '\n');
+      writeFileSync(join(target, 'README.md'), packageReadme(pkg, catalog, guide));
       writeFileSync(join(target, 'package.json'), JSON.stringify(pkg, null, 2) + '\n');
       checkPublicDirectory(target, name);
       const path = join(scratch, 'publikit-' + folder + '-' + version + '.tgz');

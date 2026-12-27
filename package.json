@@ -1,5 +1,13 @@
 {
   "name": "publikit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pirimera/publikit.git"
+  },
+  "homepage": "https://github.com/Pirimera/publikit#readme",
+  "bugs": {
+    "url": "https://github.com/Pirimera/publikit/issues"
+  },
   "private": true,
   "type": "module",
   "author": "Pirimera",
@@ -15,6 +23,10 @@
   ],
   "trustedDependencies": [],
   "overrides": {
+    "css-select": "7.0.0",
+    "css-what": "8.1.0",
+    "domutils": "4.1.2",
+    "postcss-selector-parser": "6.1.6",
     "prosemirror-model": "1.26.0",
     "prosemirror-transform": "1.13.1",
     "prosemirror-view": "1.45.0"
@@ -28,7 +40,9 @@
     "build": "OPENUI_TELEMETRY_DISABLED=1 bun run --filter @publikit/web build",
     "typecheck": "bun run --filter \"@publikit/*\" --filter publikit-catalog typecheck && tsc -p evals/generative-ui --noEmit && tsc -p tsconfig.json",
     "test": "OPENUI_TELEMETRY_DISABLED=1 bun run --sequential --filter \"@publikit/*\" test && OPENUI_TELEMETRY_DISABLED=1 bun test evals/generative-ui/openui.test.ts",
-    "test:contracts": "node --test scripts/baseline/baseline.test.mjs scripts/candidate/registry.test.mjs scripts/project.test.mjs scripts/release.test.mjs",
+    "test:contracts": "node --test scripts/baseline/baseline.test.mjs scripts/candidate/registry.test.mjs scripts/installations/plan.test.mjs scripts/project.test.mjs scripts/release.test.mjs scripts/rehearsal/delivery.test.mjs",
+    "rehearse:release": "node scripts/rehearse-release.mjs",
+    "test:installations": "node scripts/test-installations.mjs",
     "eval:generative": "OPENUI_TELEMETRY_DISABLED=1 bun run evals/generative-ui/compare.ts && OPENUI_TELEMETRY_DISABLED=1 node evals/generative-ui/bundles.mjs",
     "pack:local": "node scripts/pack.mjs",
     "licenses": "node scripts/licenses.mjs",

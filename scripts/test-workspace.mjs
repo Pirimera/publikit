@@ -3,6 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpat
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { json, libraries, repo, run } from './workspace.mjs';
+import { source } from './project.mjs';
 import { peerVersions } from './baseline/consumer.mjs';
 import { client } from './candidate/install.mjs';
 import { checkInstalledTools } from './candidate/consumer.mjs';
@@ -14,9 +15,15 @@ const manifests = libraries();
 const read = (file) => readFileSync(file, 'utf8');
 
 try {
+  // Mirror the checked-out revision offline. Keep its verified upstream and
+  // overlay the working files so a local test includes pending changes.
+  const origin = source();
+  run(scratch, 'git', 'clone', '--quiet', '--no-hardlinks', '--no-checkout', repo, vendor);
+  run(vendor, 'git', 'remote', 'set-url', 'origin', 'https://' + origin.repository + '.git');
+  assert.equal(run(vendor, 'git', 'rev-parse', 'HEAD'), origin.commit);
   // Use a real isolated Bun install. Only the package directories are members.
   const files = run(repo, 'git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard',
-    '--', 'packages', 'catalog', 'scripts', 'skills/publikit', '.changeset/config.json', 'package.json');
+    '--', 'packages', 'catalog', 'scripts', 'skills/publikit', '.changeset/config.json', 'package.json', '.gitignore');
   for (const file of files.split('\0').filter(Boolean)) {
     if (!existsSync(join(repo, file))) continue;
     mkdirSync(dirname(join(vendor, file)), { recursive: true });
