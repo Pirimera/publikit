@@ -10,7 +10,7 @@
     "url": "https://github.com/Pirimera/publikit/issues"
   },
   "version": "2.0.0-beta.0",
-  "description": "Configurable filter bar with draggable filter items and custom rule filters",
+  "description": "A React filter bar with reorderable fields, saved layouts and custom rules.",
   "type": "module",
   "main": "./src/index.ts",
   "module": "./src/index.ts",

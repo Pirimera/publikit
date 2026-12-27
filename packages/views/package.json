@@ -10,7 +10,7 @@
     "url": "https://github.com/Pirimera/publikit/issues"
   },
   "version": "2.0.0-beta.0",
-  "description": "Multi-view layouts (card, list, board, inbox, activity, calendar, table) over any item with an id",
+  "description": "React list, card, board, inbox, calendar, activity and table layouts with keyboard navigation and selection.",
   "type": "module",
   "main": "./src/index.ts",
   "module": "./src/index.ts",

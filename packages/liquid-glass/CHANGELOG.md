@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.0 migration notes
+
+These notes describe changes in the source tree before the first coordinated 2.x release. See the [migration guide](../../docs/migration.md) for upgrade steps.
 
 - Update the surface engine from kit v3.4 to [v4.0.5](https://github.com/bilalgursen/liquid-glass/commit/2107a389cc0afecacc98e94c3ebb935123eea4d9). Include the adaptive backdrop and surface modules, their MIT credits and the `GlassLook`, `GlassSurface` and `GlassDroplet` types.
 - Show liquid, clear, frosted, hybrid and tinted glass with CSS fallbacks in the examples. Verify reduced motion and WebGL context loss in the browser.

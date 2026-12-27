@@ -10,7 +10,7 @@
     "url": "https://github.com/Pirimera/publikit/issues"
   },
   "version": "2.0.0-beta.0",
-  "description": "Styled rule builder for filters and query UIs",
+  "description": "Build and evaluate nested filter rules in React with typed fields and localized controls.",
   "type": "module",
   "main": "./src/index.ts",
   "module": "./src/index.ts",

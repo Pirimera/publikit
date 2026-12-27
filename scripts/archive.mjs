@@ -13,12 +13,20 @@ export function inspectArchive(path) {
     .map((file) => file.replace(/^package\//, ''))
     .sort();
   const manifest = JSON.parse(read('package.json'));
-  const readme = new Set(read('README.md').split(/\r?\n/));
+  const markdown = read('README.md');
+  const readme = new Set(markdown.split(/\r?\n/));
   for (const manager of managers) {
     const command = installCommand(manager, manifest.name, manifest.version);
     assert(readme.has(command), 'Missing installation command in archive README: ' + command);
   }
+  assert(readme.has(manifest.description), manifest.name + ' missing npm description');
+  assert([...readme].some(line => line.includes('](docs/migration.md)')), manifest.name + ' missing migration link');
   const files = new Set(contents);
+  for (const [, target] of markdown.matchAll(/\]\(([^)]+)\)/g)) {
+    if (target.startsWith('https://') || target.startsWith('#')) continue;
+    const path = target.split('#')[0].replace(/^\.\//, '');
+    assert(files.has(path), manifest.name + ' missing README target ' + target);
+  }
   const skill = 'skills/publikit/SKILL.md';
   assert.deepEqual(
     contents.filter((file) => file.startsWith('skills/') || file.startsWith('.agents/')),
@@ -41,7 +49,7 @@ export function inspectArchive(path) {
   });
   const notices = contents.filter((file) => /(^|\/)(license(?:-docs)?|notice)(\.|$)/i.test(file));
   const dir = join(packages, basename(manifest.name));
-  const verifyNotice = (file, source = join(dir, file)) => {
+  const verifyCopy = (file, source = join(dir, file)) => {
     assert(files.has(file), manifest.name + ' missing ' + file);
     assert.equal(
       read(file).replaceAll('\r\n', '\n'),
@@ -49,21 +57,22 @@ export function inspectArchive(path) {
       manifest.name + ' changed ' + file,
     );
   };
-  verifyNotice('LICENSE');
+  verifyCopy('LICENSE');
+  verifyCopy('docs/migration.md', join(repo, 'docs/migration.md'));
   assert(files.has(noticesName), manifest.name + ' missing ' + noticesName);
   assert.equal(read(noticesName).replaceAll('\r\n', '\n'), archiveNotices(manifest).trim(), manifest.name + ' changed notices');
   notices.push(noticesName);
-  verifyNotice('LICENSE-DOCS.md', join(repo, 'LICENSE-DOCS.md'));
+  verifyCopy('LICENSE-DOCS.md', join(repo, 'LICENSE-DOCS.md'));
   if (manifest.name === '@publikit/ui') {
-    verifyNotice('NOTICE');
+    verifyCopy('NOTICE');
     const helpers = manifest.exports['./utilities.css'].replace(/^\.\//, '');
     assert.match(read(helpers), /Copyright \(c\) 2023 shadcn/);
     assert.match(read('NOTICE'), /Copyright \(c\) 2023 shadcn/);
     notices.push(helpers + ' (shadcn)');
   }
   if (manifest.name === '@publikit/liquid-glass') {
-    verifyNotice('NOTICE');
-    verifyNotice('dist/vendor/LICENSE', join(dir, 'src/vendor/LICENSE'));
+    verifyCopy('NOTICE');
+    verifyCopy('dist/vendor/LICENSE', join(dir, 'src/vendor/LICENSE'));
     const notice = read('NOTICE');
     for (const author of ['Charles Yin', 'Glass HQ', 'unzoid', 'ktiays (UiUi)', 'ktiays (IPR)', 'ktiays (Respring)', 'Kelvin Zhang']) {
       assert(notice.includes(author), 'Missing Liquid Glass attribution for ' + author);

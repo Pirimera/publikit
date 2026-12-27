@@ -7,5 +7,6 @@ export const managers = [
 
 export function installCommand(manager, name, version) {
   const dev = name === '@publikit/cli' ? ' -D' : '';
-  return manager.name + ' ' + manager.add + dev + ' ' + name + '@' + version;
+  const exact = manager.name === 'bun' ? ' --exact' : ' --save-exact';
+  return manager.name + ' ' + manager.add + dev + exact + ' ' + name + '@' + version;
 }

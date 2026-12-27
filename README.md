@@ -39,9 +39,9 @@ use matching preview archives. Start with a React app that meets the
 
 | Manager | Add the UI | Add the local CLI | Check your setup |
 | --- | --- | --- | --- |
-| npm | `npm install @publikit/ui@beta` | `npm install -D @publikit/cli@beta` | `npm exec --offline --no -- publikit doctor --json` |
-| pnpm | `pnpm add @publikit/ui@beta` | `pnpm add -D @publikit/cli@beta` | `pnpm exec publikit doctor --json` |
-| Bun | `bun add @publikit/ui@beta` | `bun add -D @publikit/cli@beta` | `bun run publikit doctor --json` |
+| npm | `npm install --save-exact @publikit/ui@beta` | `npm install -D --save-exact @publikit/cli@beta` | `npm exec --offline --no -- publikit doctor --json` |
+| pnpm | `pnpm add --save-exact @publikit/ui@beta` | `pnpm add -D --save-exact @publikit/cli@beta` | `pnpm exec publikit doctor --json` |
+| Bun | `bun add --exact @publikit/ui@beta` | `bun add -D --exact @publikit/cli@beta` | `bun run publikit doctor --json` |
 
 1. **Explore the UI.** Run `bun run dev` in [apps/web](./apps/web/README.md)
    with dependencies installed. Visit [localhost:6622](http://localhost:6622)
@@ -51,6 +51,8 @@ use matching preview archives. Start with a React app that meets the
 3. **Set up styles.** Start with [`@publikit/ui`](./packages/ui/README.md) for shared
    parts and components. Its [Tailwind v4 setup](./packages/ui/README.md#styles-tailwind-v4)
    covers the CSS imports, theme tokens and source scanning.
+
+Upgrading an existing project? Follow the [2.x migration guide](./docs/migration.md) for import changes, Tailwind setup, component replacements and rollback.
 
 ## Packages
 

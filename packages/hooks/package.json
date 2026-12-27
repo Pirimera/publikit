@@ -10,7 +10,7 @@
     "url": "https://github.com/Pirimera/publikit/issues"
   },
   "version": "2.0.0-beta.0",
-  "description": "Generic, reusable React hooks for Publikit packages and applications",
+  "description": "React hooks for media queries, persistent drafts, scroll restoration, timers and incremental loading.",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",

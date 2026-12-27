@@ -10,7 +10,7 @@
     "url": "https://github.com/Pirimera/publikit/issues"
   },
   "version": "2.0.0-beta.0",
-  "description": "Presentational file browser panel for Drive pickers and hosts",
+  "description": "Compose a React file picker with breadcrumbs, keyboard navigation and files supplied by your app.",
   "type": "module",
   "main": "./src/index.ts",
   "module": "./src/index.ts",

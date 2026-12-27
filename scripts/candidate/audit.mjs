@@ -16,7 +16,7 @@ export function checkContent(files, body) {
   for (const file of files) {
     assert(!file.split('/').some((part) => ['..', '.', ''].includes(part)), file);
     assert(
-      file === noticesName || /^(?:package\.json|publikit\.manifest\.json|LICENSE|NOTICE|README\.md|LICENSE-DOCS\.md|dist\/.+|docs\/(?:AGENT\.md|llms\.txt|components\/[\w-]+\.md|examples\/[\w-]+\/[\w-]+\.tsx?)|(?:bin|lib)\/[\w-]+\.mjs|skills\/publikit\/.+)$/.test(
+      file === noticesName || /^(?:package\.json|publikit\.manifest\.json|LICENSE|NOTICE|README\.md|LICENSE-DOCS\.md|dist\/.+|docs\/(?:AGENT\.md|migration\.md|llms\.txt|components\/[\w-]+\.md|examples\/[\w-]+\/[\w-]+\.tsx?)|(?:bin|lib)\/[\w-]+\.mjs|skills\/publikit\/.+)$/.test(
         file,
       ),
       file,
@@ -101,7 +101,7 @@ export async function audit(row, commit) {
 
 export async function dryRun(dir, rows, items) {
   // The exact tarball goes only to npm's dry-run code path. Even an attempted write would get HTTP 405.
-  const server = await startRegistry(new Map());
+  const server = await startRegistry(new Map(), { unpublished: rows.keys() });
   try {
     for (const item of items) {
       const { path } = rows.get(item.name);

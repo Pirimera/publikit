@@ -2,19 +2,9 @@
 
 All notable changes to `@publikit/imagepicker` will be documented in this file.
 
-## 0.1.0-beta.0 - 2026-06-21
+## 2.0 migration notes
 
-### Changed
-
-- Coordinated beta release: version aligned to `0.1.0-beta.0` across all
-  `@publikit/*` packages (pre-1.0.0).
-- Styled defaults on `@publikit/ui` (`Dialog`, `Tabs`, `Button`, `Input`,
-  `Badge`) with token-driven `DEFAULT_IMAGE_PICKER_CLASS_NAMES`.
-- Dependencies target `@publikit/ui@^0.1.0-beta.0` and
-  `@publikit/utils@^0.1.0-beta.0`.
-- Published to npm with dist-tag **`beta`**.
-
-## [Unreleased]
+These notes describe changes in the source tree before the first coordinated 2.x release. See the [migration guide](../../docs/migration.md) for upgrade steps.
 
 ### Fixed
 
@@ -41,6 +31,17 @@ All notable changes to `@publikit/imagepicker` will be documented in this file.
   hidden file `Input`. Presets are a `Listbox` (one tab stop). Dialog chrome uses
   `DialogHeader` / `DialogFooter`. Closing the dialog is the root's job (no double-close).
 
+## 0.1.0-beta.0 - 2026-06-21
+
+### Changed
+
+- Coordinated beta release: version aligned to `0.1.0-beta.0` across all
+  `@publikit/*` packages (pre-1.0.0).
+- Styled defaults on `@publikit/ui` (`Dialog`, `Tabs`, `Button`, `Input`,
+  `Badge`) with token-driven `DEFAULT_IMAGE_PICKER_CLASS_NAMES`.
+- Dependencies target `@publikit/ui@^0.1.0-beta.0` and
+  `@publikit/utils@^0.1.0-beta.0`.
+- Published to npm with dist-tag **`beta`**.
 
 ## [1.0.1] - 2026-06-16
 

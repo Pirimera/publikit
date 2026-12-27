@@ -79,6 +79,24 @@ test('registry only reads listed archives in order and never proxies missing pac
   }
 });
 
+test('a first publish can query its missing metadata but cannot download, write or probe another package', async () => {
+  await assert.rejects(startRegistry(rows(), { unpublished: [name] }), /both installed and unpublished/);
+  await assert.rejects(startRegistry(new Map(), { unpublished: [name + '/-/file.tgz'] }), assert.AssertionError);
+  const server = await startRegistry(new Map(), { unpublished: [name] });
+  try {
+    const pkg = server.url + encodeURIComponent(name);
+    for (const method of ['GET', 'HEAD']) assert.equal((await fetch(pkg, { method })).status, 404);
+    assert.deepEqual(server.rejected, []);
+    assert.equal((await fetch(pkg + '/-/file.tgz')).status, 404);
+    assert.equal((await fetch(pkg + '-other')).status, 404);
+    assert.equal((await fetch(pkg, { method: 'PUT' })).status, 405);
+    assert.deepEqual(server.rejected, [name + '/-/file.tgz', name + '-other', 'PUT']);
+    assert.equal(server.downloads.size, 0);
+  } finally {
+    server.close();
+  }
+});
+
 test('refuses unordered or tampered archives', async () => {
   await assert.rejects(startRegistry(rows(['@publikit/other'])), /before/);
   await assert.rejects(startRegistry(rows([], 'sha512-wrong')), assert.AssertionError);

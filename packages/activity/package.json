@@ -10,7 +10,7 @@
     "url": "https://github.com/Pirimera/publikit/issues"
   },
   "version": "2.0.0-beta.0",
-  "description": "Activity and comments timeline: comment threads, event rows, attachments, presence and a composer with mentions",
+  "description": "React comment threads and activity feeds with attachments, mentions and a composable editor.",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",

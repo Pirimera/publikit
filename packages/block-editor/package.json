@@ -10,7 +10,7 @@
     "url": "https://github.com/Pirimera/publikit/issues"
   },
   "version": "2.0.0-beta.0",
-  "description": "Composable TipTap block editor (host-injected packs, AI, collab, i18n)",
+  "description": "A Tiptap block editor for React with extension packs and host-provided collaboration and AI services.",
   "type": "module",
   "main": "./src/index.ts",
   "module": "./src/index.ts",
