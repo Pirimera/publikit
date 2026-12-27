@@ -1,0 +1,26 @@
+@source "./**/*.{ts,tsx}";
+@source not "./**/*.{test,spec}.{ts,tsx}";
+@source not "./**/{__tests__,__fixtures__,tests}/**";
+
+/*
+ * Bottom navigation geometry. The bar reads these, and so does anything that
+ * must clear it (page content, floating trays): `--bottom-navigation-inset` is
+ * the full space the bar takes, home-indicator safe area included.
+ *
+ * The safe area is `--safe-area-bottom` when a host sets it (the preview's
+ * phone canvas does), and otherwise `env(safe-area-inset-bottom)`.
+ *
+ * Hosts may set `--bottom-navigation-floating-gap` (default 0.75rem): the gap
+ * around a `variant="floating"` bar, below and at the sides.
+ */
+:root {
+  --bottom-navigation-height: 4rem;
+  --bottom-navigation-offset: 0px;
+  --bottom-navigation-inset: calc(
+    var(--bottom-navigation-height) + var(--bottom-navigation-offset) + var(--safe-area-bottom, env(safe-area-inset-bottom, 0px))
+  );
+}
+
+:root:has([data-slot='bottom-navigation'][data-variant='floating']) {
+  --bottom-navigation-offset: var(--bottom-navigation-floating-gap, 0.75rem);
+}

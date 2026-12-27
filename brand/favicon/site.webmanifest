@@ -1,0 +1,19 @@
+{
+  "name": "publikit",
+  "short_name": "publikit",
+  "icons": [
+    {
+      "src": "/android-chrome-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#4F46E5",
+  "background_color": "#F6F6F4",
+  "display": "standalone"
+}

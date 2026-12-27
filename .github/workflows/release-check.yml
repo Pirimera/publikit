@@ -1,0 +1,50 @@
+name: Release check
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: candidate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OPENUI_TELEMETRY_DISABLED: '1'
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: bun run playwright install --with-deps chromium
+      - run: bun run versions:check
+      - name: Build once and test npm and Bun consumers
+        run: bun run candidate
+      - name: Reuse the exact archives for the CLI and journal
+        run: |
+          set -euo pipefail
+          dirs=(test-results/publikit-candidate/beta-*)
+          test "${#dirs[@]}" = 1
+          dir="${dirs[0]}"
+          node scripts/test-catalog.mjs --artifacts "$dir"
+          bun run build
+          node scripts/test-journal.mjs --artifacts "$dir"
+          node scripts/review-release.mjs prepare "$dir"
+          sha256sum "$dir/review.json" >> "$GITHUB_STEP_SUMMARY"
+          echo "CANDIDATE=$dir" >> "$GITHUB_ENV"
+      - name: Retain the review and its exact inputs
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: publikit-candidate-${{ github.run_attempt }}
+          path: ${{ env.CANDIDATE }}/
+          if-no-files-found: error
+          retention-days: 7

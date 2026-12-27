@@ -1,0 +1,94 @@
+---
+import { summaries } from './content/summaries';
+import { catalog } from './catalog';
+import { route, type Language } from './routes';
+import { labels } from './content/website';
+import type { Copy } from './content/en';
+interface Props { lang: Language; t: Copy }
+const { lang, t } = Astro.props;
+const w = labels(lang);
+const { demos, packages } = catalog();
+const groups = [...new Set(demos.map(row => row.id.split('/')[0]))].sort();
+const title = (id: string) => id === 'recipes' ? w.recipe : '@publikit/' + id;
+---
+<details class="collection" id="catalog">
+  <summary>{w.catalog}<span>{demos.length}</span></summary>
+  <form class="filters" role="search">
+    <input type="search" name="q" aria-label={w.filter} placeholder={w.filter} />
+    <select name="group" aria-label={w.packages}>
+      <option value="">{w.all}</option>
+      {groups.map(group => <option value={group}>{title(group)}</option>)}
+    </select>
+    <button type="reset">{w.reset}</button>
+    <output aria-label={w.examples}>{demos.length}</output>
+  </form>
+  <p role="status" data-empty hidden>{t.empty}</p>
+  {groups.map(group => <section class="family" data-family={group}>
+    <h3 dir="ltr">{title(group)}</h3>
+    <div class="catalog-grid">
+      {demos.filter(row => row.id.startsWith(group + '/')).map(item => (
+        <a href={route(lang, 'docs', item.id)} data-terms={[item.id, item.title, item.entry, lang === 'en' ? item.description : summaries[item.id][lang], ...item.components.map(c => c.name), ...item.examples.map(e => e.story)].join(' ')}>
+          <span dir="ltr">{item.title}</span><small>{item.examples.length}</small>
+        </a>
+      ))}
+    </div>
+  </section>)}
+</details>
+<section class="manual packages" id="packages">
+  <h2>{w.packages}</h2>
+  <p>{w.version} · <bdi>{packages[0].version}</bdi></p>
+  {packages.map(pkg => <details id={'package-' + pkg.name.slice(10)}>
+    <summary><bdi>{pkg.name}</bdi></summary>
+    {pkg.name === '@publikit/cli' && <a class="text-link" href={route(lang, 'agents')}>{w.agents}</a>}
+    {Object.entries(pkg.exports).map(([entry, symbols]) => <>
+      <h3 dir="ltr">{entry}</h3>
+      <p class="symbols" dir="ltr">{symbols.map(row => row.name).join(' · ')}</p>
+    </>)}
+    {[['dependencies', pkg.dependencies], ['peers', pkg.peers]].map(([key, deps]) =>
+      !!Object.keys(deps).length && <p><strong>{w[key as 'peers' | 'dependencies']}</strong><br/>
+      <code dir="ltr">{Object.entries(deps).map(([name, version]) => name + ' ' + version).join(' · ')}</code></p>)}
+  </details>)}
+</section>
+<script>
+  const form = document.querySelector<HTMLFormElement>('.filters');
+  if (form) {
+    const field = form.querySelector('input')!;
+    const group = form.querySelector('select')!;
+    const params = new URLSearchParams(location.search);
+    const catalog = form.closest('details')!;
+    if (params.has('q') || params.has('group')) catalog.open = true;
+    field.value = params.get('q') ?? '';
+    group.value = params.get('group') ?? '';
+    function filter() {
+      const term = field.value.trim().toLowerCase();
+      let count = 0;
+      for (const family of document.querySelectorAll<HTMLElement>('[data-family]')) {
+        const start = count;
+        for (const link of family.querySelectorAll<HTMLElement>('[data-terms]')) {
+          link.hidden = !!(group.value && group.value !== family.dataset.family)
+            || !link.dataset.terms!.toLowerCase().includes(term);
+          if (!link.hidden) count++;
+        }
+        family.hidden = start === count;
+      }
+      document.querySelector<HTMLElement>('[data-empty]')!.hidden = count > 0;
+      form!.querySelector('output')!.value = String(count);
+      const url = new URL(location.href);
+      for (const [key, val] of [['q',field.value], ['group',group.value]]) {
+        if (val) url.searchParams.set(key, val);
+        else url.searchParams.delete(key);
+      }
+      history.replaceState(history.state, '', url);
+    }
+    form.addEventListener('input', filter);
+    form.addEventListener('submit', event => event.preventDefault());
+    form.addEventListener('reset', () => { requestAnimationFrame(filter); field.focus(); });
+    filter();
+    function showTarget() {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target instanceof HTMLDetailsElement) target.open = true;
+    }
+    window.addEventListener('hashchange', showTarget);
+    showTarget();
+  }
+</script>

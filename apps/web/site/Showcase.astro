@@ -1,0 +1,57 @@
+---
+import { ArrowRight, ArrowUpRight, MousePointer2, Sparkles } from 'lucide-react';
+import { labels } from './content/website';
+import { route, type Language } from './routes';
+
+interface Props { lang: Language; home?: boolean }
+const { lang, home } = Astro.props;
+const w = labels(lang);
+const tools = (['agent','generate','journal'] as const).filter(key => !home || key === 'journal');
+---
+<div class="showcase">
+  {tools.map(key => (
+    <a class:list={['showcase-card',key]} href={route(lang,key)}>
+      <div class="illustration" aria-hidden="true">
+        <svg viewBox="0 0 240 126" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          {key === 'agent' && <>
+            <rect x="49" y="34" width="126" height="70" rx="12" class="sheet" />
+            <rect x="62" y="49" width="13" height="13" rx="4" fill="currentColor" />
+            <path d="m65 55 2.5 3 5-6" stroke="var(--panel)" />
+            <path d="M85 55h60M85 82h38" stroke-width="5" opacity=".45" />
+            <rect x="62" y="75" width="13" height="13" rx="4" />
+            <circle cx="173" cy="34" r="22" fill="var(--panel)" />
+            <Sparkles x="161" y="22" size={24} />
+            <MousePointer2 x="132" y="70" size={42} fill="currentColor" stroke="var(--panel)" strokeWidth={1} />
+            <path d="m40 20 5 5M38 33h-7M56 21v-7" />
+          </>}
+          {key === 'generate' && <>
+            <rect x="59" y="20" width="122" height="87" rx="10" class="sheet" />
+            <path d="M74 35h35M74 44h60" opacity=".45" stroke-width="4" />
+            {[18,29,22,37,44].map((height,i) => <rect x={75+i*19} y={94-height} width="11" height={height} rx="2.5" fill="currentColor" opacity={.3+i*.17}/>)}
+            <path d="M74 95h92" />
+            <circle cx="178" cy="34" r="22" fill="var(--panel)" />
+            <path d="M176 21a13 13 0 1 0 15 15h-15z" fill="currentColor" opacity=".3" />
+            <path d="M181 21a11 11 0 0 1 10 10h-10z" fill="currentColor" />
+            <path d="M43 73v16m-8-8h16m-8-24v5" />
+          </>}
+          {key === 'journal' && <>
+            <path d="M14 96h212M30 104h80m43 0h59" opacity=".5" />
+            <rect class="sheet" x="52" y="18" width="134" height="78" rx="9" />
+            <circle cx="146" cy="43" r="11" fill="currentColor" opacity=".65" />
+            <path d="m53 80 47-42 38 39 24-19 24 22v9q0 7-9 7H60q-8 0-7-8Z" fill="currentColor" fill-opacity=".15" />
+            <path d="m82 54 10-1 7 8 8-8 10 3M68 96l54-36m-7 36 23-19" />
+            <path d="M33 95V67m-13 16 13-19 12 19H20l8-1-11 11h32L39 83" fill="currentColor" fill-opacity=".24" />
+            <path d="M178 95l17-24h-12l20-29 19 29h-11l17 24z" fill="var(--panel)" />
+            <path d="M203 95V62m-8 8 8 9 9-11" />
+            <path d="m31 39 7 5 6-5m152-16 7 5 7-5" />
+          </>}
+        </svg>
+      </div>
+      <div class="showcase-copy">
+        {home && <span>{w.flow}</span>}
+        <h2>{w[key]}{!home && <ArrowUpRight size={18} aria-hidden />}</h2>
+        {home && <><p>{w.journalIntro}</p><span class="text-link">{w.openJournal}<ArrowRight size={16} aria-hidden /></span></>}
+      </div>
+    </a>
+  ))}
+</div>

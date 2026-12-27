@@ -1,0 +1,52 @@
+{
+  "name": "publikit-catalog",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Pirimera",
+  "exports": {
+    ".": "./kit/index.ts",
+    "./report-examples": "./generate/examples.ts",
+    "./catalog": "./kit/catalog.ts",
+    "./define-demo": "./kit/define-demo.ts",
+    "./entries": "./kit/entries.ts",
+    "./env": "./kit/env.ts",
+    "./registry": "./kit/registry.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@publikit/activity": "workspace:*",
+    "@publikit/block-editor": "workspace:*",
+    "@publikit/bottomnavigation": "workspace:*",
+    "@publikit/colorpicker": "workspace:*",
+    "@publikit/dynamicbar": "workspace:*",
+    "@publikit/filebrowser": "workspace:*",
+    "@publikit/filtersbar": "workspace:*",
+    "@publikit/generative": "workspace:*",
+    "@publikit/hooks": "workspace:*",
+    "@publikit/imagepicker": "workspace:*",
+    "@publikit/liquid-glass": "workspace:*",
+    "@publikit/live-activity": "workspace:*",
+    "@publikit/media": "workspace:*",
+    "@publikit/navigationrail": "workspace:*",
+    "@publikit/rulebuilder": "workspace:*",
+    "@publikit/timeline": "workspace:*",
+    "@publikit/ui": "workspace:*",
+    "@publikit/utils": "workspace:*",
+    "@publikit/views": "workspace:*",
+    "@tanstack/react-query": "^5.108.10",
+    "date-fns": "^4.4.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vite": "^8.4.6"
+  }
+}

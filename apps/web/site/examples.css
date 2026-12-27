@@ -1,0 +1,37 @@
+/* Documentation stories follow the article flow. Only the source panel scrolls. */
+.doc-examples { scroll-margin-top:92px; }
+.doc-story { min-width:0; margin-block-start:34px; }
+.doc-story + .doc-story { margin-block-start:40px; }
+.doc-story > h2 { font-size:21px; font-weight:615; letter-spacing:-.025em; line-height:1.35; overflow-wrap:anywhere; }
+.doc-story > h2 a { display:inline-flex; align-items:center; gap:9px; }
+.doc-story > h2 svg { color:var(--sub); opacity:0; flex:none; }
+.doc-story > h2 a:is(:hover,:focus-visible) svg,.doc-story:target > h2 svg { opacity:1; }
+.doc-story > .story-description { margin-top:7px; color:var(--sub); font-size:14px; line-height:1.65; overflow-wrap:anywhere; }
+.story-description code { font:13px var(--font-mono); background:var(--quiet); border-radius:4px; padding:1px 4px; }
+.doc-card { margin-top:15px; border:1px solid var(--line); border-radius:13px; background:var(--panel); }
+.doc-viewport { border-radius:12px 12px 0 0; }
+.doc-sample,.doc-loading { padding:28px; min-height:110px; align-content:center; border-radius:12px 12px 0 0; }
+/* A story with a declared height fills its box edge to edge, like a page region. */
+.doc-sample.doc-fill { padding:0; min-height:0; align-content:normal; overflow:hidden; }
+/* The containing block of fixed elements inside: they stay in the example. */
+.doc-fixed { contain:layout; }
+/* A phone pattern, hidden on wide screens; its own page shows it at any width. */
+[data-example^="bottomnavigation-"] [data-slot="bottom-navigation"] { display:block; }
+.doc-start { display:grid; place-items:center; }
+.doc-loading { font-size:13px; color:var(--sub); }
+.doc-actions { display:flex; align-items:center; justify-content:space-between; padding:7px 16px 7px 7px; gap:6px; border-top:1px solid var(--line); background:var(--sidebar-bg); border-radius:0 0 12px 12px; }
+.doc-actions:has([aria-expanded=true]) { border-radius:0; }
+.doc-actions :is(button,a) { font-size:13px; font-weight:540; }
+.doc-card .source { border-radius:0 0 12px 12px; }
+.doc-card .code-scroll { max-height:30rem; }
+.doc-card .source-tools { padding:8px 12px; }
+.doc-story .lab { margin-top:15px; }
+.doc-examples + .reference-content { border-top:1px solid var(--line); padding-top:32px; }
+@media (max-width:620px) {
+  .doc-story,.doc-story + .doc-story { margin-block-start:26px; }
+  .doc-story > h2 { font-size:19px; }
+  .doc-card { margin-top:11px; }
+  .doc-sample,.doc-loading { padding:18px 14px; }
+  .doc-actions { padding-inline:2px 10px; }
+  .doc-actions :is(button,a) { font-size:12px; gap:5px; }
+}

@@ -1,0 +1,28 @@
+name: Bug report
+description: Report a reproducible problem with Publikit.
+body:
+  - type: markdown
+    attributes:
+      value: "For vulnerabilities follow SECURITY.md. Use fictional data and remove secrets."
+  - type: input
+    id: package
+    attributes:
+      label: Package and version
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Runtime, package manager, browser and operating system
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction and steps
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true

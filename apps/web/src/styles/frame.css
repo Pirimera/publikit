@@ -1,0 +1,61 @@
+@layer ui-sdk, theme, base, publikit, components, utilities;
+
+@import "tailwindcss" source(none);
+@import "./publikit.css";
+@plugin "@tailwindcss/typography";
+
+@source "../**/*.{ts,tsx}";
+@source not "../**/*.{test,spec}.{ts,tsx}";
+@source "../../site/pages/frame.astro";
+@source "../../../../catalog/**/*.{ts,tsx}";
+@source "../../../../examples/field-journal/src/**/*.{ts,tsx}";
+
+/* Brand type, bundled: Inter for text, Space Grotesk for display; JetBrains Mono for code. */
+@import "@fontsource-variable/inter/opsz.css";
+@import "@fontsource-variable/space-grotesk/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+@import "@publikit/ui/palette.css";
+
+/* The toolbar switches the theme by class, so `dark:` follows the class too. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* In `base`: an unlayered `*` rule would beat every `border-<color>` utility. */
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  #root:has([data-embed]) { height: auto; }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+/* Code highlighting (sugar-high) follows the document theme. */
+@layer base {
+  :root {
+    --sh-keyword: hsl(var(--primary));
+    --sh-string: hsl(var(--success));
+    --sh-comment: hsl(var(--muted-foreground));
+    --sh-class: hsl(var(--secondary));
+    --sh-entity: hsl(var(--primary));
+    --sh-property: hsl(var(--accent-foreground));
+    --sh-identifier: hsl(var(--foreground));
+    --sh-jsxliterals: hsl(var(--foreground));
+    --sh-sign: hsl(var(--muted-foreground));
+  }
+}

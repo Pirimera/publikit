@@ -1,0 +1,73 @@
+---
+import { Info, ArrowUpRight } from 'lucide-react';
+import Snippet from './Snippet.astro';
+import { labels } from './content/website';
+import { guide } from './content/guides';
+import { route, type Language, type Page } from './routes';
+import type { Copy } from './content/en';
+interface Props { lang: Language; page: Page; t: Copy }
+const { lang, page, t } = Astro.props;
+const w = labels(lang);
+const styles = `@layer ui-sdk, theme, base, publikit, components, utilities;
+@import "tailwindcss";
+@import "@publikit/ui/styles.css";
+@import "@publikit/ui/palette.css";
+@custom-variant dark (&:where(.dark, .dark *));`;
+const tokens = `/* Override just the primary action and focus ring. */
+:root {
+  --primary: 172 74% 24%;
+  --primary-foreground: 0 0% 100%;
+  --ring: var(--primary);
+}
+
+.dark {
+  --primary: 170 66% 65%;
+  --primary-foreground: 172 74% 10%;
+  --ring: var(--primary);
+}`;
+---
+{page === 'docs' && <>
+  <section class="manual" id="setup">
+    <h2>{t.setup}</h2>
+    <div class="info-box"><Info size={18} aria-hidden /><p>{t.setupNote}</p></div>
+    <p>{guide(lang, 'start')}</p>
+    <a href={route(lang,'docs','ui/calendar')} class="text-link">{t.live} · Calendar <ArrowUpRight size={16} aria-hidden /></a>
+  </section>
+  <section class="manual" id="theme">
+    <h2>{w.themes}</h2>
+    <p>{guide(lang, 'theme')}</p>
+    <Snippet t={t} name="app.css" code={styles} />
+    <details><summary>{w.theme}</summary><Snippet t={t} name="app.css" code={tokens} /></details>
+  </section>
+  <section class="manual" id="accessibility">
+    <h2>{w.accessibility}</h2>
+    <p>{guide(lang, 'access')}</p>
+  </section>
+</>}
+{page === 'agents' && <>
+  <section class="manual" id="cli">
+    <h2>CLI &amp; Skill</h2>
+    <p>{guide(lang,'inspect')}</p>
+    <Snippet t={t} name="CLI" code={`publikit info
+publikit search "filtered list"
+publikit inspect "@publikit/filtersbar#FiltersBar"
+publikit recipe filtered-list
+publikit verify filtered-list`} />
+    <a class="text-link" href={route(lang,'docs','recipes/filtered-list')}>{w.recipe} · Filtered list →</a>
+  </section>
+  <section class="manual" id="actions">
+    <h2>{w.agent}</h2><p>{guide(lang,'grant')}</p>
+    <a class="cta primary" href={route(lang,'agent')}>{w.agent} →</a>
+  </section>
+</>}
+{page === 'generative' && <>
+  <section class="manual" id="report">
+    <h2>ReportView</h2><p>{guide(lang,'schema')}</p>
+    <a class="text-link" href={route(lang,'docs','generative/report-view')}>{t.props} · ReportView →</a>
+  </section>
+  <section class="manual" id="stream">
+    <h2>{w.generate}</h2><p>{guide(lang,'stream')}</p>
+    <a class="cta primary" href={route(lang,'generate')}>{w.generate} →</a>
+    <a class="text-link" href={route(lang,'journal')}>{w.journal} →</a>
+  </section>
+</>}

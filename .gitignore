@@ -1,0 +1,16 @@
+/test-results/
+node_modules/
+dist/
+coverage/
+apps/web/.astro/
+apps/web/.catalog/
+.env
+.env.*
+.npmrc
+*.tgz
+*.log
+*.tsbuildinfo
+.eslintcache
+.DS_Store
+.idea/
+.vscode/

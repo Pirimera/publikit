@@ -1,0 +1,154 @@
+---
+import { ArrowUpRight, BookOpen, ChevronRight, PanelsTopLeft } from 'lucide-react';
+import image from '../../../../brand/social/publikit-og-1200x630.png';
+import { calendarId, sitePaths, route, type Language, type Page } from '../routes';
+import { catalog } from '../catalog';
+import { summaries } from '../content/summaries';
+import { en } from '../content/en';
+import { tr } from '../content/tr';
+import { ar } from '../content/ar';
+import { labels } from '../content/website';
+import { navigation } from '../navigation';
+import Showcase from '../Showcase.astro';
+import Header from '../Header';
+import HeroLinks from '../HeroLinks';
+import CalendarLab from '../CalendarLab';
+import ToolExample from '../ToolExample';
+import Mesh from '../Mesh.astro';
+import GuideArt from '../GuideArt.astro';
+import Examples from '../Examples.astro';
+import Reference from '../Reference.astro';
+import Contents from '../Contents.astro';
+import Directory from '../Directory.astro';
+import Guides from '../Guides.astro';
+import '../site.css';
+
+export function getStaticPaths() {
+  return sitePaths(catalog().demos.map(item => item.id));
+}
+
+interface Props { lang: Language; page: Page; demo: string }
+const { lang, page, demo } = Astro.props;
+const t = { en, tr, ar }[lang];
+const w = labels(lang);
+const item = catalog().demos.find(row => row.id === demo);
+const special = page === 'agent' || page === 'generate' || page === 'journal';
+const directory = !demo && page === 'docs';
+const docs = page === 'docs' || page === 'agents' || page === 'generative';
+const sections = page === 'home' ? [] : navigation(catalog().demos, w);
+const title = page === 'home' ? t.title.join(' ') : item?.title ?? w[page];
+const description = item ? (lang === 'en' ? item.description || item.entry : summaries[demo][lang])
+  : page === 'docs' ? w.docsIntro
+  : page === 'agent' || page === 'agents' ? w.agentIntro
+  : page === 'generate' || page === 'generative' ? w.generateIntro
+  : page === 'journal' ? w.journalIntro : t.summary;
+const metaTitle = [title, item && t.docs, 'Publikit'].filter(Boolean).join(' · ');
+const anchors = item ? {
+  ...(demo === calendarId ? { example: w.interactive } : {}),
+  ...Object.fromEntries(item.examples.map(e => [e.id, e.story])),
+  api: t.props,
+}
+  : page === 'agents' ? { cli: 'CLI & Skill', actions: w.agent }
+  : page === 'generative' ? { report: 'ReportView', stream: w.generate }
+  : { setup: t.setup, theme: w.themeShort, accessibility: w.accessShort, catalog: w.catalog, packages: w.packages };
+const paths = ['docs','agents','generative'] as const;
+---
+<!doctype html>
+<html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{metaTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={metaTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image.src} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.ico" />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('publikit:theme');
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+      } catch { /* Storage is optional. */ }
+    </script>
+  </head>
+  <body class:list={{ library: page !== 'home' }}>
+    <a class="skip" href="#main">{t.skip}</a>
+    <Header client:load lang={lang} page={page} demo={demo} t={t} sections={sections} />
+    <main id="main">
+      {page === 'home' ? <>
+        <script>
+          function sharedDemo() {
+            if (!location.hash.startsWith('#/')) return;
+            const [id, query] = location.hash.slice(2).split('?');
+            const lang = document.documentElement.lang;
+            const prefix = lang === 'en' ? '/' : '/' + lang + '/';
+            if (!id) return location.replace(prefix);
+            const path = id === 'journal' ? 'examples/field-journal/' :
+              id === 'agent' || id === 'generate' ? 'examples/' + id + '/' :
+              /^[a-z0-9-]+\/[a-z0-9-]+$/.test(id) ? 'docs/' + id + '/' : 'not-found/';
+            location.replace(prefix + path + (query ? '?' + query : ''));
+          }
+          sharedDemo();
+          window.addEventListener('hashchange', sharedDemo);
+        </script>
+        <section class="hero">
+          <div class="wrap hero-inner">
+            <div class="intro">
+              <div class="stamp"><i></i>{t.preview}</div>
+              <h1>{t.title[0]}<br/>{t.title[1]}<br/><em>{t.title[2]}</em></h1>
+              <p>{t.summary}</p>
+              <HeroLinks client:load lang={lang} docs={t.start} browse={w.browse} />
+            </div>
+            <div class="visual">
+              <div class="terrain"><Mesh /></div>
+              <CalendarLab client:load page={page} lang={lang} t={t} />
+            </div>
+          </div>
+        </section>
+        <section class="guides wrap" aria-label={t.related}>
+          {t.cards.map(({ name, description: intro }, i) => (
+            <article id={'guide-' + i}>
+              <GuideArt index={i}/>
+              <h2>{name}</h2><p>{intro}</p>
+              <a href={route(lang, paths[i]) + (i ? '' : '#setup')} class="text-link">
+                {i ? w[paths[i]] : t.setup}<ArrowUpRight size={16} aria-hidden />
+              </a>
+            </article>
+          ))}
+        </section>
+        <div class="wrap feature-story">
+          <Showcase lang={lang} home />
+        </div>
+      </> : (
+        <article class:list={['inside',{ docs, 'tool-view': special }]}>
+          <header class="reading">
+            <div class="crumbs">
+              {docs ? <BookOpen size={16} aria-hidden /> : <PanelsTopLeft size={16} aria-hidden />}
+              <a href={route(lang, 'docs')}>{t.docs}</a>
+              {item && <><ChevronRight size={14} aria-hidden /><bdi>{item.entry}</bdi></>}
+              {!item && <><ChevronRight size={14} aria-hidden />{docs ? w.sections : w.tools}</>}
+            </div>
+            <h1>{page === 'docs' && !item ? w.start : title}</h1>
+            <p class="lead">{description}</p>
+          </header>
+          {docs && <Contents examples={item?.examples.map(row => row.id)} anchors={anchors} title={t.onPage} />}
+          <div class="reading">
+            {special && <div id="example">
+              <ToolExample client:load lang={lang} id={page} title={title} />
+            </div>}
+            {page === 'docs' && item && <>
+              <Examples lang={lang} t={t} item={item} />
+              <Reference lang={lang} t={t} item={item} />
+            </>}
+            {!item && <Guides page={page} lang={lang} t={t} />}
+            {directory && <><Showcase lang={lang} /><Directory lang={lang} t={t} /></>}
+          </div>
+        </article>
+      )}
+    </main>
+    <footer><div class="wrap foot"><span><strong>Publikit</strong> · {t.built}</span>
+      <a href={route(lang, 'journal')}>{w.journal}</a><a href="/sitemap/">{w.sitemap}</a>
+      <span><a href="/third-party-notices.txt">{t.licenses}</a> · {t.mit} · {t.preview}</span></div></footer>
+  </body>
+</html>

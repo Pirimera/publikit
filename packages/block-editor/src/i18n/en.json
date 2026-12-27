@@ -1,0 +1,366 @@
+{
+  "ai": {
+    "menu": "AI",
+    "proofread": "Proofread",
+    "improveWriting": "Improve Writing",
+    "fixGrammar": "Fix Grammar",
+    "simplifyLanguage": "Simplify Language",
+    "translate": "Translate",
+    "summarize": "Summarize",
+    "generateTitle": "Generate title",
+    "analyzeImage": "Analyze",
+    "analyzingImage": "Analyzing…",
+    "translateTargets": {
+      "tr": "Turkish",
+      "en": "English",
+      "ar": "Arabic"
+    },
+    "success": {
+      "proofread": "Proofreading applied",
+      "improve_writing": "Writing improved",
+      "fix_grammar": "Grammar fixes applied",
+      "simplify": "Language simplified",
+      "translate": "Translation applied",
+      "summarize": "Summary inserted",
+      "generate_title": "Title updated",
+      "imageAnalyzed": "Image analyzed",
+      "imageMetadataApplied": "Alt text and title updated"
+    },
+    "warnings": {
+      "unsafeImage": "Moderation flagged this image — review before publishing",
+      "moderationUnavailable": "Image safety could not be verified. Review the image before publishing.",
+      "partialImageAnalysis": "Some image analysis results are unavailable.",
+      "imageMetadataExists": "Image already has alt text or title",
+      "longText": "Long text may take longer to process",
+      "collaborationActive": "Collaborative editing is active — review changes carefully before applying",
+      "imageNotLoaded": "The image has not loaded yet"
+    },
+    "preview": {
+      "description": "Review AI changes before applying them to the document.",
+      "before": "Before",
+      "after": "After",
+      "empty": "Empty",
+      "accept": "Apply changes",
+      "reject": "Discard",
+      "durationTotal": "Completed in {{duration}}",
+      "durationInference": "Inference {{duration}}",
+      "sourceLocal": "Local GPU",
+      "sourceCloud": "Cloud",
+      "summarizeTitle": "Review summary",
+      "generateTitleTitle": "Review generated title",
+      "proofreadTitle": "Review proofreading",
+      "improve_writingTitle": "Review writing improvements",
+      "fix_grammarTitle": "Review grammar fixes",
+      "simplifyTitle": "Review simplified language",
+      "translateTitle": "Review translation"
+    },
+    "errors": {
+      "workspaceRequired": "Workspace required for AI",
+      "appFeatureDisabled": "AI is disabled for this workspace app",
+      "notEnabled": "AI is not enabled. Configure it in workspace AI settings.",
+      "textFeatureDisabled": "Text AI is disabled for this workspace",
+      "noTextTarget": "Select text or place the cursor in a paragraph to use AI",
+      "requestFailed": "AI request failed",
+      "noImage": "Select an image to analyze"
+    },
+    "title": {
+      "noContent": "Add article content before generating a title.",
+      "generateFailed": "Failed to generate title"
+    }
+  },
+  "contentError": {
+    "newerVersion": "This document requires a newer version of the editor.",
+    "load": "Could not load the document.",
+    "retry": "Try again",
+    "title": "This document cannot be edited safely",
+    "description": "The stored content does not match the editor schema. Editing and autosave are disabled so nothing is overwritten. Restore from a backup or contact support."
+  },
+  "structuredEditor": {
+    "empty": "No rows yet",
+    "addRow": "Add row",
+    "removeRow": "Remove row"
+  },
+  "sidebar": {
+    "properties": "Properties",
+    "activity": "Activity",
+    "channel": "Channel",
+    "timeline": "Timeline",
+    "created": "Created",
+    "lastModified": "Last modified",
+    "unknown": "Unknown",
+    "by": "by {{name}}",
+    "outline": "Outline",
+    "outlineEmpty": "Headings you add appear here.",
+    "proofread": "Proofread"
+  },
+  "chrome": {
+    "documentBody": "Document body",
+    "triggerMatches": "Matches: {{count}}. Use the arrow keys to choose and Enter to confirm.",
+    "loading": "Loading…",
+    "creating": "Creating new content…",
+    "untitled": "Untitled",
+    "untitledDocument": "Untitled document",
+    "titlePlaceholder": "Untitled document",
+    "save": "Save",
+    "savedToCloud": "Saved to cloud",
+    "saving": "Saving…",
+    "savingToCloud": "Saving to cloud…",
+    "saveStatusAuto": "Auto",
+    "autoSaveEnabled": "Auto save enabled",
+    "autoSaveDisabled": "Auto save disabled",
+    "you": "You",
+    "someone": "Someone",
+    "anotherUser": "another user",
+    "youEditingHint": "You are editing • Click to enable collaborative mode",
+    "lockedByHint": "Locked by {{name}}",
+    "lockedByTakeOverHint": "Locked by {{name}} • Click to take over",
+    "collaboratingHint": "Collaborative editing • {{count}} users • Click to switch to locked mode",
+    "connecting": "Connecting…",
+    "readOnlyEditedBy": "{{name}} is editing this content.",
+    "readOnlyHint": "You can view it but not edit it until they finish.",
+    "editorPlaceholder": "Type '/' for commands or start writing…",
+    "insertMediaTitle": "Insert media",
+    "insertMediaSelect": "Insert",
+    "untitledMedia": "Untitled media",
+    "untitledDocumentLabel": "Document",
+    "imageAltFallback": "Image",
+    "footerTitleLabel": "Title:",
+    "footerWords": "{{count}} words",
+    "footerChars": "{{count}} chars",
+    "preview": "Preview",
+    "previewPrompter": "Preview & prompter",
+    "addNew": "Add new",
+    "copyLink": "Copy link",
+    "copyId": "Copy ID",
+    "linkCopied": "Link copied",
+    "idCopied": "ID copied",
+    "print": "Print",
+    "autoSaveOn": "Turn on auto save",
+    "autoSaveOff": "Turn off auto save",
+    "cancel": "Cancel",
+    "undo": "Undo",
+    "redo": "Redo",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "takeOver": "Take over editing",
+    "readOnly": "Read only",
+    "collaborating": "Collaborating",
+    "collections": "Collections",
+    "collectionsEmpty": "No collections yet",
+    "collectionsEmptyHint": "Collections will appear here when available.",
+    "toggleCollections": "Toggle collections",
+    "close": "Close",
+    "moreActions": "More actions",
+    "linkDialogTitle": "Add link",
+    "linkDialogDescription": "Enter a URL. Leave empty to remove the current link.",
+    "linkDialogUrlLabel": "URL",
+    "linkDialogApply": "Apply",
+    "linkDialogRemove": "Remove link",
+    "embedDialogTitle": "Embed URL",
+    "embedDialogDescription": "Paste a link to embed as a linked paragraph.",
+    "embedDialogApply": "Embed",
+    "insertBlock": "Insert block",
+    "toolbar": {
+      "label": "Text formatting",
+      "turnInto": "Turn into",
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "strikethrough": "Strikethrough",
+      "code": "Code",
+      "highlight": "Highlight",
+      "link": "Link",
+      "align": {
+        "label": "Alignment",
+        "start": "Align start",
+        "center": "Center",
+        "end": "Align end"
+      }
+    },
+    "slash": {
+      "categories": {
+        "basic": "Basic",
+        "lists": "Lists",
+        "media": "Media",
+        "advanced": "Advanced"
+      },
+      "items": {
+        "text": {
+          "title": "Text",
+          "description": "Just start writing with plain text"
+        },
+        "heading1": {
+          "title": "Heading 1",
+          "description": "Large section heading"
+        },
+        "heading2": {
+          "title": "Heading 2",
+          "description": "Medium section heading"
+        },
+        "heading3": {
+          "title": "Heading 3",
+          "description": "Small section heading"
+        },
+        "quote": {
+          "title": "Quote",
+          "description": "Capture a quote"
+        },
+        "divider": {
+          "title": "Divider",
+          "description": "Visually divide blocks"
+        },
+        "bulletList": {
+          "title": "Bullet List",
+          "description": "Create a simple bulleted list"
+        },
+        "numberedList": {
+          "title": "Numbered List",
+          "description": "Create a numbered list"
+        },
+        "toDoList": {
+          "title": "To-do List",
+          "description": "Track tasks with a to-do list"
+        },
+        "image": {
+          "title": "Image",
+          "description": "Insert an image from media library"
+        },
+        "uploadImage": {
+          "title": "Upload image",
+          "description": "Upload an image from your device"
+        },
+        "mediaLibrary": {
+          "title": "Media Library",
+          "description": "Browse all media assets"
+        },
+        "embed": {
+          "title": "Embed",
+          "description": "Embed external content"
+        },
+        "codeBlock": {
+          "title": "Code Block",
+          "description": "Capture a code snippet"
+        },
+        "callout": {
+          "title": "Callout",
+          "description": "Make writing stand out"
+        },
+        "toggle": {
+          "title": "Toggle",
+          "description": "Toggle can hide and show content"
+        },
+        "table": {
+          "title": "Table",
+          "description": "Organize content in rows and columns"
+        }
+      },
+      "noResults": "No blocks found"
+    },
+    "toasts": {
+      "loadFailed": "Failed to load {{entity}}",
+      "invalidContent": "Document content is invalid and was not saved",
+      "conflict": "Document changed elsewhere — loaded the latest version; your unsaved changes were discarded",
+      "lockBusy": "Document is busy — try saving again in a moment",
+      "saveFailed": "Failed to save",
+      "noWorkspace": "No workspace selected",
+      "created": "New {{entity}} created",
+      "createFailed": "Failed to create {{entity}}",
+      "saved": "Saved",
+      "restored": "Restored unsaved changes",
+      "statusChanged": "Status changed to {{status}}",
+      "statusFailed": "Failed to update status",
+      "publishNeedSave": "Save first before publishing",
+      "publishUnsupported": "Publishing is not supported for this entity type",
+      "published": "{{entity}} published",
+      "publishFailed": "Failed to publish",
+      "scheduled": "Scheduled for {{date}}",
+      "scheduleFailed": "Failed to schedule",
+      "savedByCollaborator": "Your collaborator's editor saves this document"
+    },
+    "imageUploadFailed": "Could not upload {{name}}",
+    "recovery": {
+      "unsavedFound": "Unsaved changes found",
+      "discard": "Discard",
+      "restore": "Restore"
+    },
+    "deleteConfirmAction": "Delete",
+    "headingPlaceholder": "Heading {{level}}",
+    "anonymousUser": "Anonymous",
+    "blockMenu": {
+      "label": "Block options",
+      "calloutType": "Callout style",
+      "duplicate": "Duplicate",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "delete": "Delete"
+    },
+    "callout": {
+      "types": {
+        "info": "Info",
+        "note": "Note",
+        "success": "Success",
+        "warning": "Warning",
+        "error": "Error"
+      }
+    },
+    "table": {
+      "label": "Table",
+      "addRowBefore": "Add row above",
+      "addRowAfter": "Add row below",
+      "addColumnBefore": "Add column before",
+      "addColumnAfter": "Add column after",
+      "toggleHeaderRow": "Header row",
+      "deleteRow": "Delete row",
+      "deleteColumn": "Delete column",
+      "deleteTable": "Delete table"
+    },
+    "image": {
+      "label": "Image",
+      "altText": "Alt text",
+      "altTextDescription": "Describe the image for people who use screen readers.",
+      "caption": "Caption",
+      "captionDescription": "Shown under the image.",
+      "delete": "Delete image",
+      "size": {
+        "small": "Small",
+        "medium": "Medium",
+        "full": "Full width"
+      }
+    },
+    "code": {
+      "label": "Code block",
+      "language": "Language",
+      "plainText": "Plain text",
+      "copy": "Copy code",
+      "copied": "Copied"
+    },
+    "link": {
+      "label": "Link",
+      "open": "Open {{url}} in a new tab",
+      "edit": "Edit link",
+      "copy": "Copy link",
+      "remove": "Remove link"
+    },
+    "mention": {
+      "noResults": "No people found"
+    },
+    "find": "Find and replace",
+    "copyMarkdown": "Copy as Markdown",
+    "downloadMarkdown": "Download Markdown",
+    "markdownCopied": "Markdown copied",
+    "copyFailed": "Could not copy to the clipboard",
+    "search": {
+      "label": "Find in document",
+      "find": "Find",
+      "replace": "Replace with",
+      "count": "{{current}} of {{total}}",
+      "noResults": "No results",
+      "matchCase": "Match case",
+      "previous": "Previous match",
+      "next": "Next match",
+      "replaceOne": "Replace",
+      "replaceAll": "Replace all",
+      "close": "Close"
+    }
+  }
+}

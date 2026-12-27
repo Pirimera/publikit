@@ -1,0 +1,34 @@
+---
+import { Link2 } from 'lucide-react';
+import type { Demo } from './catalog';
+import type { Copy } from './content/en';
+import { labels } from './content/website';
+import { calendarId, type Language } from './routes';
+import CalendarLab from './CalendarLab';
+import ExampleCard from './ExampleCard';
+
+interface Props { item: Demo; lang: Language; t: Copy }
+const { item, lang, t } = Astro.props;
+const w = labels(lang);
+const calendar = item.id === calendarId;
+const { copy, copied, copyLink, linkCopied, copyError, syntax, usage, hide, show } = t;
+const cardLabels = { copy, copied, copyLink, linkCopied, copyError, syntax, usage, hide, show };
+---
+<div class="doc-examples" id="usage">
+  {calendar && <section class="doc-story" id="example">
+    <h2><a href="#example">{w.interactive}<Link2 size={16} aria-hidden /></a></h2>
+    <CalendarLab client:load page="docs" lang={lang} t={t} storyIds={item.examples.map(row => row.id)} />
+  </section>}
+  {item.examples.map(example => {
+    const { id, demo, story, files } = example;
+    // The manifest prepends the same component introduction to every story.
+    const description = example.description.startsWith(item.description)
+      ? example.description.slice(item.description.length).trim() : example.description;
+    return <section class="doc-story" id={example.id} data-example={example.id}>
+      <h2><a href={'#' + example.id}><bdi>{example.story}</bdi><Link2 size={16} aria-hidden /></a></h2>
+      {description && <p lang="en" dir="ltr" class="story-description">{description.split('`').map((part, i) =>
+        i % 2 ? <code>{part}</code> : part)}</p>}
+      <ExampleCard client:load example={{ id, demo, story, files }} lang={lang} t={cardLabels} />
+    </section>;
+  })}
+</div>

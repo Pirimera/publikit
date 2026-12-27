@@ -1,0 +1,8 @@
+@import "tw-animate-css";
+@import "./resets.css" layer(base);
+@import "./theme.css";
+@import "./utilities.css";
+
+@source "../**/*.{ts,tsx}";
+@source not "../**/*.{test,spec}.{ts,tsx}";
+@source not "../**/{__tests__,__fixtures__,tests}/**";

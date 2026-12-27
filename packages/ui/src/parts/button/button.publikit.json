@@ -1,0 +1,9 @@
+{
+  "Button": {
+    "choose": "Trigger a single action.",
+    "compose": "Use render for a composed trigger.",
+    "state": "The caller owns pending and disabled state.",
+    "accessibility": "Give icon-only actions an aria-label.",
+    "constraints": "Set type explicitly inside forms."
+  }
+}

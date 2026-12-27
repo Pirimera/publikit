@@ -1,0 +1,12 @@
+{
+  "KanbanBoardView": {
+    "choose": "Organize records by stage.",
+    "compose": "Use renderItem to supply the card content.",
+    "state": "Keep the item order and stage in application state.",
+    "accessibility": "Give each column a descriptive title and each card a readable name.",
+    "constraints": "Only expose moves for editable boards.",
+    "agent": [
+      "move"
+    ]
+  }
+}

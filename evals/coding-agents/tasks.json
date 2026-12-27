@@ -1,0 +1,86 @@
+[
+  {
+    "id": "C01",
+    "query": "button",
+    "expected": "@publikit/ui#Button",
+    "prompt": "Build a Save button that increments a visible count. Disable it after two saves.",
+    "behavior": "Keyboard activation reaches two. A third click has no effect."
+  },
+  {
+    "id": "C02",
+    "query": "input",
+    "expected": "@publikit/ui#Input",
+    "prompt": "Build a labeled search input and a clear command with a live character count.",
+    "behavior": "Typing updates the count. Clearing restores zero and an empty value."
+  },
+  {
+    "id": "C03",
+    "query": "checkbox",
+    "expected": "@publikit/ui#Checkbox",
+    "prompt": "Let a user opt in to updates and reflect the choice in a status line.",
+    "behavior": "Clicking the label and pressing Space toggle the same value."
+  },
+  {
+    "id": "C04",
+    "query": "dialog",
+    "expected": "@publikit/ui#Dialog",
+    "prompt": "Open a named confirmation dialog from a Delete button. Delete only on confirmation.",
+    "behavior": "Escape cancels, focus returns, and confirmation removes the record."
+  },
+  {
+    "id": "C05",
+    "query": "tabs",
+    "expected": "@publikit/ui#Tabs",
+    "prompt": "Make Summary and History tabs with distinct content.",
+    "behavior": "Arrow keys reach the second tab and activation shows only History."
+  },
+  {
+    "id": "C06",
+    "query": "select",
+    "expected": "@publikit/ui#Select",
+    "prompt": "Provide an accessible choice of three regions and show the selected region.",
+    "behavior": "Choose the second option by keyboard. Its name replaces the initial prompt."
+  },
+  {
+    "id": "C07",
+    "query": "filtered list",
+    "expected": "filtered-list",
+    "prompt": "Filter a story list by title and status using a filter bar. Include two Budget rows with different statuses.",
+    "behavior": "Searching Budget and selecting published leaves one matching row. Clearing restores all rows."
+  },
+  {
+    "id": "C08",
+    "query": "create drawer",
+    "expected": "create-drawer",
+    "prompt": "Open a panel to create a titled story. Reject a blank title and allow cancel.",
+    "behavior": "Cancel adds nothing. A valid submission adds one item and closes the panel."
+  },
+  {
+    "id": "C09",
+    "query": "list detail",
+    "expected": "list-detail",
+    "prompt": "Show three selectable records and open their details in an expandable drawer.",
+    "behavior": "Select two different records in turn. The title and content follow the last selection. Escape closes the panel."
+  },
+  {
+    "id": "C10",
+    "query": "filtered summary",
+    "expected": "filtered-summary",
+    "prompt": "Keep a record count and a visible list synchronized with a single text filter.",
+    "behavior": "The count follows three, one, zero and three results. Zero shows an empty state."
+  },
+  {
+    "id": "C11",
+    "query": "read-only kanban",
+    "expected": "read-only-kanban",
+    "prompt": "Show a read-only board of three records in two columns.",
+    "behavior": "Records appear under the right titles. Keyboard and pointer attempts cannot move a card."
+  },
+  {
+    "id": "C12",
+    "query": "generated report",
+    "expected": "generated-report",
+    "prompt": "Decode a two-part streamed JSON report layout and display one metric and one list using local values. Include an invalid source example.",
+    "behavior": "Valid values come from the host. An unknown source shows a safe fallback without invented values."
+  }
+]

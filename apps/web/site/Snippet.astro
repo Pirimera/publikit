@@ -1,0 +1,15 @@
+---
+import { FileCode2 } from 'lucide-react';
+import { highlight } from 'sugar-high';
+import { CopyAction } from './CalendarLab';
+import type { Copy } from './content/en';
+interface Props { name: string; code: string; t: Copy }
+const { name, code, t } = Astro.props;
+---
+<div class="source snippet">
+  <div class="source-tools">
+    <span><FileCode2 size={16} aria-hidden />{name}</span>
+    <CopyAction client:load code={code} t={t} />
+  </div>
+  <pre dir="ltr"><code set:html={highlight(code)} /></pre>
+</div>

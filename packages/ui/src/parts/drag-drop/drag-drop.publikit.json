@@ -1,0 +1,10 @@
+{
+  "DragDrop": {
+    "choose": "Handle pointer dragging between custom drop targets.",
+    "compose": "Pair draggable items with eligible drop targets.",
+    "state": "Validate the completed drop in the host.",
+    "accessibility": "Provide an equivalent keyboard operation.",
+    "constraints": "Expose a read-only agent surface. Pointer coordinates cannot authorize a drop.",
+    "agent": []
+  }
+}

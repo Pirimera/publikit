@@ -1,0 +1,12 @@
+{
+  "Input": {
+    "choose": "Edit a single line of text.",
+    "compose": "Associate a label using id and htmlFor.",
+    "state": "Pass value and onChange for a controlled field.",
+    "accessibility": "Keep an accessible name when the placeholder disappears.",
+    "constraints": "Exclude sensitive fields from agent access.",
+    "agent": [
+      "setValue"
+    ]
+  }
+}

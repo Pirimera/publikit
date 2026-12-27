@@ -1,0 +1,43 @@
+---
+import image from '../../../../brand/social/publikit-og-1200x630.png';
+import { catalog } from '../catalog';
+import { labels } from '../content/website';
+import { languages, route, routes, type Page } from '../routes';
+import '../site.css';
+
+const title = languages.map(lang => labels(lang).sitemap).join(' · ');
+const demos = catalog().demos;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Publikit · {title}</title>
+    <meta name="description" content={title} />
+    <meta property="og:title" content="Publikit" />
+    <meta property="og:image" content={image.src} />
+    <meta property="og:description" content={title} />
+  </head>
+  <body>
+    <main class="wrap inside reading">
+      <a href="/" class="text-link">Publikit</a>
+      <h1>{title}</h1>
+      {languages.map(lang => {
+        const w = labels(lang);
+        return <section class="manual" lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+          <h2>{{ en: 'English', tr: 'Türkçe', ar: 'العربية' }[lang]}</h2>
+          <nav class="quick-links" aria-label={w.sitemap}>
+            {(Object.keys(routes) as Page[]).map(page => <a href={route(lang,page)}>{page === 'home' ? 'Publikit' : w[page]}</a>)}
+          </nav>
+          <details>
+            <summary>{w.docs}</summary>
+            <div class="catalog-grid">
+              {demos.map(item => <a href={route(lang, 'docs', item.id)} dir="ltr">{item.id}</a>)}
+            </div>
+          </details>
+        </section>;
+      })}
+    </main>
+  </body>
+</html>

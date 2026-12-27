@@ -1,0 +1,9 @@
+{
+  "ReportView": {
+    "choose": "Display a validated report over host-owned data.",
+    "compose": "Use sourcesFor and readReport from @publikit/generative before rendering.",
+    "state": "The host owns the active scope, request and revision.",
+    "accessibility": "Provide a region title, counts and meaningful fallback text.",
+    "constraints": "Cancel stale requests. Never evaluate generated code."
+  }
+}

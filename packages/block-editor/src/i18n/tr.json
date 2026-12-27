@@ -1,0 +1,366 @@
+{
+  "ai": {
+    "menu": "AI",
+    "proofread": "Düzelt",
+    "improveWriting": "Yazıyı İyileştir",
+    "fixGrammar": "Dilbilgisini Düzelt",
+    "simplifyLanguage": "Dili Sadeleştir",
+    "translate": "Çevir",
+    "summarize": "Özetle",
+    "generateTitle": "Başlık Oluştur",
+    "analyzeImage": "Analiz Et",
+    "analyzingImage": "Analiz ediliyor…",
+    "translateTargets": {
+      "tr": "Türkçe",
+      "en": "İngilizce",
+      "ar": "Arapça"
+    },
+    "success": {
+      "proofread": "Düzeltme uygulandı",
+      "improve_writing": "Yazı iyileştirildi",
+      "fix_grammar": "Dilbilgisi düzeltmeleri uygulandı",
+      "simplify": "Dil sadeleştirildi",
+      "translate": "Çeviri uygulandı",
+      "summarize": "Özet eklendi",
+      "generate_title": "Başlık güncellendi",
+      "imageAnalyzed": "Görsel analiz edildi",
+      "imageMetadataApplied": "Alt metin ve başlık güncellendi"
+    },
+    "warnings": {
+      "unsafeImage": "Moderasyon bu görseli işaretledi — yayınlamadan önce gözden geçirin",
+      "moderationUnavailable": "Görselin güvenliği doğrulanamadı. Yayınlamadan önce görseli inceleyin.",
+      "partialImageAnalysis": "Görsel analizinin bazı sonuçları alınamadı.",
+      "imageMetadataExists": "Görselde zaten alt metin veya başlık var",
+      "longText": "Uzun metinlerin işlenmesi daha uzun sürebilir",
+      "collaborationActive": "İşbirlikli düzenleme açık — uygulamadan önce değişiklikleri dikkatle inceleyin",
+      "imageNotLoaded": "Görsel henüz yüklenmedi"
+    },
+    "preview": {
+      "description": "Değişiklikleri belgeye uygulamadan önce inceleyin.",
+      "before": "Önce",
+      "after": "Sonra",
+      "empty": "Boş",
+      "accept": "Değişiklikleri uygula",
+      "reject": "Vazgeç",
+      "durationTotal": "{{duration}} sürdü",
+      "durationInference": "Model süresi {{duration}}",
+      "sourceLocal": "Yerel GPU",
+      "sourceCloud": "Bulut",
+      "summarizeTitle": "Özeti incele",
+      "generateTitleTitle": "Oluşturulan başlığı incele",
+      "proofreadTitle": "Düzeltmeyi incele",
+      "improve_writingTitle": "Yazı iyileştirmesini incele",
+      "fix_grammarTitle": "Dilbilgisi düzeltmesini incele",
+      "simplifyTitle": "Sadeleştirmeyi incele",
+      "translateTitle": "Çeviriyi incele"
+    },
+    "errors": {
+      "workspaceRequired": "AI için workspace gerekli",
+      "appFeatureDisabled": "Bu workspace uygulamasında AI kapalı",
+      "notEnabled": "AI etkin değil. Workspace AI ayarlarından yapılandırın.",
+      "textFeatureDisabled": "Bu workspace için metin AI kapalı",
+      "noTextTarget": "AI kullanmak için metin seçin veya imleci bir paragrafa yerleştirin",
+      "requestFailed": "AI isteği başarısız",
+      "noImage": "Analiz için bir görsel seçin"
+    },
+    "title": {
+      "noContent": "Başlık oluşturmak için önce makale içeriği ekleyin.",
+      "generateFailed": "Başlık oluşturulamadı"
+    }
+  },
+  "contentError": {
+    "newerVersion": "Bu belge için editörün daha yeni bir sürümü gerekiyor.",
+    "load": "Belge yüklenemedi.",
+    "retry": "Tekrar dene",
+    "title": "Bu belge güvenle düzenlenemiyor",
+    "description": "Kayıtlı içerik editör şemasıyla uyuşmuyor. Üzerine yazılmaması için düzenleme ve otomatik kayıt kapatıldı. Yedekten geri yükleyin veya destek ile iletişime geçin."
+  },
+  "structuredEditor": {
+    "empty": "Henüz satır yok",
+    "addRow": "Satır ekle",
+    "removeRow": "Satırı kaldır"
+  },
+  "sidebar": {
+    "properties": "Özellikler",
+    "activity": "Aktivite",
+    "channel": "Kanal",
+    "timeline": "Zaman çizelgesi",
+    "created": "Oluşturuldu",
+    "lastModified": "Son değişiklik",
+    "unknown": "Bilinmiyor",
+    "by": "{{name}} tarafından",
+    "outline": "Ana hat",
+    "outlineEmpty": "Eklediğiniz başlıklar burada görünür.",
+    "proofread": "Son okuma"
+  },
+  "chrome": {
+    "documentBody": "Belge içeriği",
+    "triggerMatches": "Sonuç sayısı {{count}}. Ok tuşlarıyla seçin ve Enter ile onaylayın.",
+    "loading": "Yükleniyor…",
+    "creating": "Yeni içerik oluşturuluyor…",
+    "untitled": "Adsız",
+    "untitledDocument": "Adsız belge",
+    "titlePlaceholder": "Adsız belge",
+    "save": "Kaydet",
+    "savedToCloud": "Buluta kaydedildi",
+    "saving": "Kaydediliyor…",
+    "savingToCloud": "Buluta kaydediliyor…",
+    "saveStatusAuto": "Otomatik",
+    "autoSaveEnabled": "Otomatik kayıt açık",
+    "autoSaveDisabled": "Otomatik kayıt kapalı",
+    "you": "Siz",
+    "someone": "Birisi",
+    "anotherUser": "başka bir kullanıcı",
+    "youEditingHint": "Siz düzenliyorsunuz • Ortak düzenleme için tıklayın",
+    "lockedByHint": "{{name}} tarafından kilitli",
+    "lockedByTakeOverHint": "{{name}} tarafından kilitli • Devralmak için tıklayın",
+    "collaboratingHint": "Ortak düzenleme • {{count}} kullanıcı • Kilitli moda geçmek için tıklayın",
+    "connecting": "Bağlanıyor…",
+    "readOnlyEditedBy": "{{name}} bu içeriği düzenliyor.",
+    "readOnlyHint": "Bitirene kadar görüntüleyebilir, ancak düzenleyemezsiniz.",
+    "editorPlaceholder": "Komutlar için '/' yazın veya yazmaya başlayın…",
+    "insertMediaTitle": "Medya ekle",
+    "insertMediaSelect": "Ekle",
+    "untitledMedia": "Adsız medya",
+    "untitledDocumentLabel": "Belge",
+    "imageAltFallback": "Görsel",
+    "footerTitleLabel": "Başlık:",
+    "footerWords": "{{count}} kelime",
+    "footerChars": "{{count}} karakter",
+    "preview": "Önizleme",
+    "previewPrompter": "Önizleme ve teleprompter",
+    "addNew": "Yeni ekle",
+    "copyLink": "Bağlantıyı kopyala",
+    "copyId": "Kimliği kopyala",
+    "linkCopied": "Bağlantı kopyalandı",
+    "idCopied": "Kimlik kopyalandı",
+    "print": "Yazdır",
+    "autoSaveOn": "Otomatik kaydı aç",
+    "autoSaveOff": "Otomatik kaydı kapat",
+    "cancel": "İptal",
+    "undo": "Geri al",
+    "redo": "Yinele",
+    "lock": "Kilitle",
+    "unlock": "Kilidi aç",
+    "takeOver": "Düzenlemeyi devral",
+    "readOnly": "Salt okunur",
+    "collaborating": "Ortak düzenleme",
+    "collections": "Koleksiyonlar",
+    "collectionsEmpty": "Henüz koleksiyon yok",
+    "collectionsEmptyHint": "Koleksiyonlar hazır olduğunda burada görünecek.",
+    "toggleCollections": "Koleksiyonları aç/kapat",
+    "close": "Kapat",
+    "moreActions": "Diğer işlemler",
+    "linkDialogTitle": "Bağlantı ekle",
+    "linkDialogDescription": "Bir URL girin. Mevcut bağlantıyı kaldırmak için boş bırakın.",
+    "linkDialogUrlLabel": "URL",
+    "linkDialogApply": "Uygula",
+    "linkDialogRemove": "Bağlantıyı kaldır",
+    "embedDialogTitle": "Gömülü URL",
+    "embedDialogDescription": "Bağlantılı paragraf olarak gömmek için bir bağlantı yapıştırın.",
+    "embedDialogApply": "Göm",
+    "insertBlock": "Blok ekle",
+    "toolbar": {
+      "label": "Metin biçimlendirme",
+      "turnInto": "Dönüştür",
+      "bold": "Kalın",
+      "italic": "İtalik",
+      "underline": "Altı çizili",
+      "strikethrough": "Üstü çizili",
+      "code": "Kod",
+      "highlight": "Vurgu",
+      "link": "Bağlantı",
+      "align": {
+        "label": "Hizalama",
+        "start": "Başa hizala",
+        "center": "Ortala",
+        "end": "Sona hizala"
+      }
+    },
+    "slash": {
+      "categories": {
+        "basic": "Temel",
+        "lists": "Listeler",
+        "media": "Medya",
+        "advanced": "Gelişmiş"
+      },
+      "items": {
+        "text": {
+          "title": "Metin",
+          "description": "Düz metinle yazmaya başlayın"
+        },
+        "heading1": {
+          "title": "Başlık 1",
+          "description": "Büyük bölüm başlığı"
+        },
+        "heading2": {
+          "title": "Başlık 2",
+          "description": "Orta bölüm başlığı"
+        },
+        "heading3": {
+          "title": "Başlık 3",
+          "description": "Küçük bölüm başlığı"
+        },
+        "quote": {
+          "title": "Alıntı",
+          "description": "Bir alıntı ekleyin"
+        },
+        "divider": {
+          "title": "Ayırıcı",
+          "description": "Blokları görsel olarak ayırın"
+        },
+        "bulletList": {
+          "title": "Madde işaretli liste",
+          "description": "Basit bir madde işaretli liste oluşturun"
+        },
+        "numberedList": {
+          "title": "Numaralı liste",
+          "description": "Numaralı bir liste oluşturun"
+        },
+        "toDoList": {
+          "title": "Yapılacaklar listesi",
+          "description": "Görevleri yapılacaklar listesiyle izleyin"
+        },
+        "image": {
+          "title": "Görsel",
+          "description": "Medya kütüphanesinden görsel ekleyin"
+        },
+        "uploadImage": {
+          "title": "Görsel yükle",
+          "description": "Cihazınızdan görsel yükleyin"
+        },
+        "mediaLibrary": {
+          "title": "Medya kütüphanesi",
+          "description": "Tüm medya varlıklarına göz atın"
+        },
+        "embed": {
+          "title": "Gömülü içerik",
+          "description": "Harici içerik gömün"
+        },
+        "codeBlock": {
+          "title": "Kod bloğu",
+          "description": "Bir kod parçası ekleyin"
+        },
+        "callout": {
+          "title": "Vurgu kutusu",
+          "description": "Yazıyı öne çıkarın"
+        },
+        "toggle": {
+          "title": "Açılır kapanır",
+          "description": "İçeriği gizleyip gösterin"
+        },
+        "table": {
+          "title": "Tablo",
+          "description": "İçeriği satır ve sütunlarla düzenleyin"
+        }
+      },
+      "noResults": "Blok bulunamadı"
+    },
+    "toasts": {
+      "loadFailed": "{{entity}} yüklenemedi",
+      "invalidContent": "Belge içeriği geçersiz; kaydedilmedi",
+      "conflict": "Belge başka yerde değişti — güncel sürüm yüklendi, kaydedilmemiş değişiklikleriniz atıldı",
+      "lockBusy": "Belge meşgul — kısa süre sonra tekrar kaydedin",
+      "saveFailed": "Kaydedilemedi",
+      "noWorkspace": "Ofis seçilmedi",
+      "created": "Yeni {{entity}} oluşturuldu",
+      "createFailed": "{{entity}} oluşturulamadı",
+      "saved": "Kaydedildi",
+      "restored": "Kaydedilmemiş değişiklikler geri yüklendi",
+      "statusChanged": "Durum {{status}} olarak değişti",
+      "statusFailed": "Durum güncellenemedi",
+      "publishNeedSave": "Yayımlamadan önce kaydedin",
+      "publishUnsupported": "Bu varlık türü için yayımlama desteklenmiyor",
+      "published": "{{entity}} yayımlandı",
+      "publishFailed": "Yayımlanamadı",
+      "scheduled": "{{date}} için planlandı",
+      "scheduleFailed": "Planlanamadı",
+      "savedByCollaborator": "Bu belgeyi ortak çalıştığınız kişinin düzenleyicisi kaydediyor"
+    },
+    "imageUploadFailed": "{{name}} yüklenemedi",
+    "recovery": {
+      "unsavedFound": "Kaydedilmemiş değişiklikler bulundu",
+      "discard": "Yok say",
+      "restore": "Geri yükle"
+    },
+    "deleteConfirmAction": "Sil",
+    "headingPlaceholder": "Başlık {{level}}",
+    "anonymousUser": "Anonim",
+    "blockMenu": {
+      "label": "Blok seçenekleri",
+      "calloutType": "Bilgi kutusu stili",
+      "duplicate": "Çoğalt",
+      "moveUp": "Yukarı taşı",
+      "moveDown": "Aşağı taşı",
+      "delete": "Sil"
+    },
+    "callout": {
+      "types": {
+        "info": "Bilgi",
+        "note": "Not",
+        "success": "Başarılı",
+        "warning": "Uyarı",
+        "error": "Hata"
+      }
+    },
+    "table": {
+      "label": "Tablo",
+      "addRowBefore": "Üste satır ekle",
+      "addRowAfter": "Alta satır ekle",
+      "addColumnBefore": "Öncesine sütun ekle",
+      "addColumnAfter": "Sonrasına sütun ekle",
+      "toggleHeaderRow": "Başlık satırı",
+      "deleteRow": "Satırı sil",
+      "deleteColumn": "Sütunu sil",
+      "deleteTable": "Tabloyu sil"
+    },
+    "image": {
+      "label": "Görsel",
+      "altText": "Alternatif metin",
+      "altTextDescription": "Ekran okuyucu kullananlar için görseli tanımlayın.",
+      "caption": "Altyazı",
+      "captionDescription": "Görselin altında gösterilir.",
+      "delete": "Görseli sil",
+      "size": {
+        "small": "Küçük",
+        "medium": "Orta",
+        "full": "Tam genişlik"
+      }
+    },
+    "code": {
+      "label": "Kod bloğu",
+      "language": "Dil",
+      "plainText": "Düz metin",
+      "copy": "Kodu kopyala",
+      "copied": "Kopyalandı"
+    },
+    "link": {
+      "label": "Bağlantı",
+      "open": "{{url}} adresini yeni sekmede aç",
+      "edit": "Bağlantıyı düzenle",
+      "copy": "Bağlantıyı kopyala",
+      "remove": "Bağlantıyı kaldır"
+    },
+    "mention": {
+      "noResults": "Kişi bulunamadı"
+    },
+    "find": "Bul ve değiştir",
+    "copyMarkdown": "Markdown olarak kopyala",
+    "downloadMarkdown": "Markdown indir",
+    "markdownCopied": "Markdown kopyalandı",
+    "copyFailed": "Panoya kopyalanamadı",
+    "search": {
+      "label": "Belgede bul",
+      "find": "Bul",
+      "replace": "Şununla değiştir",
+      "count": "{{current}} / {{total}}",
+      "noResults": "Sonuç yok",
+      "matchCase": "Büyük/küçük harf eşleştir",
+      "previous": "Önceki eşleşme",
+      "next": "Sonraki eşleşme",
+      "replaceOne": "Değiştir",
+      "replaceAll": "Tümünü değiştir",
+      "close": "Kapat"
+    }
+  }
+}

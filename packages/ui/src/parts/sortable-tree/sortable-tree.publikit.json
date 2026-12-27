@@ -1,0 +1,12 @@
+{
+  "SortableTree": {
+    "choose": "Reorder records with parents and siblings.",
+    "compose": "Supply stable ids and a hierarchy.",
+    "state": "Commit each parent id and sibling position together.",
+    "accessibility": "Give each item a name that distinguishes its place in the tree.",
+    "constraints": "Reject cycles, locked nodes and invalid depths.",
+    "agent": [
+      "move"
+    ]
+  }
+}

@@ -1,0 +1,534 @@
+/*
+ * Document typography for `.block-editor` (editor and read-only preview).
+ * Hosts restyle through the `--block-editor-*` tokens rather than overriding selectors.
+ */
+
+.block-editor {
+  --block-editor-font-size: 1rem;
+  --block-editor-line-height: 1.7;
+  /* Reading width of each block; `none` lets the host container decide. */
+  --block-editor-measure: none;
+  --block-editor-block-gap: 0.375rem;
+  --block-editor-radius: 0.5rem;
+  --block-editor-h1: 2em;
+  --block-editor-h2: 1.5em;
+  --block-editor-h3: 1.25em;
+  --block-editor-muted: hsl(var(--muted-foreground));
+  --block-editor-border: hsl(var(--border));
+  --block-editor-accent: hsl(var(--primary));
+  --block-editor-quote-border: hsl(var(--primary) / 0.45);
+  --block-editor-code-bg: hsl(var(--muted));
+  --block-editor-code-font: ui-monospace, 'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+  /* Highlighter-yellow marker: an identity colour, not a status. */
+  --block-editor-highlight: hsl(45 100% 70% / 0.45);
+  --block-editor-selection: hsl(var(--primary) / 0.2);
+
+  font-size: var(--block-editor-font-size);
+  line-height: var(--block-editor-line-height);
+}
+
+.dark .block-editor {
+  --block-editor-highlight: hsl(45 80% 40% / 0.45);
+}
+
+/* Detail panes and other small surfaces. */
+.block-editor[data-density='compact'] {
+  --block-editor-font-size: 0.875rem;
+  --block-editor-line-height: 1.6;
+  --block-editor-block-gap: 0.25rem;
+  --block-editor-h1: 1.6em;
+  --block-editor-h2: 1.35em;
+  --block-editor-h3: 1.15em;
+}
+
+.block-editor .ProseMirror {
+  outline: none;
+  min-height: 100%;
+  overflow-wrap: break-word;
+  /* Inline-start gutter hosts the drag handle rail (see dragHandleGutterAnchor). */
+  padding-block: 1rem 50vh;
+  padding-inline: 3rem 1rem;
+}
+
+/* Read-only preview: block styles without the editing gutter and bottom run-out. */
+.block-editor.read-only .ProseMirror {
+  padding: 0;
+}
+
+.block-editor .ProseMirror > * {
+  max-inline-size: var(--block-editor-measure);
+  margin-block: var(--block-editor-block-gap);
+}
+
+.block-editor .ProseMirror > *:first-child {
+  margin-block-start: 0;
+}
+
+/* Placeholder text comes from the Placeholder extension (`data-placeholder`), translated by the host. */
+.block-editor .ProseMirror :is(p, h1, h2, h3).is-empty::before {
+  content: attr(data-placeholder);
+  float: inline-start;
+  height: 0;
+  color: var(--block-editor-muted);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Headings */
+.block-editor .ProseMirror :is(h1, h2, h3) {
+  color: hsl(var(--foreground));
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.block-editor .ProseMirror h1 {
+  font-size: var(--block-editor-h1);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-block: 1.25em 0.4em;
+}
+
+.block-editor .ProseMirror h2 {
+  font-size: var(--block-editor-h2);
+  font-weight: 650;
+  line-height: 1.3;
+  margin-block: 1.1em 0.35em;
+}
+
+.block-editor .ProseMirror h3 {
+  font-size: var(--block-editor-h3);
+  font-weight: 600;
+  line-height: 1.4;
+  margin-block: 1em 0.25em;
+}
+
+/* Lists */
+.block-editor .ProseMirror :is(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+
+.block-editor .ProseMirror ul {
+  list-style-type: disc;
+}
+
+.block-editor .ProseMirror ul ul {
+  list-style-type: circle;
+}
+
+.block-editor .ProseMirror ol {
+  list-style-type: decimal;
+}
+
+.block-editor .ProseMirror li {
+  margin-block: 0.125em;
+}
+
+.block-editor .ProseMirror li::marker {
+  color: var(--block-editor-muted);
+}
+
+.block-editor .ProseMirror li p {
+  margin: 0;
+}
+
+/* Task list */
+.block-editor .ProseMirror ul[data-type='taskList'] {
+  list-style: none;
+  padding-inline-start: 0.125em;
+}
+
+.block-editor .ProseMirror ul[data-type='taskList'] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+}
+
+.block-editor .ProseMirror ul[data-type='taskList'] li > label {
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.block-editor .ProseMirror ul[data-type='taskList'] li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.block-editor .ProseMirror ul[data-type='taskList'] li[data-checked='true'] > div {
+  text-decoration: line-through;
+  color: var(--block-editor-muted);
+}
+
+.block-editor .ProseMirror ul[data-type='taskList'] input[type='checkbox'] {
+  width: 1em;
+  height: 1em;
+  margin-block-start: calc((var(--block-editor-line-height) * 1em - 1em) / 2);
+  cursor: pointer;
+  accent-color: var(--block-editor-accent);
+}
+
+/* Blockquote */
+.block-editor .ProseMirror blockquote {
+  border-inline-start: 3px solid var(--block-editor-quote-border);
+  padding-inline-start: 1em;
+  margin-block: 0.75em;
+  color: var(--block-editor-muted);
+  font-style: italic;
+}
+
+.block-editor .ProseMirror blockquote :is(p, li) {
+  margin-block: 0.25em;
+}
+
+/* Inline code */
+.block-editor .ProseMirror :not(pre) > code {
+  background-color: var(--block-editor-code-bg);
+  border: 1px solid var(--block-editor-border);
+  padding: 0.1em 0.35em;
+  border-radius: 0.3em;
+  font-family: var(--block-editor-code-font);
+  font-size: 0.875em;
+  color: hsl(var(--foreground));
+}
+
+/* Code block */
+.block-editor .ProseMirror pre {
+  position: relative;
+  background-color: var(--block-editor-code-bg);
+  border: 1px solid var(--block-editor-border);
+  border-radius: var(--block-editor-radius);
+  padding: 0.875em 1em;
+  margin-block: 0.75em;
+  overflow-x: auto;
+  /* Code reads left-to-right in RTL documents too. */
+  direction: ltr;
+  text-align: start;
+  tab-size: 2;
+}
+
+.block-editor .ProseMirror pre code {
+  font-family: var(--block-editor-code-font);
+  font-size: 0.85em;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Horizontal rule */
+.block-editor .ProseMirror hr {
+  border: none;
+  border-block-start: 1px solid var(--block-editor-border);
+  margin-block: 1.5em;
+}
+
+.block-editor .ProseMirror hr.ProseMirror-selectednode {
+  border-block-start-color: var(--block-editor-accent);
+}
+
+/*
+ * Callout: the node is its own content box, so the icon is a pseudo-element in the first
+ * column and every child block stacks in the second.
+ */
+.block-editor .ProseMirror div[data-callout] {
+  --block-editor-callout-tone: var(--block-editor-accent);
+  --block-editor-callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4M12 8h.01'/%3E%3C/svg%3E");
+
+  display: grid;
+  grid-template-columns: 1.25em minmax(0, 1fr);
+  column-gap: 0.75em;
+  padding: 0.75em 1em;
+  margin-block: 0.75em;
+  border-radius: var(--block-editor-radius);
+  border: 1px solid color-mix(in srgb, var(--block-editor-callout-tone) 35%, transparent);
+  background-color: color-mix(in srgb, var(--block-editor-callout-tone) 9%, transparent);
+}
+
+.block-editor .ProseMirror div[data-callout]::before {
+  content: '';
+  grid-column: 1;
+  grid-row: 1 / span 100;
+  width: 1.25em;
+  height: 1.25em;
+  margin-block-start: calc((var(--block-editor-line-height) * 1em - 1.25em) / 2);
+  background-color: var(--block-editor-callout-tone);
+  mask: var(--block-editor-callout-icon) center / contain no-repeat;
+}
+
+.block-editor .ProseMirror div[data-callout] > * {
+  grid-column: 2;
+  margin-block: 0.125em;
+}
+
+.block-editor .ProseMirror div[data-callout][data-type='warning'] {
+  --block-editor-callout-tone: hsl(var(--warning));
+  --block-editor-callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E");
+}
+
+.block-editor .ProseMirror div[data-callout][data-type='error'] {
+  --block-editor-callout-tone: hsl(var(--destructive));
+  --block-editor-callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m15 9-6 6M9 9l6 6'/%3E%3C/svg%3E");
+}
+
+.block-editor .ProseMirror div[data-callout][data-type='success'] {
+  --block-editor-callout-tone: hsl(var(--success));
+  --block-editor-callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
+}
+
+.block-editor .ProseMirror div[data-callout][data-type='note'] {
+  --block-editor-callout-tone: var(--block-editor-muted);
+  --block-editor-callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.38 3.62a1 1 0 0 1 3 3L7.37 18.64a2 2 0 0 1-.86.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.86z'/%3E%3C/svg%3E");
+}
+
+/* Details: TipTap renders a toggle <button>, then a wrapper with the summary and the content. */
+.block-editor .ProseMirror .editor-details,
+.block-editor .ProseMirror details {
+  border: 1px solid var(--block-editor-border);
+  border-radius: var(--block-editor-radius);
+  margin-block: 0.75em;
+  overflow: hidden;
+  padding-block: 0.25em;
+  padding-inline: 0.5em 0.75em;
+}
+
+.block-editor .ProseMirror .editor-details {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25em;
+}
+
+.block-editor .ProseMirror .editor-details > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.block-editor .ProseMirror .editor-details > button {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-block-start: 0.4em;
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--block-editor-muted);
+  cursor: pointer;
+}
+
+.block-editor .ProseMirror .editor-details > button:hover {
+  background-color: hsl(var(--muted));
+  color: hsl(var(--foreground));
+}
+
+.block-editor .ProseMirror .editor-details > button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 1px;
+}
+
+/* Chevron: points to the inline end when closed (mirrored in RTL), down when open. */
+.block-editor .ProseMirror .editor-details > button::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateX(-1px) rotate(-45deg);
+  transition: transform 150ms ease;
+}
+
+.block-editor .ProseMirror .editor-details > button:dir(rtl)::before {
+  transform: translateX(1px) rotate(135deg);
+}
+
+.block-editor .ProseMirror .editor-details.is-open > button::before {
+  transform: translateY(-1px) rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block-editor .ProseMirror .editor-details > button::before {
+    transition: none;
+  }
+}
+
+.block-editor .ProseMirror .editor-details [data-type='detailsContent'] {
+  padding-block-end: 0.5em;
+}
+
+.block-editor .ProseMirror .editor-details summary,
+.block-editor .ProseMirror details summary {
+  padding: 0.5em 0.25em;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+}
+
+.block-editor .ProseMirror .editor-details summary::-webkit-details-marker,
+.block-editor .ProseMirror details summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Images: a bare <img>, or a <figure> with a caption (the editor always renders the figure). */
+.block-editor .ProseMirror img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--block-editor-radius);
+  margin-block: 0.75em;
+}
+
+.block-editor .ProseMirror figure[data-image] {
+  margin-block: 0.75em;
+  margin-inline: 0;
+}
+
+.block-editor .ProseMirror figure[data-image] img {
+  width: 100%;
+  margin-block: 0;
+}
+
+.block-editor .ProseMirror :is(figure, img)[data-size='small'] {
+  inline-size: min(100%, 33%);
+}
+
+.block-editor .ProseMirror :is(figure, img)[data-size='medium'] {
+  inline-size: min(100%, 66%);
+}
+
+.block-editor .ProseMirror figcaption {
+  margin-block-start: 0.4em;
+  color: var(--block-editor-muted);
+  font-size: 0.875em;
+  text-align: center;
+}
+
+.block-editor .ProseMirror :is(img, figure).ProseMirror-selectednode img,
+.block-editor .ProseMirror img.ProseMirror-selectednode {
+  outline: 2px solid var(--block-editor-accent);
+  outline-offset: 2px;
+}
+
+/* Tables (TableKit wraps them in `.tableWrapper` for horizontal scroll and column resize). */
+.block-editor .ProseMirror .tableWrapper {
+  overflow-x: auto;
+  margin-block: 0.75em;
+}
+
+.block-editor .ProseMirror table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.block-editor .ProseMirror :is(td, th) {
+  position: relative;
+  min-width: 4em;
+  border: 1px solid var(--block-editor-border);
+  padding: 0.4em 0.6em;
+  vertical-align: top;
+  text-align: start;
+}
+
+.block-editor .ProseMirror :is(td, th) > * {
+  margin-block: 0;
+}
+
+.block-editor .ProseMirror th {
+  background-color: hsl(var(--muted) / 0.6);
+  font-weight: 600;
+}
+
+.block-editor .ProseMirror .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--block-editor-selection);
+  pointer-events: none;
+}
+
+.block-editor .ProseMirror .column-resize-handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -2px;
+  width: 4px;
+  background-color: var(--block-editor-accent);
+  pointer-events: none;
+}
+
+.block-editor .ProseMirror.resize-cursor {
+  cursor: col-resize;
+}
+
+/* Mentions */
+.block-editor .ProseMirror .editor-mention,
+.block-editor .ProseMirror span[data-type='mention'] {
+  border-radius: 0.3em;
+  padding: 0.05em 0.25em;
+  background-color: hsl(var(--primary) / 0.1);
+  color: var(--block-editor-accent);
+  font-weight: 500;
+  box-decoration-break: clone;
+  white-space: nowrap;
+}
+
+/* Syntax highlighting (lowlight emits highlight.js classes); theme hues, legible in light and dark. */
+.block-editor .ProseMirror pre :is(.hljs-comment, .hljs-quote) {
+  color: color-mix(in srgb, var(--block-editor-muted) 70%, hsl(var(--foreground)));
+  font-style: italic;
+}
+
+.block-editor .ProseMirror pre :is(.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-doctag) {
+  color: color-mix(in srgb, hsl(var(--primary)) 50%, hsl(var(--foreground)));
+}
+
+.block-editor .ProseMirror pre :is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute) {
+  color: color-mix(in srgb, hsl(var(--success)) 50%, hsl(var(--foreground)));
+}
+
+.block-editor .ProseMirror pre :is(.hljs-number, .hljs-literal, .hljs-symbol, .hljs-bullet, .hljs-variable) {
+  color: color-mix(in srgb, hsl(var(--warning)) 50%, hsl(var(--foreground)));
+}
+
+.block-editor .ProseMirror pre :is(.hljs-title, .hljs-section, .hljs-name, .hljs-type, .hljs-selector-id) {
+  color: hsl(var(--foreground));
+  font-weight: 600;
+}
+
+.block-editor .ProseMirror pre :is(.hljs-attr, .hljs-meta, .hljs-selector-class, .hljs-template-variable) {
+  color: color-mix(in srgb, hsl(var(--primary)) 50%, hsl(var(--foreground)));
+}
+
+.block-editor .ProseMirror pre .hljs-deletion {
+  color: color-mix(in srgb, hsl(var(--destructive)) 50%, hsl(var(--foreground)));
+}
+
+/* Links */
+.block-editor .ProseMirror a {
+  color: var(--block-editor-accent);
+  text-decoration: underline;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.block-editor .ProseMirror a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.block-editor .ProseMirror mark {
+  background-color: var(--block-editor-highlight);
+  color: inherit;
+  padding-block: 0.125em;
+  border-radius: 0.15em;
+  box-decoration-break: clone;
+}
+
+.block-editor .ProseMirror ::selection {
+  background-color: var(--block-editor-selection);
+}
+
+.block-editor .ProseMirror-dropcursor {
+  border-inline-start: 2px solid var(--block-editor-accent);
+}

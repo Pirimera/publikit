@@ -1,0 +1,62 @@
+/* Documentation and example directory */
+.reading h1 { overflow-wrap:anywhere; }
+:lang(ar) .reading h1 { letter-spacing:normal; line-height:1.32; }
+.reading .manual h3,.family h3 { margin-block:26px 12px; font-size:18px; font-weight:620; overflow-wrap:anywhere; }
+.reading .manual .text-link,.manual .cta { margin-block-start:18px; margin-inline-end:20px; display:inline-flex; }
+.reading .manual .cta { font-size:14px; height:42px; }
+.reading .manual pre { line-height:1.7; }
+.reading .manual table { table-layout:fixed; }
+.manual td,.manual p,.lead,.crumbs { overflow-wrap:anywhere; }
+.reading .manual td { vertical-align:top; padding-inline:6px 12px; }
+.reading .manual th { padding-inline:6px; }
+.manual th:first-child { width:26%; }
+.manual th:nth-child(2) { width:35%; }
+.manual summary { display:list-item; list-style:disclosure-closed inside; padding-block:13px; font-weight:540; font-size:15px; }
+.manual details[open] > summary { list-style-type:disclosure-open; }
+.manual summary::marker { color:var(--site-accent); }
+.manual details { margin-block-start:12px; }
+.packages details { border-top:1px solid var(--line); scroll-margin-top:90px; }
+.packages .symbols { max-width:100%; font:13px/1.8 var(--font-mono); }
+.symbol { padding-block:6px 18px; border-bottom:1px solid var(--line); }
+.symbol:target h3,.foot a:hover { color:var(--site-accent); }
+.manual strong { font-weight:600; }
+.filters { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.filters button:hover,.catalog-grid a:hover { color:var(--site-accent); background:var(--soft); border-color:transparent; }
+.collection { margin-top:34px; border-block:1px solid var(--line); scroll-margin-top:90px; }
+.collection > summary { display:flex; align-items:center; gap:10px; padding-block:17px; font-weight:570; }
+.collection summary span { font:12px var(--font-mono); background:var(--soft); color:var(--site-accent); padding:2px 6px; border-radius:5px; }
+.collection summary::after { content:"+"; margin-inline-start:auto; font:20px var(--font-mono); }
+.collection[open] summary::after { content:"−"; }
+.info-box { display:flex; gap:12px; padding:16px 18px; background:var(--soft); border-radius:10px; margin-top:17px; }
+.info-box svg { flex:none; color:var(--site-accent); margin-top:3px; }
+.manual .info-box p { margin:0; font-size:14px; color:var(--ink); }
+.snippet { margin-top:18px; background:var(--quiet); border:1px solid var(--line); border-radius:12px; }
+.snippet .source-tools { min-height:45px; }
+.manual .snippet pre { margin:0; }
+.filters { margin-block:22px 34px; }
+.filters input,.filters select,.filters button,.doc-card .source select { min-height:36px; padding:7px 10px; background:var(--panel); color:var(--ink); border-radius:8px; border:1px solid var(--line); font:500 13px/1.4 var(--font-sans); max-width:100%; }
+.filters input { flex:1 1 220px; min-width:0; }
+.filters input,.filters select,.filters button { height:42px; padding-inline:14px; font-size:14px; }
+.filters output { color:var(--sub); font:12px var(--font-mono); }
+.family { margin-block:30px; }
+.family h3 { font:540 15px var(--font-mono); color:var(--sub); text-align:match-parent; }
+.catalog-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(228px,100%),1fr)); gap:10px; }
+.catalog-grid a:not([hidden]) { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border:1px solid var(--line); border-radius:10px; gap:12px; background:var(--panel); font-weight:530; font-size:15px; overflow-wrap:anywhere; }
+.catalog-grid a:not([hidden]):hover { background:var(--soft); border-color:var(--site-accent); }
+.catalog-grid small { color:var(--sub); padding:2px 6px; font:12px var(--font-mono); border-radius:5px; background:var(--quiet); }
+.crumbs { flex-wrap:wrap; }
+.crumbs a:hover { color:var(--site-accent); }
+
+.quick-links { margin-top:18px; display:flex; flex-wrap:wrap; gap:10px; }
+.quick-links a { padding:9px 13px; border:1px solid var(--line); border-radius:9px; font-size:14px; font-weight:550; }
+.quick-links a:hover { background:var(--soft); color:var(--site-accent); }
+
+.source-tools select { flex:1; max-width:230px; }
+.doc-card .notice { padding:18px; font-size:14px; }
+@media(max-width:690px) {
+  .filters select { max-width:100%; flex:1 1 48%; }
+  .collection { margin-top:32px; }
+  .manual td { font-size:12px; }
+  .reading .manual td { padding-inline:3px; }
+  .reading .manual h3 { font-size:16px; }
+}

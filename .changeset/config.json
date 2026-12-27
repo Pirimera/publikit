@@ -1,0 +1,40 @@
+{
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "fixed": [
+    [
+      "@publikit/activity",
+      "@publikit/block-editor",
+      "@publikit/bottomnavigation",
+      "@publikit/cli",
+      "@publikit/colorpicker",
+      "@publikit/dynamicbar",
+      "@publikit/filebrowser",
+      "@publikit/filtersbar",
+      "@publikit/generative",
+      "@publikit/hooks",
+      "@publikit/imagepicker",
+      "@publikit/liquid-glass",
+      "@publikit/live-activity",
+      "@publikit/media",
+      "@publikit/navigationrail",
+      "@publikit/rulebuilder",
+      "@publikit/timeline",
+      "@publikit/ui",
+      "@publikit/utils",
+      "@publikit/views"
+    ]
+  ],
+  "linked": [],
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "ignore": [
+    "@publikit/web",
+    "publikit-catalog"
+  ],
+  "privatePackages": {
+    "version": true,
+    "tag": false
+  }
+}

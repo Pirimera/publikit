@@ -1,0 +1,25 @@
+# Changelog
+
+## [Unreleased]
+
+### Breaking changes
+
+- Pass bulk actions to `ViewSelectionBar` directly. `ViewSelectionProps` carries only checked ids and their change callback.
+- The host commits all board moves through `items`. The agenda owns its scroll area. Replace external scroll wrappers and sentinels with `agendaPagination`.
+- Import `ItemControlProps` from `@publikit/ui` in place of `ViewItemControlProps` or `MediaCardControlProps`. Bind `state.controlProps` to the primary button so keyboard navigation skips other toggles.
+- Replace `ViewRenderer`, `BoardPaneProps`, `ViewAccessors` and renderer labels with direct layout imports, callbacks and layout-specific labels. Pass `layout` to `CalendarView` and `loading` to `KanbanBoardView`. The board move callback receives the item id, destination column, index and lane.
+- Compose summaries with `StatCard` in the host. `DashboardView` and its related types and labels have been removed. See the [layout switcher](../../catalog/demos/recipes/switch-layout.demo.tsx).
+- Replace `VirtualizedColumnList` with `VirtualList` from `@publikit/ui`. Set `estimateSize`, `gapPx={8}` and `rowClassName="px-2"` for the previous spacing. Pass `keep={[index]}` for a keyboard destination. `ViewScrollFrame` and its types are now internal.
+- Replace `InboxItem` with static `renderItem(item)` content on `InboxView` or `InboxList`. Pass `getItemLabel`, and move interactive controls to `renderActions`.
+- Replace `useItemDetail` and `ItemDetailDrawer` with application state and `ExpandableDrawer` from `@publikit/ui`.
+- Opening a row preserves checked items. With selection alone, a plain press toggles the item.
+
+### Fixed
+
+- Reset the preview on an inbox item change. Preserve local state when the same record updates.
+- Use the host column ids for agent moves on plain boards and exclude collapsed columns from moves.
+- Keep wide tables scrollable with sticky headers and recover from obsolete column preferences.
+- Pause failed page loads for manual retry and keep loading through empty filtered pages.
+- Scope keyboard focus to one view. Skip collapsed columns and reach unmounted cards with Home and End.
+- Navigate by calendar month, preserve local time on reschedule and ignore cancelled drops and invalid dates.
+- Respect per-layout translations and grouping in ViewRenderer. Show the loading state for boards.

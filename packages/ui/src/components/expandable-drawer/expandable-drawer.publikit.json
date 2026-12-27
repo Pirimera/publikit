@@ -1,0 +1,9 @@
+{
+  "ExpandableDrawer": {
+    "choose": "Keep list context visible while inspecting or editing a record.",
+    "compose": "Place DrawerSection children inside and actions in footer.",
+    "state": "Control open and onOpenChange. Keep the last record while closing.",
+    "accessibility": "Give the panel a meaningful title and a named control that opens it.",
+    "constraints": "Use a stable storageKey for each independent expansion preference."
+  }
+}

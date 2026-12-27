@@ -1,0 +1,35 @@
+.showcase { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:28px; }
+.showcase-card { overflow:hidden; border:1px solid var(--line); border-radius:14px; background:var(--panel); transition:border-color .18s,box-shadow .18s; }
+.showcase-card:hover { border-color:var(--wash); box-shadow:0 5px 18px -6px #4f46e523; }
+.showcase-card:hover h2 { color:var(--site-accent); }
+.showcase h2 { display:flex; gap:6px; align-items:center; font-weight:590; justify-content:space-between; padding:14px 18px; letter-spacing:-.015em; }
+.showcase h2 svg { color:var(--sub); flex:none; }
+.showcase-card { --tone:var(--site-accent); }
+.showcase .generate { --tone:light-dark(#008674,#64dacd); }
+.showcase .journal { --tone:light-dark(#bd5a1b,#ffb480); }
+.illustration { display:grid; place-items:center; height:clamp(110px,10.5vw,157px); color:var(--tone);
+  background:radial-gradient(color-mix(in srgb,currentColor 18%, transparent) .8px,transparent 1px) center/14px 14px,
+    linear-gradient(130deg,color-mix(in srgb,currentColor 6%,var(--panel)),color-mix(in srgb,currentColor 16%,var(--panel))); }
+.illustration > svg { height:100%; width:100%; min-height:0; transition:transform .2s; }
+.illustration .sheet { fill:var(--panel); }
+.showcase-card:hover .illustration > svg { transform:scale(1.04); }
+.feature-story { padding-block-end:64px; }
+.feature-story .showcase { display:block; margin:0; }
+.feature-story .journal { display:grid; grid-template-columns:1.25fr 1fr; }
+.feature-story .illustration { order:1; height:auto; min-height:220px; padding:16px; }
+.feature-story .showcase-copy { padding:clamp(28px,4vw,52px); }
+.feature-story h2 { font-size:32px; padding:6px 0 8px; letter-spacing:-.035em; }
+.feature-story .showcase-copy > span:first-child { color:var(--tone); font-size:13px; font-weight:600; }
+.feature-story p { color:var(--sub); line-height:1.65; margin-bottom:18px; }
+@media(max-width:1050px) {
+  .showcase { gap:12px; }
+  .showcase h2 { padding:12px; font-size:14px; }
+}
+@media(max-width:680px) {
+  .showcase,.feature-story .journal { grid-template-columns:1fr; }
+  .reading .showcase-card { display:grid; grid-template-columns:32% 1fr; align-items:center; }
+  .reading .illustration { height:72px; }
+  .showcase h2 { font-size:15px; }
+  .feature-story .illustration { order:0; height:170px; min-height:0; }
+  .feature-story h2 { font-size:26px; }
+}

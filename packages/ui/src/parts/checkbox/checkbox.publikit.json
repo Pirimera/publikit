@@ -1,0 +1,10 @@
+{
+  "Checkbox": {
+    "choose": "Use for independent choices or to select a group of items.",
+    "compose": "Pair the control with a visible label using id and htmlFor.",
+    "state": "onCheckedChange receives true, false or \"indeterminate\". For a boolean state use onCheckedChange={(next) => setChecked(next === true)}.",
+    "accessibility": "Give each checkbox a name and allow Space to toggle the focused control.",
+    "constraints": "Preserve the mixed value when representing a partially selected group. Boolean(\"indeterminate\") is true.",
+    "agent": []
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "ListView": {
+    "choose": "Render a collection with selectable rows.",
+    "compose": "Supply renderItem and apply its controlProps to the row control.",
+    "state": "Own the selected item id in the host.",
+    "accessibility": "Use a named interactive control for each selectable row.",
+    "constraints": "Use stable ids. Grant bulk selection only on a complete list. Opening an item requires a separate permission.",
+    "agent": [
+      "toggle",
+      "toggleAll",
+      "clear"
+    ]
+  }
+}

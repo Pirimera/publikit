@@ -1,0 +1,42 @@
+{
+  "name": "@publikit/utils",
+  "version": "2.0.0-beta.0",
+  "description": "Framework-agnostic utility functions for Publikit packages and applications",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test --isolate --parallel=4",
+    "test:coverage": "bun test --isolate --parallel=4 --coverage"
+  },
+  "keywords": [
+    "utilities",
+    "cn",
+    "tailwind",
+    "format",
+    "relative-time",
+    "publikit"
+  ],
+  "author": "Pirimera",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "cn": "^0.5.2",
+    "date-fns": "^4.4.0"
+  },
+  "devDependencies": {
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "@types/bun": "1.5.0"
+  },
+  "private": true
+}

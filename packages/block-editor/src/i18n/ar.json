@@ -1,0 +1,366 @@
+{
+  "ai": {
+    "menu": "AI",
+    "proofread": "تدقيق",
+    "improveWriting": "تحسين الكتابة",
+    "fixGrammar": "تصحيح القواعد",
+    "simplifyLanguage": "تبسيط اللغة",
+    "translate": "ترجمة",
+    "summarize": "تلخيص",
+    "generateTitle": "إنشاء عنوان",
+    "analyzeImage": "تحليل",
+    "analyzingImage": "جارٍ التحليل…",
+    "translateTargets": {
+      "tr": "التركية",
+      "en": "الإنجليزية",
+      "ar": "العربية"
+    },
+    "success": {
+      "proofread": "تم تطبيق التدقيق",
+      "improve_writing": "تم تحسين الكتابة",
+      "fix_grammar": "تم تطبيق تصحيحات القواعد",
+      "simplify": "تم تبسيط اللغة",
+      "translate": "تم تطبيق الترجمة",
+      "summarize": "تم إدراج الملخص",
+      "generate_title": "تم تحديث العنوان",
+      "imageAnalyzed": "تم تحليل الصورة",
+      "imageMetadataApplied": "تم تحديث النص البديل والعنوان"
+    },
+    "warnings": {
+      "unsafeImage": "الاعتدال وسم هذه الصورة — راجعها قبل النشر",
+      "moderationUnavailable": "تعذّر التحقق من سلامة الصورة. راجعها قبل النشر.",
+      "partialImageAnalysis": "تعذّر الحصول على بعض نتائج تحليل الصورة.",
+      "imageMetadataExists": "الصورة تحتوي بالفعل على نص بديل أو عنوان",
+      "longText": "قد تستغرق المعالجة وقتاً أطول للنصوص الطويلة",
+      "collaborationActive": "التحرير التعاوني نشط — راجع التغييرات بعناية قبل التطبيق",
+      "imageNotLoaded": "لم يتم تحميل الصورة بعد"
+    },
+    "preview": {
+      "description": "راجع تغييرات AI قبل تطبيقها على المستند.",
+      "before": "قبل",
+      "after": "بعد",
+      "empty": "فارغ",
+      "accept": "تطبيق التغييرات",
+      "reject": "تجاهل",
+      "durationTotal": "اكتمل خلال {{duration}}",
+      "durationInference": "استدلال {{duration}}",
+      "sourceLocal": "GPU محلي",
+      "sourceCloud": "سحابة",
+      "summarizeTitle": "مراجعة الملخص",
+      "generateTitleTitle": "مراجعة العنوان المُنشأ",
+      "proofreadTitle": "مراجعة التدقيق",
+      "improve_writingTitle": "مراجعة تحسين الكتابة",
+      "fix_grammarTitle": "مراجعة تصحيح القواعد",
+      "simplifyTitle": "مراجعة التبسيط",
+      "translateTitle": "مراجعة الترجمة"
+    },
+    "errors": {
+      "workspaceRequired": "مطلوب workspace لاستخدام AI",
+      "appFeatureDisabled": "AI معطّل لتطبيق workspace هذا",
+      "notEnabled": "الذكاء الاصطناعي غير مفعّل. اضبطه من إعدادات AI في workspace.",
+      "textFeatureDisabled": "AI النصي معطّل لهذا workspace",
+      "noTextTarget": "حدّد نصاً أو ضع المؤشر في فقرة لاستخدام AI",
+      "requestFailed": "فشل طلب AI",
+      "noImage": "حدّد صورة للتحليل"
+    },
+    "title": {
+      "noContent": "أضف محتوى المقال قبل إنشاء العنوان.",
+      "generateFailed": "تعذّر إنشاء العنوان"
+    }
+  },
+  "contentError": {
+    "newerVersion": "يتطلب هذا المستند إصدارًا أحدث من المحرر.",
+    "load": "تعذر تحميل المستند.",
+    "retry": "إعادة المحاولة",
+    "title": "لا يمكن تحرير هذا المستند بأمان",
+    "description": "المحتوى المخزّن لا يطابق مخطط المحرر. تم تعطيل التحرير والحفظ التلقائي حتى لا يُستبدل شيء. استعد من نسخة احتياطية أو تواصل مع الدعم."
+  },
+  "structuredEditor": {
+    "empty": "لا صفوف بعد",
+    "addRow": "إضافة صف",
+    "removeRow": "إزالة الصف"
+  },
+  "sidebar": {
+    "properties": "الخصائص",
+    "activity": "النشاط",
+    "channel": "القناة",
+    "timeline": "الجدول الزمني",
+    "created": "أُنشئ",
+    "lastModified": "آخر تعديل",
+    "unknown": "غير معروف",
+    "by": "بواسطة {{name}}",
+    "outline": "المخطط",
+    "outlineEmpty": "تظهر هنا العناوين التي تضيفها.",
+    "proofread": "التدقيق النهائي"
+  },
+  "chrome": {
+    "documentBody": "محتوى المستند",
+    "triggerMatches": "عدد النتائج {{count}}. استخدم مفاتيح الأسهم للاختيار ومفتاح الإدخال للتأكيد.",
+    "loading": "جارٍ التحميل…",
+    "creating": "جارٍ إنشاء محتوى جديد…",
+    "untitled": "بدون عنوان",
+    "untitledDocument": "مستند بدون عنوان",
+    "titlePlaceholder": "مستند بدون عنوان",
+    "save": "حفظ",
+    "savedToCloud": "تم الحفظ في السحابة",
+    "saving": "جارٍ الحفظ…",
+    "savingToCloud": "جارٍ الحفظ في السحابة…",
+    "saveStatusAuto": "تلقائي",
+    "autoSaveEnabled": "الحفظ التلقائي مفعّل",
+    "autoSaveDisabled": "الحفظ التلقائي معطّل",
+    "you": "أنت",
+    "someone": "شخص ما",
+    "anotherUser": "مستخدم آخر",
+    "youEditingHint": "أنت تحرّر • انقر لتفعيل التحرير المشترك",
+    "lockedByHint": "مقفل بواسطة {{name}}",
+    "lockedByTakeOverHint": "مقفل بواسطة {{name}} • انقر لتولي التحرير",
+    "collaboratingHint": "تحرير مشترك • {{count}} مستخدمون • انقر للانتقال إلى الوضع المقفل",
+    "connecting": "جارٍ الاتصال…",
+    "readOnlyEditedBy": "يحرّر {{name}} هذا المحتوى.",
+    "readOnlyHint": "يمكنك عرضه فقط حتى ينتهي.",
+    "editorPlaceholder": "اكتب '/' للأوامر أو ابدأ الكتابة…",
+    "insertMediaTitle": "إدراج وسائط",
+    "insertMediaSelect": "إدراج",
+    "untitledMedia": "وسائط بدون عنوان",
+    "untitledDocumentLabel": "مستند",
+    "imageAltFallback": "صورة",
+    "footerTitleLabel": "العنوان:",
+    "footerWords": "{{count}} كلمة",
+    "footerChars": "{{count}} حرف",
+    "preview": "معاينة",
+    "previewPrompter": "المعاينة والملقّن",
+    "addNew": "إضافة جديد",
+    "copyLink": "نسخ الرابط",
+    "copyId": "نسخ المعرّف",
+    "linkCopied": "تم نسخ الرابط",
+    "idCopied": "تم نسخ المعرّف",
+    "print": "طباعة",
+    "autoSaveOn": "تشغيل الحفظ التلقائي",
+    "autoSaveOff": "إيقاف الحفظ التلقائي",
+    "cancel": "إلغاء",
+    "undo": "تراجع",
+    "redo": "إعادة",
+    "lock": "قفل",
+    "unlock": "إلغاء القفل",
+    "takeOver": "تولي التحرير",
+    "readOnly": "للقراءة فقط",
+    "collaborating": "تحرير مشترك",
+    "collections": "المجموعات",
+    "collectionsEmpty": "لا مجموعات بعد",
+    "collectionsEmptyHint": "ستظهر المجموعات هنا عند توفرها.",
+    "toggleCollections": "إظهار/إخفاء المجموعات",
+    "close": "إغلاق",
+    "moreActions": "المزيد من الإجراءات",
+    "linkDialogTitle": "إضافة رابط",
+    "linkDialogDescription": "أدخل عنوان URL. اتركه فارغًا لإزالة الرابط الحالي.",
+    "linkDialogUrlLabel": "URL",
+    "linkDialogApply": "تطبيق",
+    "linkDialogRemove": "إزالة الرابط",
+    "embedDialogTitle": "تضمين رابط",
+    "embedDialogDescription": "الصق رابطًا لتضمينه كفقرة مرتبطة.",
+    "embedDialogApply": "تضمين",
+    "insertBlock": "إدراج كتلة",
+    "toolbar": {
+      "label": "تنسيق النص",
+      "turnInto": "تحويل إلى",
+      "bold": "عريض",
+      "italic": "مائل",
+      "underline": "تسطير",
+      "strikethrough": "شطب",
+      "code": "رمز",
+      "highlight": "تمييز",
+      "link": "رابط",
+      "align": {
+        "label": "المحاذاة",
+        "start": "محاذاة للبداية",
+        "center": "توسيط",
+        "end": "محاذاة للنهاية"
+      }
+    },
+    "slash": {
+      "categories": {
+        "basic": "أساسي",
+        "lists": "قوائم",
+        "media": "وسائط",
+        "advanced": "متقدم"
+      },
+      "items": {
+        "text": {
+          "title": "نص",
+          "description": "ابدأ الكتابة بنص عادي"
+        },
+        "heading1": {
+          "title": "عنوان 1",
+          "description": "عنوان قسم كبير"
+        },
+        "heading2": {
+          "title": "عنوان 2",
+          "description": "عنوان قسم متوسط"
+        },
+        "heading3": {
+          "title": "عنوان 3",
+          "description": "عنوان قسم صغير"
+        },
+        "quote": {
+          "title": "اقتباس",
+          "description": "أضف اقتباسًا"
+        },
+        "divider": {
+          "title": "فاصل",
+          "description": "افصل بين الكتل بصريًا"
+        },
+        "bulletList": {
+          "title": "قائمة نقطية",
+          "description": "أنشئ قائمة نقطية بسيطة"
+        },
+        "numberedList": {
+          "title": "قائمة مرقّمة",
+          "description": "أنشئ قائمة مرقّمة"
+        },
+        "toDoList": {
+          "title": "قائمة مهام",
+          "description": "تابع المهام بقائمة مهام"
+        },
+        "image": {
+          "title": "صورة",
+          "description": "أدرج صورة من مكتبة الوسائط"
+        },
+        "uploadImage": {
+          "title": "رفع صورة",
+          "description": "ارفع صورة من جهازك"
+        },
+        "mediaLibrary": {
+          "title": "مكتبة الوسائط",
+          "description": "تصفّح كل الوسائط"
+        },
+        "embed": {
+          "title": "تضمين",
+          "description": "ضمّن محتوى خارجيًا"
+        },
+        "codeBlock": {
+          "title": "كتلة برمجية",
+          "description": "أضف مقتطفًا برمجيًا"
+        },
+        "callout": {
+          "title": "مربع تنبيه",
+          "description": "اجعل النص بارزًا"
+        },
+        "toggle": {
+          "title": "قابل للطي",
+          "description": "أظهر المحتوى أو أخفه"
+        },
+        "table": {
+          "title": "جدول",
+          "description": "نظّم المحتوى في صفوف وأعمدة"
+        }
+      },
+      "noResults": "لم يُعثر على كتل"
+    },
+    "toasts": {
+      "loadFailed": "تعذّر تحميل {{entity}}",
+      "invalidContent": "محتوى المستند غير صالح ولم يُحفظ",
+      "conflict": "تغيّر المستند في مكان آخر — تم تحميل أحدث نسخة وتجاهل تغييراتك غير المحفوظة",
+      "lockBusy": "المستند مشغول — حاول الحفظ مرة أخرى بعد لحظة",
+      "saveFailed": "تعذّر الحفظ",
+      "noWorkspace": "لم يُحدَّد مكتب",
+      "created": "تم إنشاء {{entity}} جديد",
+      "createFailed": "تعذّر إنشاء {{entity}}",
+      "saved": "تم الحفظ",
+      "restored": "تمت استعادة التغييرات غير المحفوظة",
+      "statusChanged": "تغيّرت الحالة إلى {{status}}",
+      "statusFailed": "تعذّر تحديث الحالة",
+      "publishNeedSave": "احفظ أولاً قبل النشر",
+      "publishUnsupported": "النشر غير مدعوم لهذا النوع",
+      "published": "تم نشر {{entity}}",
+      "publishFailed": "تعذّر النشر",
+      "scheduled": "مجدول لـ {{date}}",
+      "scheduleFailed": "تعذّر الجدولة",
+      "savedByCollaborator": "يحفظ محرر شريكك في التحرير هذا المستند"
+    },
+    "imageUploadFailed": "تعذّر رفع {{name}}",
+    "recovery": {
+      "unsavedFound": "عُثر على تغييرات غير محفوظة",
+      "discard": "تجاهل",
+      "restore": "استعادة"
+    },
+    "deleteConfirmAction": "حذف",
+    "headingPlaceholder": "عنوان {{level}}",
+    "anonymousUser": "مجهول",
+    "blockMenu": {
+      "label": "خيارات الكتلة",
+      "calloutType": "نمط التنبيه",
+      "duplicate": "تكرار",
+      "moveUp": "نقل لأعلى",
+      "moveDown": "نقل لأسفل",
+      "delete": "حذف"
+    },
+    "callout": {
+      "types": {
+        "info": "معلومة",
+        "note": "ملاحظة",
+        "success": "نجاح",
+        "warning": "تحذير",
+        "error": "خطأ"
+      }
+    },
+    "table": {
+      "label": "جدول",
+      "addRowBefore": "إضافة صف أعلى",
+      "addRowAfter": "إضافة صف أسفل",
+      "addColumnBefore": "إضافة عمود قبل",
+      "addColumnAfter": "إضافة عمود بعد",
+      "toggleHeaderRow": "صف العناوين",
+      "deleteRow": "حذف الصف",
+      "deleteColumn": "حذف العمود",
+      "deleteTable": "حذف الجدول"
+    },
+    "image": {
+      "label": "صورة",
+      "altText": "نص بديل",
+      "altTextDescription": "صِف الصورة لمستخدمي قارئات الشاشة.",
+      "caption": "تعليق",
+      "captionDescription": "يظهر أسفل الصورة.",
+      "delete": "حذف الصورة",
+      "size": {
+        "small": "صغير",
+        "medium": "متوسط",
+        "full": "العرض الكامل"
+      }
+    },
+    "code": {
+      "label": "كتلة برمجية",
+      "language": "اللغة",
+      "plainText": "نص عادي",
+      "copy": "نسخ الشيفرة",
+      "copied": "تم النسخ"
+    },
+    "link": {
+      "label": "رابط",
+      "open": "فتح {{url}} في علامة تبويب جديدة",
+      "edit": "تعديل الرابط",
+      "copy": "نسخ الرابط",
+      "remove": "إزالة الرابط"
+    },
+    "mention": {
+      "noResults": "لم يُعثر على أشخاص"
+    },
+    "find": "بحث واستبدال",
+    "copyMarkdown": "نسخ بتنسيق Markdown",
+    "downloadMarkdown": "تنزيل Markdown",
+    "markdownCopied": "تم نسخ Markdown",
+    "copyFailed": "تعذّر النسخ إلى الحافظة",
+    "search": {
+      "label": "البحث في المستند",
+      "find": "بحث",
+      "replace": "استبدال بـ",
+      "count": "{{current}} من {{total}}",
+      "noResults": "لا توجد نتائج",
+      "matchCase": "مطابقة حالة الأحرف",
+      "previous": "المطابقة السابقة",
+      "next": "المطابقة التالية",
+      "replaceOne": "استبدال",
+      "replaceAll": "استبدال الكل",
+      "close": "إغلاق"
+    }
+  }
+}

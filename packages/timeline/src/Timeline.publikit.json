@@ -1,0 +1,12 @@
+{
+  "Timeline": {
+    "choose": "Place dated spans on tracks.",
+    "compose": "Pass rows, bars, a UTC window with an exclusive end, labels and formatters. createTimelineFormatters(locale) formats UTC days.",
+    "state": "The host owns dates and row assignments. onCreateSpan reports an exclusive end. onReschedule reports an inclusive due date.",
+    "accessibility": "Name bars and the row creation controls. Left and Right move a bar. Shift adjusts the end, Ctrl+Shift the start. Shift+Up or Down navigates when rows are movable.",
+    "constraints": "Validate locks, target track, date range and write access before moving.",
+    "agent": [
+      "move"
+    ]
+  }
+}

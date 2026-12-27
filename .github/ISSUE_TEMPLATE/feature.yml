@@ -1,0 +1,22 @@
+name: Feature request
+description: Propose a new capability for Publikit.
+body:
+  - type: markdown
+    attributes:
+      value: "Use synthetic examples. Follow SECURITY.md for private reports."
+  - type: textarea
+    id: need
+    attributes:
+      label: What task should this help someone complete?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior and example usage
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility, accessibility and migration considerations

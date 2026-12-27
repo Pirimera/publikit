@@ -1,0 +1,12 @@
+{
+  "SortableLists": {
+    "choose": "Move ordered items between groups.",
+    "compose": "Provide named groups and item handles.",
+    "state": "Update both affected lists together.",
+    "accessibility": "Announce the destination and position.",
+    "constraints": "Check group eligibility and the final order of both lists.",
+    "agent": [
+      "move"
+    ]
+  }
+}

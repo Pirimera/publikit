@@ -1,0 +1,12 @@
+{
+  "SortableList": {
+    "choose": "Reorder items in one sequence.",
+    "compose": "Pair a SortableListItem with its SortableListHandle.",
+    "state": "Commit and verify the ordered ids.",
+    "accessibility": "Name each handle with the item it moves.",
+    "constraints": "Check the list id and destination index before enabling a move.",
+    "agent": [
+      "move"
+    ]
+  }
+}

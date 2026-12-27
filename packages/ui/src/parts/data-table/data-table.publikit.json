@@ -1,0 +1,14 @@
+{
+  "DataTable": {
+    "choose": "Display tabular records with named columns.",
+    "compose": "Provide cell renderers and a stable id per row.",
+    "state": "Keep selection and column order in the host.",
+    "accessibility": "Name selection controls and header actions.",
+    "constraints": "Grant toggleAll only for complete data with explicit bulk permission. Check column movement separately.",
+    "agent": [
+      "toggle",
+      "toggleAll",
+      "moveColumn"
+    ]
+  }
+}

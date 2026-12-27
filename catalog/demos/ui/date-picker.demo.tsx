@@ -1,0 +1,247 @@
+import { useState } from 'react';
+import { format } from 'date-fns';
+import { CalendarClock, CalendarRange } from 'lucide-react';
+import { Button, DatePicker, type DatePickerGranularity, type DateRange } from '@publikit/ui';
+import { defineDemo, usePreviewEnv } from '../../kit';
+
+const GRANULARITIES: DatePickerGranularity[] = ['day', 'week', 'month', 'year'];
+
+const START = new Date(2026, 4, 14);
+const RANGE: DateRange = { from: new Date(2026, 4, 11), to: new Date(2026, 4, 22) };
+
+function Single() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<Date | undefined>();
+  return (
+    <div className="space-y-2">
+      <DatePicker value={value} onChange={setValue} locale={dateLocale} />
+      <p className="text-sm text-muted-foreground">Value: {value ? format(value, 'yyyy-MM-dd') : 'none'}</p>
+    </div>
+  );
+}
+
+function Range() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<DateRange | undefined>(RANGE);
+  return <DatePicker mode="range" value={value} onChange={setValue} locale={dateLocale} />;
+}
+
+function Variants() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<Date | undefined>(START);
+  const [empty, setEmpty] = useState<Date | undefined>();
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <DatePicker value={value} onChange={setValue} locale={dateLocale} variant="default" />
+      <DatePicker value={value} onChange={setValue} locale={dateLocale} variant="pill" />
+      <DatePicker value={empty} onChange={setEmpty} locale={dateLocale} variant="pill" />
+    </div>
+  );
+}
+
+function States() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<Date | undefined>(START);
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <DatePicker value={START} onChange={() => undefined} locale={dateLocale} disabled />
+      <DatePicker value={value} onChange={setValue} locale={dateLocale} showIcon={false} />
+      <DatePicker
+        value={value}
+        onChange={setValue}
+        locale={dateLocale}
+        min={new Date(2026, 4, 4)}
+        max={new Date(2026, 4, 29)}
+        labels={{ placeholder: 'May 4 – 29 only' }}
+      />
+      <DatePicker value={value} onChange={setValue} locale={dateLocale} className="w-28" />
+    </div>
+  );
+}
+
+function SingleGranularity() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<Date | undefined>(START);
+  return (
+    <div className="grid max-w-xl grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 text-sm">
+      {GRANULARITIES.map((granularity) => (
+        <div key={granularity} className="contents">
+          <span className="text-muted-foreground">{granularity}</span>
+          <div>
+            <DatePicker
+              value={value}
+              onChange={setValue}
+              locale={dateLocale}
+              granularity={granularity}
+              yearRange={{ from: 2020, to: 2031 }}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RangeGranularity() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<DateRange | undefined>(RANGE);
+  return (
+    <div className="grid max-w-xl grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 text-sm">
+      {GRANULARITIES.map((granularity) => (
+        <div key={granularity} className="contents">
+          <span className="text-muted-foreground">{granularity}</span>
+          <div>
+            <DatePicker
+              mode="range"
+              value={value}
+              onChange={setValue}
+              locale={dateLocale}
+              granularity={granularity}
+              yearRange={{ from: 2020, to: 2031 }}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Navigation() {
+  const { dateLocale } = usePreviewEnv();
+  const [day, setDay] = useState<Date | undefined>(START);
+  const [week, setWeek] = useState<DateRange | undefined>(RANGE);
+  const [month, setMonth] = useState<Date | undefined>(START);
+  const [viewport, setViewport] = useState<DateRange | undefined>(RANGE);
+  return (
+    <div className="flex flex-wrap items-center gap-6">
+      <DatePicker value={day} onChange={setDay} locale={dateLocale} showNavigation showToday />
+      <DatePicker mode="range" value={week} onChange={setWeek} locale={dateLocale} granularity="week" showNavigation variant="pill" />
+      <DatePicker value={month} onChange={setMonth} locale={dateLocale} granularity="month" showNavigation disabled />
+      <DatePicker
+        mode="range"
+        value={viewport}
+        onChange={setViewport}
+        locale={dateLocale}
+        showNavigation
+        showToday
+        navigationUnit="week"
+        showIcon={false}
+        labels={{ today: 'Today', previous: 'Previous week', next: 'Next week' }}
+      />
+    </div>
+  );
+}
+
+function CalendarOptions() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<DateRange | undefined>(RANGE);
+  const [single, setSingle] = useState<Date | undefined>(START);
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <DatePicker mode="range" value={value} onChange={setValue} locale={dateLocale} numberOfMonths={1} closeOnSelect={false} />
+      <DatePicker value={single} onChange={setSingle} locale={dateLocale} weekStartsOn={0} align="end" />
+    </div>
+  );
+}
+
+function CustomTrigger() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<Date | undefined>(START);
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <DatePicker value={value} onChange={setValue} locale={dateLocale}>
+        <Button variant="secondary">
+          <CalendarClock />
+          {value ? format(value, 'EEEE, d MMMM', { locale: dateLocale }) : 'Schedule'}
+        </Button>
+      </DatePicker>
+      <DatePicker
+        value={value}
+        onChange={setValue}
+        locale={dateLocale}
+        formatValue={(date, locale) => format(date, 'dd.MM.yyyy', { locale })}
+      />
+    </div>
+  );
+}
+
+function Customized() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<DateRange | undefined>();
+  return (
+    <DatePicker
+      mode="range"
+      value={value}
+      onChange={setValue}
+      locale={dateLocale}
+      showNavigation
+      labels={{ placeholder: 'Reporting period', previous: 'Previous period', next: 'Next period' }}
+      slots={{ icon: CalendarRange }}
+      classNames={{
+        root: 'rounded-lg bg-muted/40 p-1',
+        trigger: 'w-64',
+        triggerEmpty: 'border-dashed',
+        triggerSelected: 'border-primary',
+        icon: 'text-primary opacity-100',
+        value: 'font-medium',
+        calendar: 'p-4',
+        navButton: 'rounded-md',
+      }}
+    />
+  );
+}
+
+function Controlled() {
+  const { dateLocale } = usePreviewEnv();
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState<Date | undefined>(START);
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <DatePicker value={value} onChange={setValue} locale={dateLocale} open={open} onOpenChange={setOpen} />
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        Open from outside
+      </Button>
+      <Button variant="ghost" onClick={() => setValue(undefined)}>
+        Clear
+      </Button>
+    </div>
+  );
+}
+
+export default defineDemo({
+  entry: '@publikit/ui',
+  title: 'Date Picker',
+  description:
+    'A popover date picker for one date or a range, with optional period granularity and previous/next navigation. The locale follows the toolbar.',
+  covers: ['DatePicker'],
+  stories: [
+    { name: 'Single', render: Single },
+    { name: 'Range', render: Range },
+    { name: 'Variants', description: '`default`, and `pill` both selected and empty.', render: Variants },
+    {
+      name: 'States',
+      description: 'Disabled, without the icon, limited by `min` / `max`, and a narrow trigger that truncates.',
+      render: States,
+    },
+    {
+      name: 'Granularity, single',
+      description: 'Week snaps to the start of the week; month and year use a grid instead of the calendar.',
+      render: SingleGranularity,
+    },
+    { name: 'Granularity, range', description: 'Picks snap to whole periods.', render: RangeGranularity },
+    {
+      name: 'Navigation',
+      description:
+        'Previous and next shift by one period; `showToday` jumps to today; `navigationUnit="week"` steps a free range by a week without snapping picks.',
+      render: Navigation,
+    },
+    {
+      name: 'Calendar options',
+      description: 'A one-month range picker that stays open, and a Sunday week start aligned to the end.',
+      render: CalendarOptions,
+    },
+    { name: 'Custom trigger and format', render: CustomTrigger },
+    { name: 'Labels, slots and classNames', render: Customized },
+    { name: 'Controlled open state', render: Controlled },
+  ],
+});

@@ -1,0 +1,9 @@
+{
+  "FiltersBar": {
+    "choose": "Search or filter a collection.",
+    "compose": "Render a ListView with the resulting subset.",
+    "state": "The host applies the search and filter state.",
+    "accessibility": "Provide labels for controls and a visible result count.",
+    "constraints": "Apply saved rules to the same dataset as live filters."
+  }
+}

@@ -1,0 +1,62 @@
+---
+import { ChevronDown, List } from 'lucide-react';
+interface Props { title: string; examples?: string[]; anchors: Record<string, string | undefined> }
+const { title, anchors, examples } = Astro.props;
+---
+<nav class="toc" aria-label={title}>
+  <strong><List size={16} aria-hidden />{title}</strong>
+  {examples && <button type="button" class="toc-trigger" aria-controls="toc-items" aria-expanded="false">
+    <List size={16} aria-hidden />{title}<ChevronDown size={15} aria-hidden />
+  </button>}
+  <div id="toc-items">
+    {Object.entries(anchors).map(([id, label]) =>
+      <a href={'#' + id} data-example={examples?.includes(id) ? id : undefined}><bdi>{label}</bdi></a>)}
+  </div>
+</nav>
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc a'));
+  if (links.length) {
+    const sections = links.map(link => document.getElementById(link.hash.slice(1))!);
+    const trigger = document.querySelector<HTMLButtonElement>('.toc-trigger');
+    trigger?.addEventListener('click', () => {
+      trigger.setAttribute('aria-expanded', String(trigger.getAttribute('aria-expanded') !== 'true'));
+    });
+    for (const link of links) link.addEventListener('click', () => trigger?.setAttribute('aria-expanded', 'false'));
+
+    // A preview above the requested section may grow after its module loads.
+    // Keep the link aligned during that reflow, until the reader takes over.
+    let target: HTMLElement | undefined;
+    function release() { target = undefined; }
+    function followLink() {
+      const requested = new URLSearchParams(location.search).get('example');
+      target = location.hash
+        ? document.getElementById(location.hash.slice(1)) ?? undefined
+        : requested ? sections.find(section => section.dataset.example === requested) : undefined;
+      target?.scrollIntoView();
+    }
+    if (document.querySelector('.doc-examples')) {
+      for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown', 'publikit-selection']) {
+        window.addEventListener(type, release, { passive: true });
+      }
+      window.addEventListener('hashchange', followLink);
+      if (!scrollY) followLink();
+    }
+
+    let active = -1;
+    function update() {
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const last = sections.findLastIndex(section => section.getBoundingClientRect().top <= 112);
+      const next = atEnd ? links.length - 1 : Math.max(0, last);
+      if (next === active) return;
+      links[active]?.removeAttribute('aria-current');
+      links[next].setAttribute('aria-current', 'location');
+      active = next;
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(() => {
+      target?.scrollIntoView();
+      update();
+    }).observe(document.body);
+    update();
+  }
+</script>

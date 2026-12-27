@@ -1,0 +1,20 @@
+---
+const round = (n: number) => n.toFixed(1);
+function point(i: number, j: number) {
+  const x = i * 10;
+  const v = j / 32;
+  const hill = (center: number, width: number) => Math.exp(-(((x - center) / width) ** 2));
+  const y = 425 + v * 178 - (105 + 46 * v) * hill(194 + v * 130, 130)
+    - (370 - 60 * v) * hill(700 + v * 98, 118 + v * 30)
+    + 40 * Math.sin(x / 89 + v * 3.5) + 17 * Math.cos(x / 68 - v * 4.7);
+  return round(x) + ' ' + round(y);
+}
+const lines = Array.from({ length: 33 }, (_, j) =>
+  'M' + Array.from({ length: 97 }, (_, i) => point(i, j)).join(' '));
+const cross = Array.from({ length: 49 }, (_, i) =>
+  'M' + Array.from({ length: 33 }, (_, j) => point(i * 2, j)).join(' '));
+---
+<svg viewBox="0 0 960 680" class="mesh" aria-hidden="true" fill="none" stroke="currentColor">
+  <g stroke-width=".85">{lines.map((d) => <path d={d} />)}</g>
+  <g stroke-width=".7" opacity=".55">{cross.map((d) => <path d={d} />)}</g>
+</svg>

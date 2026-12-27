@@ -1,0 +1,15 @@
+@layer ui-sdk, theme, base, publikit, components, utilities;
+@import 'tailwindcss' source(none);
+@import '../publikit.css';
+@import '@publikit/ui/palette.css';
+@source "./**/*.{ts,tsx}";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}

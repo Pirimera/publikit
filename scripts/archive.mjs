@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { archiveNotices, noticesName } from './notices.mjs';
+import { packages, repo, run } from './workspace.mjs';
+
+export function inspectArchive(path) {
+  const read = (file) => run(repo, 'tar', '-xOf', path, 'package/' + file);
+  const contents = run(repo, 'tar', '-tzf', path)
+    .split(/\r?\n/)
+    .map((file) => file.replace(/^package\//, ''))
+    .sort();
+  const manifest = JSON.parse(read('package.json'));
+  const files = new Set(contents);
+  const skill = 'skills/publikit/SKILL.md';
+  assert.deepEqual(
+    contents.filter((file) => file.startsWith('skills/') || file.startsWith('.agents/')),
+    manifest.name === '@publikit/cli' ? [skill] : [],
+    manifest.name + ' unexpected skill contents',
+  );
+  if (manifest.name === '@publikit/cli') {
+    assert.equal(read(skill), readFileSync(join(repo, skill), 'utf8').trim(), 'Stale CLI skill');
+  }
+  const entries = [];
+  function visit(value) {
+    if (typeof value === 'string') entries.push(value.replace(/^\.\//, ''));
+    else if (value) Object.values(value).forEach(visit);
+  }
+  visit([manifest.main, manifest.module, manifest.types, manifest.bin, manifest.exports]);
+  const missing = [...new Set(entries)].filter((file) => {
+    if (!file.includes('*')) return !files.has(file);
+    const [start, end] = file.split('*');
+    return !contents.some((item) => item.startsWith(start) && item.endsWith(end));
+  });
+  const notices = contents.filter((file) => /(^|\/)(license(?:-docs)?|notice)(\.|$)/i.test(file));
+  const dir = join(packages, basename(manifest.name));
+  const verifyNotice = (file, source = join(dir, file)) => {
+    assert(files.has(file), manifest.name + ' missing ' + file);
+    assert.equal(
+      read(file).replaceAll('\r\n', '\n'),
+      readFileSync(source, 'utf8').replaceAll('\r\n', '\n').trim(),
+      manifest.name + ' changed ' + file,
+    );
+  };
+  verifyNotice('LICENSE');
+  assert(files.has(noticesName), manifest.name + ' missing ' + noticesName);
+  assert.equal(read(noticesName).replaceAll('\r\n', '\n'), archiveNotices(manifest).trim(), manifest.name + ' changed notices');
+  notices.push(noticesName);
+  verifyNotice('LICENSE-DOCS.md', join(repo, 'LICENSE-DOCS.md'));
+  if (manifest.name === '@publikit/ui') {
+    verifyNotice('NOTICE');
+    const helpers = manifest.exports['./utilities.css'].replace(/^\.\//, '');
+    assert.match(read(helpers), /Copyright \(c\) 2023 shadcn/);
+    assert.match(read('NOTICE'), /Copyright \(c\) 2023 shadcn/);
+    notices.push(helpers + ' (shadcn)');
+  }
+  if (manifest.name === '@publikit/liquid-glass') {
+    verifyNotice('NOTICE');
+    verifyNotice('dist/vendor/LICENSE', join(dir, 'src/vendor/LICENSE'));
+    const notice = read('NOTICE');
+    for (const author of ['Charles Yin', 'Glass HQ', 'unzoid', 'ktiays (UiUi)', 'ktiays (IPR)', 'ktiays (Respring)', 'Kelvin Zhang']) {
+      assert(notice.includes(author), 'Missing Liquid Glass attribution for ' + author);
+    }
+    assert.match(read('dist/vendor/LICENSE'), /Bilal Abdullah/);
+  }
+  const data = readFileSync(path);
+  return {
+    manifest,
+    contents,
+    missing,
+    notices,
+    bytes: data.length,
+    integrity: 'sha512-' + createHash('sha512').update(data).digest('base64'),
+    css: contents.filter((file) => file.endsWith('.css')),
+  };
+}

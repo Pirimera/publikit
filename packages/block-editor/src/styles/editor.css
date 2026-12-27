@@ -1,0 +1,207 @@
+/* Block editor styles; scoped to `.block-editor`. Document typography and tokens live in editor-content.css. */
+@import './editor-content.css';
+
+/*
+ * TipTap DragHandle React portals into a `.drag-handle` node and writes left/top
+ * via Floating UI (same as the Notion-like template). Soften block-to-block moves.
+ * https://tiptap.dev/docs/editor/extensions/functionality/drag-handle-react
+ */
+.block-editor .drag-handle {
+  z-index: 10;
+  will-change: left, top;
+  transition:
+    top 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 140ms ease;
+}
+
+.block-editor .drag-handle[data-dragging='true'] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block-editor .drag-handle {
+    transition: none;
+    will-change: auto;
+  }
+}
+
+/* TipTap DragHandle React — + insert + grip in the inline-start gutter of the hovered block */
+.block-editor .drag-handle-rail {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.block-editor .drag-handle-add,
+.block-editor .drag-handle-grip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.5rem;
+  border: none;
+  border-radius: 0.25rem;
+  padding: 0;
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  opacity: 0.55;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.block-editor .drag-handle-grip {
+  cursor: grab;
+}
+
+.block-editor .drag-handle-add {
+  cursor: pointer;
+}
+
+.block-editor .drag-handle-rail:hover .drag-handle-add,
+.block-editor .drag-handle-rail:hover .drag-handle-grip,
+.block-editor .drag-handle-add:hover,
+.block-editor .drag-handle-grip:hover {
+  opacity: 1;
+  background-color: hsl(var(--muted));
+  color: hsl(var(--foreground));
+}
+
+.block-editor .drag-handle-grip:active {
+  cursor: grabbing;
+}
+
+.block-editor .drag-handle-add:focus-visible,
+.block-editor .drag-handle-grip:focus-visible,
+.block-editor .drag-handle-grip[data-open] {
+  opacity: 1;
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 1px;
+  background-color: hsl(var(--muted));
+  color: hsl(var(--foreground));
+}
+
+/* ===== Collaborative Editing Cursors ===== */
+
+/* CollaborationCaret sets the presence colour inline (caret border, label background). */
+.collaboration-carets__caret {
+  position: relative;
+  margin-inline: -1px;
+  border-inline: 1px solid;
+  word-break: normal;
+  pointer-events: none;
+}
+
+.collaboration-carets__label {
+  position: absolute;
+  top: -1.4em;
+  inset-inline-start: -1px;
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  user-select: none;
+  /* White on the collaborator's own presence colour (not a theme surface) */
+  color: white;
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+  border-end-start-radius: 0;
+  white-space: nowrap;
+  z-index: 50;
+}
+
+/* AI toolbar loading — rotating aurora ring + twinkling sparkle.
+   Decorative AI brand gradient: fixed hues, legible on light and dark surfaces. */
+@keyframes block-editor-ai-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes block-editor-ai-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.88);
+    color: #818cf8;
+    filter: drop-shadow(0 0 1px rgba(129, 140, 248, 0.45));
+  }
+  33% {
+    color: #c084fc;
+    filter: drop-shadow(0 0 2px rgba(192, 132, 252, 0.65));
+  }
+  66% {
+    color: #f472b6;
+    filter: drop-shadow(0 0 2px rgba(244, 114, 182, 0.65));
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+    color: #e879f9;
+    filter: drop-shadow(0 0 3px rgba(232, 121, 249, 0.75));
+  }
+}
+
+.block-editor-ai-loading__ring {
+  inset: -3px;
+  background: conic-gradient(
+    from 0deg,
+    #6366f1,
+    #8b5cf6,
+    #d946ef,
+    #f43f5e,
+    #fb923c,
+    #38bdf8,
+    #6366f1
+  );
+  animation: block-editor-ai-orbit 1.15s linear infinite;
+  opacity: 0.9;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 0.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 0.5px));
+}
+
+.block-editor-ai-loading__core {
+  animation: block-editor-ai-twinkle 1.35s ease-in-out infinite;
+}
+
+.block-editor-ai-loading.h-3 .block-editor-ai-loading__ring {
+  inset: -2px;
+}
+
+.block-editor-ai-loading.h-3 .block-editor-ai-loading__core {
+  animation-duration: 1.2s;
+}
+
+/* Places a host tool points at (textMarks extension). The line style differs, not only the colour. Unscoped: the title draws them outside `.block-editor`. */
+.block-editor-text-mark {
+  border-radius: 2px;
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.block-editor-text-mark.is-warning {
+  background-color: hsl(var(--warning) / 0.18);
+  text-decoration-color: hsl(var(--warning));
+  text-decoration-style: wavy;
+}
+
+.block-editor-text-mark.is-info {
+  background-color: hsl(var(--primary) / 0.12);
+  text-decoration-color: hsl(var(--primary));
+  text-decoration-style: dotted;
+}
+
+.block-editor-text-mark.is-current {
+  outline: 2px solid hsl(var(--primary));
+}
+
+/* Find & replace matches (decorations from the searchReplace extension). */
+.block-editor .block-editor-search-match {
+  border-radius: 2px;
+  background-color: var(--block-editor-highlight);
+}
+
+.block-editor .block-editor-search-match.is-current {
+  background-color: hsl(var(--primary) / 0.35);
+  outline: 1px solid hsl(var(--primary));
+}

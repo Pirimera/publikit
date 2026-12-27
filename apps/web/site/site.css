@@ -1,0 +1,32 @@
+@layer ui-sdk, theme, base, publikit, components, utilities;
+@import "tailwindcss" source(none);
+@import "../src/styles/publikit.css";
+@plugin "@tailwindcss/typography";
+@import "@publikit/ui/palette.css";
+@import "@fontsource-variable/inter/opsz.css";
+@import "@fontsource-variable/space-grotesk/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+/* Bundle as one sheet so shared pages cannot reorder the narrow-screen rules. */
+@import "./base.css";
+@import "./inside.css";
+@import "./website.css";
+@import "./showcase.css";
+@import "./responsive.css";
+@import "./layout.css";
+@import "./examples.css";
+@import "./preview.css";
+@source "../../../catalog/**/*.{ts,tsx}";
+@source "../src/{agent,frame,generate}/**/*.{ts,tsx}";
+@source "../../../examples/field-journal/src/**/*.{ts,tsx}";
+@source "./**/*.{astro,tsx}";
+@custom-variant dark (&:where(.dark, .dark *));
+/* An example can read in the other direction than the page around it. */
+@custom-variant rtl (&:where(:dir(rtl)));
+@custom-variant ltr (&:where(:dir(ltr)));
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+}
+@layer base { * { @apply border-border; } }

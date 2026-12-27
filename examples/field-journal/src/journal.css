@@ -1,0 +1,10 @@
+@media (prefers-reduced-motion: reduce) {
+  /* Include the drawer portal in this document. */
+  body:has(.field-journal) *,
+  body:has(.field-journal) *::before,
+  body:has(.field-journal) *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

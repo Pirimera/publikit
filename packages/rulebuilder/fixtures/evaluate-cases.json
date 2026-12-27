@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "description": "Golden evaluate cases shared with ops.evaluate_approval_rule* (default incomplete-pass). JS-only cases set jsOnly.",
+  "cases": [
+    {
+      "id": "incomplete-empty-value-passes",
+      "item": { "title": "x" },
+      "fields": [{ "id": "title", "name": "Title", "type": "text" }],
+      "group": {
+        "id": "g",
+        "rules": [{ "id": "r", "field": "title", "condition": "equals", "value": "" }],
+        "logic": [],
+        "order": [{ "type": "rule", "id": "r" }]
+      },
+      "expected": true
+    },
+    {
+      "id": "incomplete-whitespace-value-passes",
+      "item": { "title": "x" },
+      "fields": [{ "id": "title", "name": "Title", "type": "text" }],
+      "group": {
+        "id": "g",
+        "rules": [{ "id": "r", "field": "title", "condition": "equals", "value": "   " }],
+        "logic": [],
+        "order": [{ "type": "rule", "id": "r" }]
+      },
+      "expected": true
+    },
+    {
+      "id": "incomplete-partial-between-passes",
+      "item": { "published_at": "2026-10-10" },
+      "fields": [{ "id": "published_at", "name": "Published", "type": "date" }],
+      "group": {
+        "id": "g",
+        "rules": [
+          {
+            "id": "r",
+            "field": "published_at",
+            "condition": "between",
+            "value": ["2026-10-01"]
+          }
+        ],
+        "logic": [],
+        "order": [{ "type": "rule", "id": "r" }]
+      },
+      "expected": true
+    },
+    {
+      "id": "strict-incomplete-fails",
+      "jsOnly": true,
+      "strict": true,
+      "item": { "title": "x" },
+      "fields": [{ "id": "title", "name": "Title", "type": "text" }],
+      "group": {
+        "id": "g",
+        "rules": [{ "id": "r", "field": "title", "condition": "equals", "value": "" }],
+        "logic": [],
+        "order": [{ "type": "rule", "id": "r" }]
+      },
+      "expected": false
+    },
+    {
+      "id": "unknown-condition-fails",
+      "item": { "title": "x" },
+      "fields": [{ "id": "title", "name": "Title", "type": "text" }],
+      "group": {
+        "id": "g",
+        "rules": [{ "id": "r", "field": "title", "condition": "bogus", "value": "x" }],
+        "logic": [],
+        "order": [{ "type": "rule", "id": "r" }]
+      },
+      "expected": false
+    },
+    {
+      "id": "empty-group-passes",
+      "item": {},
+      "fields": [],
+      "group": { "id": "g", "rules": [], "logic": [] },
+      "expected": true
+    },
+    {
+      "id": "date-between-includes-end-day-afternoon",
+      "item": { "published_at": "2026-10-18T15:00:00Z" },
+      "fields": [{ "id": "published_at", "name": "Published", "type": "date" }],
+      "group": {
+        "id": "g",
+        "rules": [
+          {
+            "id": "r",
+            "field": "published_at",
+            "condition": "between",
+            "value": ["2026-10-01", "2026-10-18"]
+          }
+        ],
+        "logic": [],
+        "order": [{ "type": "rule", "id": "r" }]
+      },
+      "expected": true
+    },
+    {
+      "id": "date-after-same-day-fails",
+      "item": { "published_at": "2026-09-01T15:00:00Z" },
+      "fields": [{ "id": "published_at", "name": "Published", "type": "date" }],
+      "group": {
+        "id": "g",
+        "rules": [
+          { "id": "r", "field": "published_at", "condition": "after", "value": "2026-09-01" }
+        ],
+        "logic": [],
+        "order": [{ "type": "rule", "id": "r" }]
+      },
+      "expected": false
+    },
+    {
+      "id": "number-between-pass",
+      "item": { "score": 5 },
+      "fields": [{ "id": "score", "name": "Score", "type": "number" }],
+      "group": {
+        "id": "g",
+        "rules": [{ "id": "r", "field": "score", "condition": "between", "value": ["3", "9"] }],
+        "logic": [],
+        "order": [{ "type": "rule", "id": "r" }]
+      },
+      "expected": true
+    },
+    {
+      "id": "unwrap-prefers-value-over-code",
+      "item": { "status": { "code": "C", "value": "V" } },
+      "fields": [{ "id": "status", "name": "Status", "type": "select" }],
+      "group": {
+        "id": "g",
+        "rules": [{ "id": "r", "field": "status", "condition": "is", "value": "V" }],
+        "logic": [],
+        "order": [{ "type": "rule", "id": "r" }]
+      },
+      "expected": true
+    },
+    {
+      "id": "is-empty-missing-field",
+      "item": {},
+      "fields": [{ "id": "title", "name": "Title", "type": "text" }],
+      "group": {
+        "id": "g",
+        "rules": [{ "id": "r", "field": "title", "condition": "is_empty", "value": "" }],
+        "logic": [],
+        "order": [{ "type": "rule", "id": "r" }]
+      },
+      "expected": true
+    },
+    {
+      "id": "is-empty-blank-string",
+      "item": { "title": "  " },
+      "fields": [{ "id": "title", "name": "Title", "type": "text" }],
+      "group": {
+        "id": "g",
+        "rules": [{ "id": "r", "field": "title", "condition": "is_empty", "value": "" }],
+        "logic": [],
+        "order": [{ "type": "rule", "id": "r" }]
+      },
+      "expected": true
+    },
+    {
+      "id": "is-not-empty-present",
+      "item": { "title": "hello" },
+      "fields": [{ "id": "title", "name": "Title", "type": "text" }],
+      "group": {
+        "id": "g",
+        "rules": [{ "id": "r", "field": "title", "condition": "is_not_empty", "value": "" }],
+        "logic": [],
+        "order": [{ "type": "rule", "id": "r" }]
+      },
+      "expected": true
+    },
+    {
+      "id": "is-not-empty-missing-fails",
+      "item": {},
+      "fields": [{ "id": "title", "name": "Title", "type": "text" }],
+      "group": {
+        "id": "g",
+        "rules": [{ "id": "r", "field": "title", "condition": "is_not_empty", "value": "" }],
+        "logic": [],
+        "order": [{ "type": "rule", "id": "r" }]
+      },
+      "expected": false
+    },
+    {
+      "id": "nested-only-group",
+      "item": { "title": "yes" },
+      "fields": [{ "id": "title", "name": "Title", "type": "text" }],
+      "group": {
+        "id": "outer",
+        "rules": [],
+        "logic": [],
+        "groups": [
+          {
+            "id": "nested",
+            "rules": [{ "id": "r", "field": "title", "condition": "equals", "value": "yes" }],
+            "logic": [],
+            "order": [{ "type": "rule", "id": "r" }]
+          }
+        ],
+        "order": [{ "type": "group", "id": "nested" }]
+      },
+      "expected": true
+    },
+    {
+      "id": "spaced-condition-alias",
+      "item": { "title": "Breaking" },
+      "fields": [{ "id": "title", "name": "Title", "type": "text" }],
+      "group": {
+        "id": "g",
+        "rules": [
+          { "id": "r", "field": "title", "condition": "starts with", "value": "break" }
+        ],
+        "logic": [],
+        "order": [{ "type": "rule", "id": "r" }]
+      },
+      "expected": true
+    }
+  ]
+}
