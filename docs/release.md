@@ -2,6 +2,8 @@
 
 Publikit versions the 20 distributable packages together. Source manifests stay private. The root, website, catalog and Field Journal are private consumers or tools and never enter the distribution set. The website has a separate validation workflow.
 
+See [stable maintenance](./maintenance.md) for the SemVer decision, compatibility report and baseline refresh. At the pinned stable version the local rehearsal reads `maintenance.json`. Only an unused version can produce a new release review.
+
 ## Review a version change
 
 1. Run `bun run changeset` and select the affected packages. Include the user-visible change and migration guidance. Documentation-only changes may explain why no change note is needed in the pull request.
@@ -35,6 +37,7 @@ Run the commands in [Development](development.md) on a clean branch. Install Pla
 
 ```sh
 bun run test:installations --artifacts <directory>
+bun run test:compatibility --artifacts <directory>
 node scripts/test-catalog.mjs --artifacts <directory>
 bun run build
 node scripts/test-journal.mjs --artifacts <directory>

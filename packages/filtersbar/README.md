@@ -1,7 +1,5 @@
 # @publikit/filtersbar
 
-> **Unreleased:** not yet published to npm.
-
 Configurable filter bar: apps declare fields and default filters; users add,
 reorder, and remove filter items and build custom rule filters.
 
@@ -19,7 +17,7 @@ reorder, and remove filter items and build custom rule filters.
 
 ## Installation
 
-Install `@publikit/filtersbar` and its Publikit dependencies from matching local archives.
+Install `@publikit/filtersbar` from npm. Pin all direct Publikit dependencies to the same version.
 
 Follow the [UI Tailwind setup](../ui/README.md#styles-tailwind-v4)
 for tokens. Import `@publikit/ui/styles.css`, `@publikit/rulebuilder/styles.css` and `@publikit/filtersbar/styles.css` once, in that order.

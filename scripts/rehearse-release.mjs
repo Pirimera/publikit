@@ -11,10 +11,10 @@ import { startRehearsal, integrity } from './rehearsal/registry.mjs';
 import { deliver, rollback } from './rehearsal/delivery.mjs';
 
 function loadRows(directory, digest) {
-  const text = readFileSync(join(directory, 'review.json'), 'utf8');
+  const summary = inspectCandidate(directory);
+  const text = readFileSync(join(directory, summary.maintenance ? 'maintenance.json' : 'review.json'), 'utf8');
   assert.match(digest, /^[a-f0-9]{64}$/);
   assert.equal(createHash('sha256').update(text).digest('hex'), digest, 'Review digest changed');
-  const summary = inspectCandidate(directory);
   assert.equal(JSON.stringify(summary, null, 2) + '\n', text, 'Reviewed bytes or metadata changed');
   const report = json(join(directory, 'report.json'));
   // Simulate an existing beta, a stable-only package and a brand new name.

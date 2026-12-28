@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 import { afterEach, expect, it } from 'bun:test';
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { installUiSdkDomStubs } from '@publikit/ui/testing';
 import { ReportView, sourcesFor, type ReportViewProps, type ReportData } from '../src';
 
@@ -37,8 +37,8 @@ const props: ReportViewProps = {
   data,
   fallback: 'Saved summary',
 };
-it('uses only host values, groups them under an accessible name and caps the list', () => {
-  const { rerender } = render(<ReportView {...props} />);
+it('uses only host values, groups them under an accessible name and caps the list', async () => {
+  const { rerender } = await act(() => Promise.resolve(render(<ReportView {...props} />)));
   expect(screen.getByRole('region', { name: 'Summary' })).toBeTruthy();
   expect(screen.getByText('17')).toBeTruthy();
   expect(screen.getByText('10 of 17')).toBeTruthy();
@@ -73,13 +73,13 @@ it('shows only the host fallback on tampering or a missing field and keeps parti
   rerender(<ReportView {...props} result={invalid} />);
   expect(container.textContent).toBe('Saved summary');
 });
-it('localizes empty results and renders strings as plain text', () => {
+it('localizes empty results and renders strings as plain text', async () => {
   const empty: ReportData = [
     data[0],
     { type: 'RecordList', key: 'rows', items: [], total: 0, label: '<img>', description: 'Records' },
     data[2],
   ];
-  const { container } = render(<ReportView {...props} data={empty} locale="ar" />);
+  const { container } = await act(() => Promise.resolve(render(<ReportView {...props} data={empty} locale="ar" />)));
   expect(screen.getByText('Empty')).toBeTruthy();
   expect(screen.getByText(new Intl.NumberFormat('ar').format(17))).toBeTruthy();
   expect(container.querySelector('img')).toBeNull();

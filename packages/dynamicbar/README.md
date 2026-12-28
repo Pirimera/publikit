@@ -4,7 +4,7 @@ Compact live chrome: glass capsule, clock / countdown chip, and an expandable pa
 
 ## Install
 
-Install `@publikit/dynamicbar` and its Publikit dependencies from matching local archives.
+Install `@publikit/dynamicbar` from npm. Pin all direct Publikit dependencies to the same version.
 With `@publikit/cli` installed, run `publikit styles dynamicbar` to list the CSS imports.
 
 Section / recent-page icons are `DynamicBarIcon` (`className` only).

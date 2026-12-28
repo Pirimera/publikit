@@ -4,7 +4,7 @@ An app-wide store for live activity. Owners publish ongoing work, short peeks, a
 
 ## Install
 
-Install `@publikit/live-activity` and its Publikit dependencies from matching local archives.
+Install `@publikit/live-activity` from npm. Pin all direct Publikit dependencies to the same version.
 With `@publikit/cli` installed, run `publikit styles live-activity` to list the CSS imports.
 
 Depends on `@publikit/ui` (toast fallback). Icons are any component that accepts `className` (Lucide works; no Lucide peer).

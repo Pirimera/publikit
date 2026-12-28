@@ -2,6 +2,8 @@
 
 Read-only reports with a small layout vocabulary. A host supplies the facts, permissions, language, labels and fallback text. The model can choose only source keys and section order. The report example runs locally with recorded responses.
 
+Recheck saved report streams whenever you change a decoder, model or catalog. Use the host fallback for incompatible versions and revoked sources. The repository replays synthetic reports in English, Turkish and Arabic offline.
+
 ## Entries
 
 - `@publikit/generative/schema` exposes the versioned catalog, Zod schema, validation and UTF-8 stream reader. It runs without React or a DOM.

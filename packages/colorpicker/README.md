@@ -26,7 +26,7 @@ drawn on the saturation / brightness area.
 
 ## Installation
 
-Install `@publikit/colorpicker` and its Publikit dependencies from matching local archives.
+Install `@publikit/colorpicker` from npm. Pin all direct Publikit dependencies to the same version.
 With `@publikit/cli` installed, run `publikit styles colorpicker` to list the CSS imports.
 
 ## External packages

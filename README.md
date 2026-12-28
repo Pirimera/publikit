@@ -26,15 +26,15 @@ cover development agents.
   boundaries, catalog generation and release checks.
 
 The [source repository](https://github.com/Pirimera/publikit) is public.
-The first coordinated stable release and hosted documentation are in preparation.
+All 20 packages are available on npm. See the [2.x migration guide](./docs/migration.md) and [maintenance checks](./docs/maintenance.md).
 
 ## Get started
 
 Use Node 24 or newer and your project's package manager. Apps consuming the
 packages can use npm, pnpm or Bun. This repository uses Bun for development.
 
-The commands below target the upcoming 2.0.0 release. Until it is on npm,
-use matching preview archives. Start with a React app that meets the
+The commands below install the stable 2.0.0 release. Keep direct Publikit
+dependencies on one exact version. Start with a React app that meets the
 [UI peer requirements](./packages/ui/package.json). The CLI is optional.
 
 | Manager | Add the UI | Add the local CLI | Check your setup |
@@ -46,8 +46,8 @@ use matching preview archives. Start with a React app that meets the
 1. **Explore the UI.** Run `bun run dev` in [apps/web](./apps/web/README.md)
    with dependencies installed. Visit [localhost:6622](http://localhost:6622)
    for live examples and copyable code.
-2. **Use a package.** Install the package and its Publikit dependencies from
-   matching preview archives. Check the package README for peer dependencies.
+2. **Use a package.** Install the package from npm and declare any other
+   Publikit packages you import directly. Check the package README for peer dependencies.
 3. **Set up styles.** Start with [`@publikit/ui`](./packages/ui/README.md) for shared
    parts and components. Its [Tailwind v4 setup](./packages/ui/README.md#styles-tailwind-v4)
    covers the CSS imports, theme tokens and source scanning.

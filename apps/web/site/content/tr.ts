@@ -27,7 +27,7 @@ export const tr: Copy = {
   single: 'Tek tarih', multiple: 'Birden fazla tarih', range: 'Tarih aralığı', mode: 'Seçim biçimi',
   previousMonth: 'Önceki ay', nextMonth: 'Sonraki ay', dates: 'Seçilen tarihler', none: 'Tarih seçilmedi',
   live: 'Canlı örnek', usage: 'Kullanım', props: 'API referansı', setup: 'Kurulum', onPage: 'Bu sayfada',
-  setupNote: 'Yeni paketler henüz npm’de yayımlanmadı. Örneği burada deneyin veya React 19, Tailwind CSS v4 ve yerel @publikit/ui paketinin kurulu olduğu bir projede çalıştırın. Tailwind’i bir kez içe aktarın. Ardından UI stillerini ve isteğe bağlı paleti ekleyin.',
+  setupNote: 'React 19.2 veya üstünü ve Tailwind CSS v4 kullanan projenize @publikit/ui paketini npm’den kurun. Tailwind’i bir kez içe aktarın. Ardından UI stillerini ve isteğe bağlı paleti ekleyin.',
   prop: 'Özellik', type: 'Tür', meaning: 'Davranış', propText: [
     'Tek tarih, çoklu tarih veya aralık seçimini belirler.', 'Kontrollü kullanımda mevcut seçimi okur.',
     'Kontrolsüz kullanımda ilk seçimi belirler.', 'Değişiklik sonrası seçimi bildirir.',

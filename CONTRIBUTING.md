@@ -56,6 +56,7 @@ release or a site deployment.
 ## Change notes
 
 For a user-visible change, run `bun run changeset` in the repository root.
+Choose the bump from the [SemVer guide](./docs/maintenance.md).
 Choose the affected packages and include the generated note with the pull
 request. Explain migration steps for breaking changes. Maintainers prepare
 the shared version separately using [release review](./docs/release.md).

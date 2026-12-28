@@ -8,6 +8,10 @@ Use the local `publikit` binary with Node 24 or newer. The CLI works offline wit
 |---|---|---|---|
 | `semver` | This package | ISC | Checks installed versions against peer ranges in `doctor` |
 
+## JSON compatibility
+
+Read `schemaVersion` and `ok` before using command results. Schema 1 clients should accept additional fields. Handle errors through `error.code` or the issues returned by `doctor`. Install the CLI and the libraries at one exact version. See [compatibility checks](https://github.com/Pirimera/publikit/blob/main/docs/maintenance.md).
+
 ## Run the local CLI
 
 Use your project's existing package manager and lockfile. In the examples below, replace the initial `publikit` with the local invocation for your project.

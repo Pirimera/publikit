@@ -13,6 +13,7 @@ Use this guide for older npm installations and applications built against earlie
 
 | Old application code | Use in 2.x |
 | --- | --- |
+| `@publikit/base` | Replace the dependency and component imports with `@publikit/ui`. Replace old CSS imports with the public style entries below. Import `cn` from `@publikit/utils`. |
 | `@publikit/hooks/use-mobile` | Import `useIsMobile` from `@publikit/hooks`. |
 | `useScrollableContainer` | Pass the mounted element to `useScrollOverflow(element)`. Add `useScrollRestoration(element, { storageKey })` only for saved positions. |
 | `@publikit/utils/cn`, `/async`, `/error`, `/format` | Use named imports from `@publikit/utils`. Replace CommonJS entry points with ESM. |
@@ -36,6 +37,12 @@ Start with the shared UI when your package depends on it. Keep the layer order f
 ```
 
 Run the local `publikit styles` command to preview the combined list. Merge overlapping imports once. Declare packages imported by the app directly if the resolver hides transitive dependencies. Remove old scans into package source folders once the new entries are mounted. Each package registers its own sources. Keep application scans and custom tokens. Check production CSS, dark mode, RTL and a popup rendered outside the app root.
+
+## Map theme values
+
+Keep `@publikit/ui/styles.css` mounted when supplying your own palette. It includes the theme mappings. Supply raw HSL channels in both `:root` and `.dark`. For example, use `--primary: 243 75% 59%`. The theme wraps the channels in `hsl()` for `--color-primary`. Pair each surface with its foreground, including `--background` and `--foreground`, `--primary` and `--primary-foreground`, and `--popover` and `--popover-foreground`. Supply a length for `--radius`. Start from the installed `@publikit/ui/palette.css` for the full token set.
+
+Use ESM imports from the export map and remove CommonJS `require()` calls for Publikit. Select `moduleResolution: "Bundler"` for a bundled application or pair `module` and `moduleResolution` as `"NodeNext"` in a Node ESM project. Check the production build after replacing deep imports.
 
 ## Update the interface
 

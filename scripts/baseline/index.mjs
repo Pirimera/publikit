@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { stable, checkHistory } from '../compatibility/stable.mjs';
+import { version } from '../pack.mjs';
 import { checks } from './checks.mjs';
 import { source } from '../project.mjs';
 import { inventory } from './inventory.mjs';
@@ -32,12 +34,9 @@ export async function baseline({ consumer, imports, install }) {
     const save = () => writeFileSync(join(output, 'report.json'), JSON.stringify(data, null, 2) + '\n');
     save();
     console.log(items.length, 'packages in dependency order. Full inventory:', output);
-    const blocked = items.filter((item) => item.registry.candidateTaken);
-    assert.deepEqual(
-      blocked.map((item) => item.name),
-      [],
-      'Candidate version is already in use',
-    );
+    for (const { name, registry } of items) {
+      checkHistory(name, version, { ...registry, before: registry.tags }, version === stable.version);
+    }
     data.probe = await probe(dir, archives, install.minimumReleaseAge, consumer);
     data.tests = checks(data.probe);
     save();

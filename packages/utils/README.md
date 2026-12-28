@@ -8,7 +8,7 @@ Framework-agnostic utility functions for Publikit packages and applications.
 
 ## Installation
 
-Install `@publikit/utils` and its Publikit dependencies from matching local archives.
+Install `@publikit/utils` from npm. Pin all direct Publikit dependencies to the same version.
 
 ## External packages
 

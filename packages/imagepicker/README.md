@@ -13,7 +13,7 @@ Styled image picker for React â€” crop, presets, upload, and onboarding modes â€
 
 ## Installation
 
-Install `@publikit/imagepicker` and its Publikit dependencies from matching local archives.
+Install `@publikit/imagepicker` from npm. Pin all direct Publikit dependencies to the same version.
 With `@publikit/cli` installed, run `publikit styles imagepicker` to list the CSS imports.
 
 Crop selection and handles take their names from `@publikit/ui` labels (`cropArea`, `cropHandle`).

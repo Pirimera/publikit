@@ -14,8 +14,7 @@ cards, the content detail panel and the players are
 
 ## Quick start
 
-Install matching local archives of `@publikit/views`, `@publikit/ui`, `@publikit/hooks`
-and `@publikit/utils`. Follow the [Tailwind 4 setup](../ui/README.md#styles-tailwind-v4)
+Install `@publikit/views` from npm. Pin the other Publikit packages you import to the same version. Follow the [Tailwind 4 setup](../ui/README.md#styles-tailwind-v4)
 and import `@publikit/views/styles.css` after `@publikit/ui/styles.css`.
 The host owns the height, theme tokens and any classes passed through slots.
 

@@ -4,7 +4,7 @@ Presentational **activity + comments** parts: a timeline of comments and system 
 
 Domain data, permissions and persistence stay in the consumer. This package owns the parts and how they fit together. It is built on `@publikit/ui` (comments on `Message` / `Bubble`, filters on `ToggleGroup`, the field on `Textarea`) and the UI SDK `Timeline` and `TriggerMenu`.
 
-Install `@publikit/activity` and its Publikit dependencies from matching local archives.
+Install `@publikit/activity` from npm. Pin all direct Publikit dependencies to the same version.
 With `@publikit/cli` installed, run `publikit styles activity` to list the CSS imports.
 
 ## External packages

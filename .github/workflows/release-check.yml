@@ -23,6 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # The published Field Journal comes from a pinned commit.
       - uses: ./.github/actions/setup
       - run: bun run playwright install --with-deps chromium
       - run: bun run versions:check
@@ -44,6 +45,8 @@ jobs:
           dir="${dirs[0]}"
           bun run test:installations --artifacts "$dir"
           echo "CANDIDATE=$dir" >> "$GITHUB_ENV"
+      - name: Check the previous app, CLI schemas and public API
+        run: bun run test:compatibility --artifacts "$CANDIDATE"
       - name: Reuse the exact archives for the CLI and journal
         run: |
           set -euo pipefail
@@ -55,16 +58,29 @@ jobs:
       - name: Rehearse interruptions and tag recovery on loopback
         run: |
           set -euo pipefail
-          digest=$(sha256sum "$CANDIDATE/review.json" | cut -d ' ' -f 1)
+          record=review.json
+          if [[ -f "$CANDIDATE/maintenance.json" ]]; then
+            record=maintenance.json
+            echo "MAINTENANCE=true" >> "$GITHUB_ENV"
+          fi
+          digest=$(sha256sum "$CANDIDATE/$record" | cut -d ' ' -f 1)
           bun run rehearse:release "$CANDIDATE" "$digest"
           reports=(test-results/release-rehearsal/run-*/report.json)
           test "${#reports[@]}" = 1
           cp "${reports[0]}" "$CANDIDATE/rehearsal.json"
       - name: Retain the review and its exact inputs
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && env.MAINTENANCE != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: publikit-candidate-${{ github.run_attempt }}
           path: ${{ env.CANDIDATE }}/
           if-no-files-found: error
+          retention-days: 7
+      - name: Keep the API comparison even when the upgrade fails
+        if: always() && env.CANDIDATE != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: publikit-api-diff-${{ github.run_attempt }}
+          path: ${{ env.CANDIDATE }}/api-diff.json
+          if-no-files-found: warn
           retention-days: 7

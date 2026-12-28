@@ -6,7 +6,7 @@ Schema metadata **v3**.
 
 ## Install
 
-Workspace imports use TypeScript sources. Local archives expose ESM and declarations.
+Workspace imports use TypeScript sources. Published packages expose ESM and declarations.
 The app installs the peers listed under [External packages](#external-packages).
 Every `@tiptap/*` peer is pinned to one exact version, so the app has a single copy
 of each. Chrome is built on `@publikit/ui`.

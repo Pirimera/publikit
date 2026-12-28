@@ -25,7 +25,7 @@ export const en = {
   single: 'Single date', multiple: 'Multiple dates', range: 'Date range', mode: 'Selection mode',
   previousMonth: 'Previous month', nextMonth: 'Next month', dates: 'Selected dates', none: 'No dates selected',
   live: 'Live example', usage: 'Usage', props: 'API reference', setup: 'Installation', onPage: 'On this page',
-  setupNote: 'The new packages are not on npm yet. Try this example here, or run it in a workspace with React 19, Tailwind CSS v4 and the local @publikit/ui package. Import Tailwind once, then the UI styles and optional palette.',
+  setupNote: 'Install @publikit/ui from npm in a React 19.2+ project with Tailwind CSS v4. Import Tailwind once, then the UI styles and optional palette.',
   prop: 'Prop', type: 'Type', meaning: 'Behavior', propText: [
     'Select one date, a set of dates, or a range.', 'Read the current selection in controlled mode.',
     'Set the initial selection in uncontrolled mode.', 'Receive the selection after it changes.',
