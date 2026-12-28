@@ -43,6 +43,12 @@ export function verifyAssets(dist) {
   const assets = {};
   for (const file of readdirSync(dist, { recursive: true, withFileTypes: true })) {
     if (!file.isFile() || ['.js', '.css', '.html', '.json'].includes(extname(file.name)) || file.name === noticesName) continue;
+    // These two Astro endpoints are generated from the public page inventory.
+    // check-site.mjs verifies their full contents against that inventory.
+    if (resolve(file.parentPath) === resolve(dist) && ['robots.txt', 'sitemap.xml'].includes(file.name)) {
+      assets[file.name] = 'Pirimera';
+      continue;
+    }
     const owner = allowed.get(hash(join(file.parentPath, file.name)));
     assert(owner, 'Review new or modified public asset ' + file.name);
     assets[file.name] = owner;

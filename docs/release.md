@@ -94,7 +94,7 @@ Inspect the printed `test-results/release-rehearsal/run-*/report.json` for attem
 
 ## Automation and approval
 
-- [CI](../.github/workflows/ci.yml) runs package and source checks. [Website](../.github/workflows/website.yml) builds and tests the site. Neither deploys it.
+- [CI](../.github/workflows/ci.yml) runs package and source checks. [Website](../.github/workflows/website.yml) builds and tests the site. The separate [website deployment](./website.md#publish-publikitdev) requires a manual dispatch on main.
 - [Release check](../.github/workflows/release-check.yml) tests one set of archives with npm, pnpm, Bun, the installed CLI and Field Journal. It runs the local interruption rehearsal on those archives and includes `rehearsal.json` in the evidence. Only main branch runs retain the evidence for manual review. Review the run summary and download its artifact within seven days.
 - [Verify release approval](../.github/workflows/release.yml) runs manually on main. Supply the latest release-check run ID, exact version, wave, comma-separated package names in review order, matching tag and reviewed SHA-256. CI, Website and Release check must each have a successful latest main push or manual run for the current head. Use the artifact from the latest attempt of that release check. A newer failed or unfinished run blocks verification.
 

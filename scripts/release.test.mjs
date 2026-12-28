@@ -9,6 +9,8 @@ import { stylesheet } from '../packages/cli/lib/styles.mjs';
 import { checkImport } from './boundaries.mjs';
 import { releasePlan } from './release-waves.mjs';
 import { checkRuns } from './check-release-runs.mjs';
+import { checkTarget, websiteArtifact } from './deploy-website.mjs';
+import cloudflare from '../apps/web/cloudflare.config.ts';
 import { checkApproval, checkConsumers } from './review-release.mjs';
 import { checkDistribution, commonVersion, checkVersions, releaseTag } from './versions.mjs';
 import { json, libraries, repo, run } from './workspace.mjs';
@@ -337,4 +339,50 @@ test('automation keeps publishing credentials and deployment out of routine chec
       }
     }
   }
+});
+
+test('website deployments use only tested main artifacts and an explicit dispatch', () => {
+  const sha = 'a'.repeat(40);
+  const good = { path: '.github/workflows/website.yml', head_repository: { full_name: 'Pirimera/publikit' },
+    head_branch: 'main', head_sha: sha, event: 'push', status: 'completed', conclusion: 'success',
+    run_number: 2, id: 123, run_attempt: 3 };
+  assert.deepEqual(websiteArtifact([good], sha), { run: 123, attempt: 3 });
+  for (const change of [{ head_branch: 'test' }, { head_sha: 'b'.repeat(40) }, { event: 'pull_request' },
+    { path: '.github/workflows/ci.yml' }, { head_repository: { full_name: 'fork/publikit' } }]) {
+    assert.throws(() => websiteArtifact([{ ...good, ...change }], sha));
+  }
+  assert.throws(() => websiteArtifact([good, { ...good, run_number: 3, conclusion: 'failure' }], sha));
+  const workflow = readFileSync(join(repo, '.github/workflows/deploy-website.yml'), 'utf8');
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.doesNotMatch(workflow, /^\s+(?:push|pull_request|pull_request_target|schedule|workflow_run):|: write\b|--force\b/m);
+  assert(workflow.includes("github.ref == 'refs/heads/main'"));
+  assert(workflow.includes('name: website'));
+  assert(workflow.includes('secrets.CLOUDFLARE_API_TOKEN'));
+  for (const [, action] of workflow.matchAll(/uses: ([^\s]+)/g)) assert.match(action, /@[0-9a-f]{40}$/);
+  const checks = readFileSync(join(repo, '.github/workflows/website.yml'), 'utf8');
+  assert(checks.indexOf('actions/upload-artifact') > checks.indexOf('bun run test:previews'));
+  assert.equal(cloudflare.worker.name, 'publikit');
+  assert.deepEqual(cloudflare.worker.domains, ['publikit.dev']);
+  assert.equal(cloudflare.worker.workersDev, false);
+  assert.equal(cloudflare.worker.previewUrls, false);
+  assert.equal(cloudflare.worker.assets.notFoundHandling, '404-page');
+});
+
+test('website preflight refuses other accounts, conflicting domains and unrelated Workers', async () => {
+  const account = 'a'.repeat(32);
+  const zone = { id: 'test', name: 'publikit.dev', status: 'active', account: { id: account } };
+  const binding = { hostname: zone.name, service: 'publikit', zone_id: zone.id };
+  const check = (zones, domains, scripts = []) => checkTarget(account, path => {
+    if (path === `/zones?name=publikit.dev&account.id=${account}`) return zones;
+    if (path === `/accounts/${account}/workers/domains?hostname=publikit.dev`) return domains;
+    assert.equal(path, `/accounts/${account}/workers/scripts`);
+    return scripts;
+  });
+  await check([zone], []);
+  await check([zone], [binding]);
+  await assert.rejects(check([], []));
+  await assert.rejects(check([{ ...zone, account: { id: 'other' } }], []));
+  await assert.rejects(check([{ ...zone, status: 'pending' }], []));
+  await assert.rejects(check([zone], [{ ...binding, service: 'other' }]));
+  await assert.rejects(check([zone], [], [{ id: 'publikit' }]));
 });

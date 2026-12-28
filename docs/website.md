@@ -14,16 +14,40 @@ installed. Use the Node and Bun versions in the [development guide](./developmen
 | `bun run test:dev` | Open the development frame, inspect its source and verify a local agent action |
 
 Use Playwright Chromium or set `PUBLIKIT_BROWSER=msedge` to use an installed
-Edge browser. No domain, credentials or model access is required.
+Edge browser. Local checks run without credentials or model access.
+
+## Publish publikit.dev
+
+[Website](../.github/workflows/website.yml) tests pull requests and main.
+After the browser checks pass on main, it saves `apps/web/dist` for seven days.
+The [Cloudflare configuration](../apps/web/cloudflare.config.ts) serves these
+files on the `publikit` Worker at https://publikit.dev. The site uses directory
+indexes and a real 404 response. Preview URLs and workers.dev are disabled.
+
+1. Restrict the GitHub environment `website` to the `main` branch. Set its
+   `CLOUDFLARE_ACCOUNT_ID` variable to the ID of the account owning the active
+   zone. Store `CLOUDFLARE_API_TOKEN` as an environment secret. Scope Workers
+   Scripts edit to the target account and Zone read and Workers Routes edit to
+   `publikit.dev`. Keep the token out of the build and local files.
+2. Wait for **Website** to pass on the current main commit. Rerun it if the
+   artifact has expired. Inspect the tested site before approving publication.
+3. With maintainer approval, run [Deploy website](../.github/workflows/deploy-website.yml)
+   from **Actions** on `main`. It retrieves the latest tested artifact for that
+   commit, checks the target and deploys the files with the Cloudflare CLI.
+   The custom domain attaches to the Worker during deployment. A conflicting
+   Worker or domain requires review before continuing.
+4. The workflow checks the public sitemap and localized pages over HTTPS.
+   If verification fails, inspect the active Worker deployment, DNS and
+   certificate status before retrying. A failed check can follow a successful
+   upload. To restore a previous deployment, review the version history and
+   obtain maintainer approval before rolling back.
 
 ## Page map
 
 English uses the root path. Prefix a path with `/tr` for Turkish or `/ar` for
 Arabic. The [site map](http://localhost:6622/sitemap/) lists the pages.
-`/sitemap.json` is the corresponding inventory of paths, independent of any
-deployment domain. Page descriptions and the sharing image are available in
-the generated HTML. Configure absolute sharing URLs and a search-engine XML
-sitemap when the public origin is confirmed.
+`/sitemap.json` contains the same paths as [the XML sitemap](https://publikit.dev/sitemap.xml).
+Each listed page declares its canonical address and an absolute sharing image.
 
 | Page | Visitor task |
 | --- | --- |

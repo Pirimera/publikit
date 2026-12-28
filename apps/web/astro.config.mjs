@@ -4,6 +4,7 @@ import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+  site: 'https://publikit.dev',
   srcDir: './site',
   outDir: './dist',
   publicDir: '../../brand/favicon',

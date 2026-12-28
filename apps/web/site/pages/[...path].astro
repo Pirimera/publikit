@@ -63,7 +63,9 @@ const paths = ['docs','agents','generative'] as const;
     <meta name="description" content={description} />
     <meta property="og:title" content={metaTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={image.src} />
+    <link rel="canonical" href={new URL(route(lang, page, demo), Astro.site)} />
+    <meta property="og:url" content={new URL(route(lang, page, demo), Astro.site).href} />
+    <meta property="og:image" content={new URL(image.src, Astro.site).href} />
     <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.ico" />
     <script is:inline>

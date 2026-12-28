@@ -4,6 +4,7 @@ dist/
 coverage/
 apps/web/.astro/
 apps/web/.catalog/
+apps/web/.cloudflare/
 .env
 .env.*
 .npmrc

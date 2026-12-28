@@ -21,7 +21,14 @@ for (const path of pages) {
   assert(/^\/(?:sitemap\/|(?:tr\/|ar\/)?(?:(?:docs|examples)\/.*)?)$/.test(path), 'Unexpected site path ' + path);
 }
 const links = [];
-const origin = 'http://localhost';
+const origin = 'https://publikit.dev';
+assert.equal(readFileSync(join(dist, 'sitemap.xml'), 'utf8'), [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...pages.map(page => `<url><loc>${origin}${page}</loc></url>`),
+  '</urlset>', '',
+].join('\n'), 'The XML sitemap must contain every public page once');
+assert.equal(readFileSync(join(dist, 'robots.txt'), 'utf8'), `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
 const routeFile = path => path.endsWith('/') ? path + 'index.html' : path;
 const index = json(join(dist, 'search.json'));
 const { packages, demos, sources } = json(join(base, '.catalog/data.json'));
@@ -42,6 +49,7 @@ for (const page of [...pages, '/404.html']) {
   let h1 = 0;
   const html = readFileSync(file, 'utf8');
   const meta = new Set();
+  const canonical = [];
   const collect = key => ({ element(el) { const value = el.getAttribute(key);
     if (el.tagName === 'img' && value.startsWith('data:image/')) return;
     links.push([page, value]); } });
@@ -50,11 +58,17 @@ for (const page of [...pages, '/404.html']) {
     .on('section.doc-story[data-example]', { element(el) { stories.push(el.getAttribute('id')); } })
     .on('.doc-story[data-example] h2 a', { element(el) { exampleLinks.push(el.getAttribute('href')); } })
     .on('a[href]', collect('href')).on('link[href]', collect('href'))
+    .on('link[rel="canonical"]', { element(el) { canonical.push(el.getAttribute('href')); } })
     .on('script[src]', collect('src')).on('img[src]', collect('src'))
     .on('meta', { element(el) {
       const name = el.getAttribute('name') || el.getAttribute('property');
       if (el.getAttribute('content')) meta.add(name);
-      if (name === 'og:image') links.push([page, el.getAttribute('content')]);
+      if (name === 'og:url') assert.equal(el.getAttribute('content'), origin + page);
+      if (name === 'og:image') {
+        const image = el.getAttribute('content');
+        assert.equal(new URL(image).origin, origin);
+        links.push([page, image]);
+      }
     } })
     .on('[id]', { element(el) {
       const id = el.getAttribute('id');
@@ -68,7 +82,8 @@ for (const page of [...pages, '/404.html']) {
     assert.deepEqual(exampleLinks, expected.map(row => '#' + row.id), page + ' example links');
   }
   if (page !== '/404.html') {
-    for (const key of ['description','og:title','og:image','og:description']) assert(meta.has(key), page + ' ' + key);
+    assert.deepEqual(canonical, [origin + page]);
+    for (const key of ['description','og:title','og:image','og:description','og:url']) assert(meta.has(key), page + ' ' + key);
   }
 }
 
