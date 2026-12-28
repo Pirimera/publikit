@@ -7,10 +7,13 @@ import { checkLicenses } from '../licenses.mjs';
 import { noticesName } from '../notices.mjs';
 import { registry } from '../baseline/inventory.mjs';
 import { version } from '../pack.mjs';
+import { releaseTag } from '../versions.mjs';
 import { client } from './install.mjs';
 import { startRegistry } from './registry.mjs';
 
 import { checkProjectLinks, hasAppReference, hasHostName, publicRepository } from '../project.mjs';
+
+const tag = releaseTag(version);
 
 export function checkContent(files, body) {
   for (const file of files) {
@@ -38,9 +41,16 @@ export function checkContent(files, body) {
 }
 
 // A public 404 cannot establish ownership, previous tags or availability.
-export function registryReview(metadata, held) {
+export function registryReview(metadata, held, targetVersion = version) {
+  const target = releaseTag(targetVersion);
   const { status, tags, maintainers, versions, unpublished } = metadata;
   const plan = tags !== null && !held;
+  let rollback = null;
+  if (plan) {
+    if (tags[target]) rollback = { restore: target, version: tags[target] };
+    else if (target === 'latest') rollback = { withdraw: targetVersion };
+    else rollback = { remove: target };
+  }
   return {
     status,
     observedAt: new Date().toISOString(),
@@ -48,8 +58,8 @@ export function registryReview(metadata, held) {
     maintainers,
     versions,
     before: tags,
-    planned: plan ? { ...tags, beta: version } : null,
-    rollback: plan ? (tags.beta ? { restoreBeta: tags.beta } : { removeBeta: true }) : null,
+    planned: plan ? { ...tags, [target]: targetVersion } : null,
+    rollback,
   };
 }
 
@@ -78,7 +88,7 @@ export async function audit(row, commit) {
   assert(archive.notices.includes('LICENSE'), name + ' missing license');
   assert(archive.notices.includes(noticesName), name + ' missing third-party notices');
   if (!pkg.private) {
-    assert.deepEqual(pkg.publishConfig, { access: 'public', tag: 'beta' });
+    assert.deepEqual(pkg.publishConfig, { access: 'public', tag });
   }
   const metadata = await registry(name);
   assert(!metadata.candidateTaken, name + '@' + version + ' already taken');
@@ -113,7 +123,7 @@ export async function dryRun(dir, rows, items) {
           '--access',
           'public',
           '--tag',
-          'beta',
+          tag,
           '--ignore-scripts',
           '--json',
           '--registry=' + server.url,
@@ -125,7 +135,7 @@ export async function dryRun(dir, rows, items) {
       assert.equal(published.integrity, item.integrity);
       assert.equal(published.size, item.bytes);
       assert.deepEqual(published.files.map((file) => file.path).sort(), item.files);
-      item.dryRun = { access: 'public', tag: 'beta', unpackedBytes: published.unpackedSize };
+      item.dryRun = { access: 'public', tag, unpackedBytes: published.unpackedSize };
     }
     assert.deepEqual(server.rejected, []);
   } finally {

@@ -39,7 +39,7 @@ jobs:
       - name: Test individual packages and cumulative waves with all three managers
         run: |
           set -euo pipefail
-          dirs=(test-results/publikit-candidate/beta-*)
+          dirs=(test-results/publikit-candidate/candidate-*)
           test "${#dirs[@]}" = 1
           dir="${dirs[0]}"
           bun run test:installations --artifacts "$dir"

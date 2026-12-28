@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { integrity } from './registry.mjs';
+import { releaseTag } from '../versions.mjs';
 
 async function verify(registry, row, metadata, restored = false) {
   const { name, manifest, sha512, before } = row;
@@ -15,7 +16,9 @@ async function verify(registry, row, metadata, restored = false) {
   assert.deepEqual(published, manifest, name + ' manifest changed');
   assert.equal(dist.integrity, sha512, name + ' registry integrity mismatch');
   assert.equal(integrity(await registry.download(name, dist.tarball)), sha512, name + ' download mismatch');
-  const tags = restored ? { ...before } : { ...before, beta: manifest.version };
+  const tag = releaseTag(manifest.version);
+  const keepLatest = firstWithdrawn && tag === 'latest';
+  const tags = restored && !keepLatest ? { ...before } : { ...before, [tag]: manifest.version };
   assert.deepEqual(metadata['dist-tags'], tags, name + ' unexpected registry tags');
 }
 
@@ -77,7 +80,8 @@ export async function rollback(registry, rows) {
     const { name, before, manifest } = row;
     const state = await registry.read(name);
     if (!state?.versions[manifest.version]) continue;
-    if (state['dist-tags'].beta === manifest.version) {
+    if (state['dist-tags'][releaseTag(manifest.version)] === manifest.version &&
+      !state.versions[manifest.version].deprecated) {
       await verify(registry, row, state);
       await registry.restore(name);
     }

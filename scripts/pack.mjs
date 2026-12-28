@@ -16,7 +16,7 @@ import { installCommand, managers } from './package-managers.mjs';
 
 import { themeForStyles } from '../packages/cli/lib/styles.mjs';
 
-import { commonVersion, checkDistribution } from './versions.mjs';
+import { commonVersion, checkDistribution, releaseTag } from './versions.mjs';
 
 const releaseSet = libraries();
 export const version = commonVersion(releaseSet);
@@ -28,7 +28,7 @@ export function releaseManifest(source, held) {
   delete pkg.scripts;
   delete pkg.private;
   if (held) pkg.private = true;
-  else pkg.publishConfig = { access: 'public', tag: 'beta' };
+  else pkg.publishConfig = { access: 'public', tag: releaseTag(version) };
   assert.equal(pkg.version, version, pkg.name + ' version drift');
   for (const group of [pkg.dependencies, pkg.peerDependencies, pkg.optionalDependencies]) {
     for (const name of Object.keys(group ?? {})) {

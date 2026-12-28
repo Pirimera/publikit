@@ -10,7 +10,7 @@ import { checkImport } from './boundaries.mjs';
 import { releasePlan } from './release-waves.mjs';
 import { checkRuns } from './check-release-runs.mjs';
 import { checkApproval, checkConsumers } from './review-release.mjs';
-import { checkDistribution, commonVersion, checkVersions } from './versions.mjs';
+import { checkDistribution, commonVersion, checkVersions, releaseTag } from './versions.mjs';
 import { json, libraries, repo, run } from './workspace.mjs';
 
 test('npm guides match the release, public entries, peers and ordered stylesheet imports', () => {
@@ -49,10 +49,13 @@ test('the 2.x migration guide covers every package and preserves manual notes ou
   for (const [name, pkg] of libraries()) {
     assert(guide.includes('`' + name + '`'), name);
     const file = join(repo, pkg.repository.directory, 'CHANGELOG.md');
+    const text = readFileSync(file, 'utf8');
+    const headings = text.split(/\r?\n/).filter(line => line.startsWith('## '));
+    assert.equal(headings[0], '## ' + pkg.version, name + ' missing current release notes');
+    assert.equal(headings.filter(line => line === headings[0]).length, 1, name);
+    assert.doesNotMatch(text, /^## \[?Unreleased\]?\s*$/im, name);
     // These two packages started with Changesets and have no hand-written history.
     if (['@publikit/media', '@publikit/block-editor'].includes(name)) continue;
-    const text = readFileSync(file, 'utf8');
-    assert.doesNotMatch(text, /^## \[?Unreleased\]?\s*$/im, name);
     const notes = text.split('## 2.0 migration notes');
     assert.equal(notes.length, 2, name);
     assert(notes[1].includes('](../../docs/migration.md)'), name);
@@ -144,24 +147,43 @@ test('reorder dependencies within a wave and reject dependencies on later waves'
   }
 });
 
-function approvalFixture() {
+function approvalFixture(version = '1.2.3-beta.4', tag = 'beta') {
   const commit = 'a'.repeat(40);
-  const version = '1.2.3-beta.4';
   const summary = {
     source: { commit, dirty: false, repository: 'github.com/Pirimera/publikit' },
-    version, tag: 'beta',
+    version, tag,
     packages: [...releasePlan([...libraries().values()])].map(([name, { wave }]) =>
       ({ name, wave, held: false, reasons: [], sha512: 'sha512-' + name })),
   };
   const digest = () => createHash('sha256').update(JSON.stringify(summary, null, 2) + '\n').digest('hex');
   const names = (wave) => summary.packages.filter((pkg) => pkg.wave === wave).map((pkg) => pkg.name);
-  const approval = (wave) => ({ version, wave, tag: 'beta', packages: names(wave).join(','), digest: digest() });
+  const approval = (wave) => ({ version, wave, tag, packages: names(wave).join(','), digest: digest() });
   const metadata = (name) => ({
-    name, 'dist-tags': { beta: version },
+    name, 'dist-tags': { [tag]: version },
     versions: { [version]: { version, name, dist: { integrity: 'sha512-' + name } } },
   });
   return { commit, version, summary, names, approval, metadata };
 }
+
+test('only matching stable and beta version/tag pairs can pass approval', async () => {
+  assert.equal(releaseTag('2.0.0'), 'latest');
+  assert.equal(releaseTag('2.0.0-beta.3'), 'beta');
+  for (const v of ['2', 'v2.0.0', '2.0.0-rc.0', '2.0.0-beta', '2.0.0-beta.01', '2.0.0+build']) {
+    assert.throws(() => releaseTag(v));
+  }
+  for (const [version, tag] of [['2.0.0', 'beta'], ['2.0.0-beta.1', 'latest']]) {
+    const f = approvalFixture(version, tag);
+    await assert.rejects(checkApproval(f.summary, f.approval('A'), f.commit), /Tag does not match/);
+  }
+  const f = approvalFixture('2.0.0', 'latest');
+  for (const wave of ['A', 'B', 'C']) {
+    const selected = await checkApproval(f.summary, f.approval(wave), f.commit, f.metadata);
+    assert.deepEqual(selected.map(p => p.name), f.names(wave));
+  }
+  await assert.rejects(checkApproval(f.summary, f.approval('B'), f.commit, name => ({
+    ...f.metadata(name), 'dist-tags': { beta: '2.0.0' },
+  })), /missing previous latest/);
+});
 
 test('approval binds source, full wave, ordered names, tag and all archive hashes', async () => {
   const { commit, summary, names, approval } = approvalFixture();
@@ -296,6 +318,7 @@ test('automation keeps publishing credentials and deployment out of routine chec
       if (!action.startsWith('./')) assert.match(action, /@[0-9a-f]{40}$/);
     }
     if (name === 'release') {
+      assert(workflow.includes('options: [latest, beta]'));
       assert.doesNotMatch(workflow, /^\s+(?:pull_request|push|schedule):/m);
       assert.match(workflow, /node scripts\/check-release-runs\.mjs >> "\$GITHUB_OUTPUT"/);
       assert.match(workflow, /RELEASE_WAVE: \$\{\{ inputs\.wave \}\}/);
@@ -304,6 +327,7 @@ test('automation keeps publishing credentials and deployment out of routine chec
     } else {
       assert.match(workflow, /pull_request:/);
       if (name === 'release-check') {
+        assert(workflow.includes('publikit-candidate/candidate-*'));
         const matrix = workflow.indexOf('bun run test:installations --artifacts "$dir"');
         assert(matrix > workflow.indexOf('bun run candidate'));
         assert(matrix < workflow.indexOf('review-release.mjs prepare'));

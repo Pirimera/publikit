@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { isDeepStrictEqual } from 'node:util';
+import { releaseTag } from '../versions.mjs';
 
 export const integrity = (bytes) => 'sha512-' + createHash('sha512').update(bytes).digest('base64');
 
@@ -46,12 +47,13 @@ export async function startRehearsal(rows, faults = new Map()) {
       }
       const { name, manifest, sha512, file, before } = row;
       const { version } = manifest;
+      const tag = releaseTag(version);
       const current = record.versions[version];
       if (req.method === 'GET') return !current && before === null ? reply(404, {}) : reply(200, record);
       if (req.headers['x-rehearsal-key'] !== key) return reply(403, {});
       if (req.method === 'PATCH') {
-        if (!current || !isDeepStrictEqual(record['dist-tags'], { ...before, beta: version })) return reply(409, {});
-        record['dist-tags'] = { ...before };
+        if (!current || !isDeepStrictEqual(record['dist-tags'], { ...before, [tag]: version })) return reply(409, {});
+        record['dist-tags'] = before === null && tag === 'latest' ? { latest: version } : { ...before };
         if (before === null) current.deprecated = 'Withdrawn during local rehearsal';
         return reply(200, {});
       }
@@ -73,7 +75,7 @@ export async function startRehearsal(rows, faults = new Map()) {
       const route = name + '/-/' + file;
       files.set(route, { name, bytes });
       record.versions[version] = { ...manifest, dist: { integrity: sha512, tarball: url + route } };
-      record['dist-tags'].beta = version;
+      record['dist-tags'][tag] = version;
       if (fault === 'after') return res.destroy();
       reply(201, {});
     } catch {

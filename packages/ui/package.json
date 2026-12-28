@@ -9,7 +9,7 @@
   "bugs": {
     "url": "https://github.com/Pirimera/publikit/issues"
   },
-  "version": "2.0.0-beta.0",
+  "version": "2.0.0",
   "description": "React components, accessible controls and theme tokens for Tailwind CSS v4, built on UI SDK.",
   "type": "module",
   "main": "./src/index.ts",

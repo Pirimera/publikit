@@ -4,7 +4,8 @@ import { join, resolve } from 'node:path';
 import { chromium, expect } from '@playwright/test';
 import { preview } from 'vite';
 import { checkPublicDirectory } from './project.mjs';
-import { repo } from './workspace.mjs';
+import { libraries, repo } from './workspace.mjs';
+const packages = libraries();
 
 const web = join(repo, 'apps/web');
 const fromWeb = createRequire(join(web, 'package.json'));
@@ -99,7 +100,8 @@ async function inspect(page, lang, route, mobile) {
       await chooser.getByRole('radio', { name, exact: true }).check();
       const code = chooser.locator('.commands:visible pre[dir="ltr"] code');
       await expect(code).toHaveCount(agents ? 4 : 1);
-      const pkg = agents ? '@publikit/cli@beta' : '@publikit/ui@beta';
+      const id = agents ? '@publikit/cli' : '@publikit/ui';
+      const pkg = id + '@' + packages.get(id).version;
       await expect(code.first()).toHaveText(install + (agents ? ' -D ' : ' ') + exact + ' ' + pkg);
       if (agents) {
         await expect(code.nth(1)).toHaveText(cli + ' skill install\n' + cli + ' skill check --json');

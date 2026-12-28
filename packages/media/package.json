@@ -9,7 +9,7 @@
   "bugs": {
     "url": "https://github.com/Pirimera/publikit/issues"
   },
-  "version": "2.0.0-beta.0",
+  "version": "2.0.0",
   "description": "React content cards, detail panels, media previews and Video.js players with optional provider integrations.",
   "type": "module",
   "main": "./src/index.ts",

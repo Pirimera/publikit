@@ -10,7 +10,7 @@ const smoke = (available) => ({
   archives: Object.fromEntries([...available].map(([name, row]) => [name, row.archive.integrity])),
 });
 
-async function fixture(t, fault) {
+async function fixture(t, fault, release = version) {
   const data = [
     [one, 'A', [], { latest: '1.0.0', beta: '1.2.0-beta.1', next: '1.1.0' }],
     [two, 'A', [one], { latest: '1.0.0' }],
@@ -20,7 +20,7 @@ async function fixture(t, fault) {
   const rows = new Map(data.map(([name, wave, requires, before], i) => {
     const bytes = Buffer.from(name);
     return [name, { name, wave, before, bytes, sha512: integrity(bytes), file: i + '.tgz',
-      manifest: { name, version, private: true }, requires }];
+      manifest: { name, version: release, private: true }, requires }];
   }));
   const server = await startRehearsal(rows, fault ? new Map([[two, fault]]) : undefined);
   t.after(() => server.close());
@@ -96,6 +96,21 @@ test('wave C requires ordered receipts covering each cumulative installation', a
   ]) await assert.rejects(next(proofs), /Missing consumer/);
   assert.deepEqual(server.attempts, [one, two, three]);
   assert.equal((await next([a, b])).installed, 4);
+});
+
+test('stable delivery moves latest, preserves beta and withdraws first releases without deleting latest', async (t) => {
+  const stable = '2.0.0';
+  const { rows, server } = await fixture(t, undefined, stable);
+  await deliver(server, rows, 'A', [], smoke);
+  assert.deepEqual((await server.read(one))['dist-tags'], { ...rows.get(one).before, latest: stable });
+  assert.deepEqual((await server.read(three))['dist-tags'], { latest: stable });
+  const result = await rollback(server, rows);
+  assert.deepEqual((await server.read(one))['dist-tags'], rows.get(one).before);
+  assert.deepEqual((await server.read(two))['dist-tags'], rows.get(two).before);
+  const first = await server.read(three);
+  assert.deepEqual(first['dist-tags'], { latest: stable });
+  assert(first.versions[stable].deprecated);
+  assert.deepEqual(await rollback(server, rows), result);
 });
 
 test('rollback after a partial wave restores only the packages that reached storage', async (t) => {

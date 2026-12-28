@@ -19,7 +19,10 @@ function loadRows(directory, digest) {
   const report = json(join(directory, 'report.json'));
   // Simulate an existing beta, a stable-only package and a brand new name.
   // A real registry 404 is never used to infer any of these states.
-  const history = [{ latest: '1.0.0', beta: '1.1.0-beta.0' }, { latest: '1.0.0' }, null];
+  const history = [
+    { latest: '1.0.0', beta: '1.1.0-beta.0' }, { latest: '1.0.0' }, null,
+    { latest: '1.1.0-beta.0', beta: '1.1.0-beta.0' },
+  ];
   return new Map(summary.packages.map((item, i) => {
     const bytes = readFileSync(join(directory, item.file));
     assert.equal(integrity(bytes), item.sha512);
@@ -80,7 +83,7 @@ export async function rehearse(directory, digest) {
     report.rollback = await rollback(registry, rows);
     assert.equal(report.rollback.length, rows.size);
     report.status = 'passed';
-    console.log('Restored all tags and retained', rows.size, 'immutable archives');
+    console.log('Verified rollback and retained', rows.size, 'immutable archives');
   } finally {
     registry.close();
     save();

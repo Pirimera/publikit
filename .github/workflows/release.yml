@@ -7,7 +7,7 @@ on:
         type: string
         required: true
       version:
-        description: Exact approved beta version
+        description: Exact approved version
         type: string
         required: true
       wave:
@@ -22,7 +22,7 @@ on:
       tag:
         description: Approved npm tag
         type: choice
-        options: [beta]
+        options: [latest, beta]
         required: true
       digest:
         description: Approved SHA-256 of review.json covering every SHA-512 archive digest

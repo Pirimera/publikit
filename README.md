@@ -26,22 +26,22 @@ cover development agents.
   boundaries, catalog generation and release checks.
 
 The [source repository](https://github.com/Pirimera/publikit) is public.
-The npm beta and hosted documentation are still in preparation.
+The first coordinated stable release and hosted documentation are in preparation.
 
 ## Get started
 
 Use Node 24 or newer and your project's package manager. Apps consuming the
 packages can use npm, pnpm or Bun. This repository uses Bun for development.
 
-The commands below are for the upcoming beta on npm. Until it is available,
+The commands below target the upcoming 2.0.0 release. Until it is on npm,
 use matching preview archives. Start with a React app that meets the
 [UI peer requirements](./packages/ui/package.json). The CLI is optional.
 
 | Manager | Add the UI | Add the local CLI | Check your setup |
 | --- | --- | --- | --- |
-| npm | `npm install --save-exact @publikit/ui@beta` | `npm install -D --save-exact @publikit/cli@beta` | `npm exec --offline --no -- publikit doctor --json` |
-| pnpm | `pnpm add --save-exact @publikit/ui@beta` | `pnpm add -D --save-exact @publikit/cli@beta` | `pnpm exec publikit doctor --json` |
-| Bun | `bun add --exact @publikit/ui@beta` | `bun add -D --exact @publikit/cli@beta` | `bun run publikit doctor --json` |
+| npm | `npm install --save-exact @publikit/ui@2.0.0` | `npm install -D --save-exact @publikit/cli@2.0.0` | `npm exec --offline --no -- publikit doctor --json` |
+| pnpm | `pnpm add --save-exact @publikit/ui@2.0.0` | `pnpm add -D --save-exact @publikit/cli@2.0.0` | `pnpm exec publikit doctor --json` |
+| Bun | `bun add --exact @publikit/ui@2.0.0` | `bun add -D --exact @publikit/cli@2.0.0` | `bun run publikit doctor --json` |
 
 1. **Explore the UI.** Run `bun run dev` in [apps/web](./apps/web/README.md)
    with dependencies installed. Visit [localhost:6622](http://localhost:6622)
@@ -180,7 +180,7 @@ public export. See [ExpandableDrawer](./packages/ui/src/components/expandable-dr
 
 Run `node scripts/test-catalog.mjs` from the Publikit directory with Chromium installed.
 The integration test builds fresh archives, installs tools and packages in
-two temporary npm projects. The first includes only the eight beta packages.
+two temporary npm projects. The first includes only the eight packages in wave A.
 The second covers all packages. The checks exercise public imports, extracted
 files and recipe behavior in the browser. Package installation needs the
 registry. The installed CLI itself works offline.
@@ -279,10 +279,10 @@ Source manifests stay private. Each package links to its directory in
 [Pirimera/publikit](https://github.com/Pirimera/publikit) and uses the shared
 issue tracker. The packer records the checkout commit in every catalog.
 For local changes, check `source.dirty` and the archive hashes in the report.
-Eligible archives target the public beta tag. Check `holdReasons` in the
+Stable archives target `latest` and prereleases target `beta`. Check `holdReasons` in the
 artifact index and obtain explicit approval for each release wave.
 
-### Rehearse a beta
+### Rehearse a release
 
 Run `node scripts/candidate.mjs` with Node and Bun from the repository pins,
 npm, pnpm and a Playwright browser installed. See [development](docs/development.md)
@@ -291,7 +291,7 @@ Windows. The candidate job requires a clean
 checkout of the source repository. Local runs with uncommitted files mark
 `source.dirty` in the report. Use `--clean` to enforce the same check locally.
 
-Each run writes to a new `test-results/publikit-candidate/beta-*` directory.
+Each run writes to a new `test-results/publikit-candidate/candidate-*` directory.
 Keep the tarballs, `artifacts.json` and `report.json` together. Check that
 `checks` is `passed` and inspect the commit, tool versions, package manifests,
 license notices, file inventories, SHA-512 digests and all six consumer results.
@@ -323,8 +323,8 @@ per package. A 404 leaves ownership and tags unknown (`null`). The check
 rejects a candidate found in the version history, including removed versions.
 Held packages and packages with unknown tags have no proposed tag change.
 Verify scope access and refresh metadata before any separately approved
-release. Preserve `latest`. Restore the recorded `beta` on rollback, removing
-it only if its prior absence was confirmed.
+release. Preserve unrelated tags. On rollback, restore the prior target when
+known. For a first release, plan a withdrawal notice and a corrected version.
 
 ## Compared with UI SDK and shadcn
 

@@ -14,7 +14,7 @@ try {
   assert(!args.length || (args.length === 2 && args[0] === '--artifacts'), 'Expected --artifacts <path>');
   const builds = args.length ? readArtifacts(args[1], scratch) : buildArchives(scratch);
   const archives = new Map([...builds].map(([name, item]) => [name, item.path]));
-  verifyBeta(archives);
+  verifyWaveA(archives);
   const { dir } = installConsumer(scratch, archives, 'npm', 0);
   const tools = [
     'typescript',
@@ -122,8 +122,8 @@ function checkRecipes(context, result) {
 }
 
 // Future waves are absent here, including their transitive packages.
-function verifyBeta(archives) {
-  const dir = join(scratch, 'beta');
+function verifyWaveA(archives) {
+  const dir = join(scratch, 'wave-a');
   mkdirSync(dir);
   const names = ['utils', 'hooks', 'ui', 'rulebuilder', 'filtersbar', 'views', 'generative', 'cli'].map(
     (name) => '@publikit/' + name,
@@ -150,7 +150,7 @@ function verifyBeta(archives) {
   }
   writeFileSync(
     join(dir, 'package.json'),
-    JSON.stringify({ name: 'publikit-beta-consumer', private: true, type: 'module', dependencies }),
+    JSON.stringify({ name: 'publikit-wave-a-consumer', private: true, type: 'module', dependencies }),
   );
   installNpm(dir);
   const require = createRequire(join(dir, 'package.json'));
@@ -162,10 +162,10 @@ function verifyBeta(archives) {
   assert.deepEqual([...context.catalogs.keys()].sort(), names.sort());
   for (const row of context.examples)
     for (const dep of row.dependencies)
-      assert(dependencies[dep], row.id + ' requires ' + dep + ' outside the first beta');
+      assert(dependencies[dep], row.id + ' requires ' + dep + ' outside wave A');
   const examples = context.examples.map((item) => readExample(context, item.id));
-  console.log('First beta', typeCheck(require('typescript'), dir, examples));
+  console.log('Wave A', typeCheck(require('typescript'), dir, examples));
   const result = JSON.parse(run(dir, process.execPath, join(cli, 'bin/publikit.mjs'), 'verify', '--all', '--json'));
   checkRecipes(context, result);
-  console.log('First beta recipes', result.behaviors);
+  console.log('Wave A recipes', result.behaviors);
 }

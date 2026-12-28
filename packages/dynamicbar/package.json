@@ -9,7 +9,7 @@
   "bugs": {
     "url": "https://github.com/Pirimera/publikit/issues"
   },
-  "version": "2.0.0-beta.0",
+  "version": "2.0.0",
   "description": "A React status bar with a clock, countdowns and an expandable panel for live activities.",
   "type": "module",
   "main": "./src/index.ts",
