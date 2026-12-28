@@ -1,5 +1,7 @@
 ---
 import { installCommand, managers } from '../../../scripts/package-managers.mjs';
+import ui from '../../../packages/ui/package.json';
+import cli from '../../../packages/cli/package.json';
 import { guide } from './content/guides';
 import type { Copy } from './content/en';
 import type { Language } from './routes';
@@ -8,7 +10,7 @@ import Snippet from './Snippet.astro';
 interface Props { lang: Language; t: Copy; pkg: '@publikit/ui' | '@publikit/cli' }
 const { lang, t, pkg } = Astro.props;
 ---
-<p>{guide(lang, 'beta')}</p>
+<p>{guide(lang, 'installation')}</p>
 <fieldset class="managers">
   <legend>{guide(lang, 'manager')}</legend>
   <div class="choices">
@@ -22,7 +24,7 @@ const { lang, t, pkg } = Astro.props;
           {name}
         </label>
         <div class="commands">
-          <Snippet t={t} name={name} code={installCommand(manager, pkg, 'beta')} />
+          <Snippet t={t} name={name} code={installCommand(manager, pkg, pkg === '@publikit/cli' ? cli.version : ui.version)} />
           {pkg === '@publikit/cli' && <>
             <Snippet t={t} name="CLI" code={commands('skill install', 'skill check --json')} />
             <p>{guide(lang, 'updateSkill')}</p>

@@ -9,7 +9,7 @@
   "bugs": {
     "url": "https://github.com/Pirimera/publikit/issues"
   },
-  "version": "2.0.0-beta.0",
+  "version": "2.0.0",
   "description": "WebGL2 glass surfaces for React with adaptive backdrops, CSS fallbacks and reduced motion support.",
   "type": "module",
   "main": "./src/index.ts",

@@ -80,13 +80,15 @@ test('READMEs and the dependency guide list every external package', () => {
   assert.deepEqual(listed, used, 'docs/dependencies.md');
 });
 
+// Git's index still lists deleted files until they are staged, including consumed Changesets.
+function checkoutFiles() {
+  const paths = run(repo, 'git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard');
+  return new Set(paths.split('\0').filter(file => file && existsSync(join(repo, file))));
+}
+
 test('public docs, examples, website and package metadata are independent of the host', () => {
-  const files = run(repo, 'git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', '.').split(
-    '\0',
-  );
   const checked = new Set();
-  for (const file of files) {
-    if (!file || !existsSync(join(repo, file))) continue;
+  for (const file of checkoutFiles()) {
     if (/^(?:apps\/web|catalog)\//.test(file) && /\.[cm]?[jt]sx?$/.test(file)) {
       const source = readFileSync(join(repo, file), 'utf8');
       assert.doesNotMatch(source, /src\/styles\/index\.css|(?:\.\.\/){3,}src\/|@\/[\w.-]/, file);
@@ -244,7 +246,7 @@ function checkLinks(file, text, files) {
 }
 
 test('skill links and fragments resolve, including nested SDK references', () => {
-  const files = new Set(run(repo, 'git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard').split('\0'));
+  const files = checkoutFiles();
   for (const dir of skills) {
     for (const file of files) {
       if (file.startsWith(dir + '/') && file.endsWith('.md')) checkLinks(file, markdown(file), files);
@@ -257,7 +259,7 @@ test('skill links and fragments resolve, including nested SDK references', () =>
 });
 
 test('repository guides resolve files, package directories and section links', () => {
-  const files = new Set(run(repo, 'git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard').split('\0'));
+  const files = checkoutFiles();
   const targets = new Set(files);
   for (const file of files) {
     let dir = posix.dirname(file);

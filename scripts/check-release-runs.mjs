@@ -26,8 +26,7 @@ export function checkRuns(runs, commit, candidateId, source) {
   return attempt;
 }
 
-if (import.meta.main) {
-  const { GITHUB_REPOSITORY, GITHUB_SHA, RUN_ID } = process.env;
+export function currentAttempt(GITHUB_REPOSITORY, GITHUB_SHA, RUN_ID) {
   assert.equal(GITHUB_REPOSITORY, repository);
   assert.match(GITHUB_SHA, /^[a-f0-9]{40}$/);
   const api = (path, ...args) => run(repo, 'gh', 'api', 'repos/' + repository + path, ...args);
@@ -36,5 +35,10 @@ if (import.meta.main) {
     visibility: api('', '--jq', '.visibility'),
     head: api('/branches/main', '--jq', '.commit.sha'),
   });
-  console.log('attempt=' + attempt);
+  return attempt;
+}
+
+if (import.meta.main) {
+  const { GITHUB_REPOSITORY, GITHUB_SHA, RUN_ID } = process.env;
+  console.log('attempt=' + currentAttempt(GITHUB_REPOSITORY, GITHUB_SHA, RUN_ID));
 }

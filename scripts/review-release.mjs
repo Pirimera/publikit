@@ -4,7 +4,7 @@ import { lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { json, libraries } from './workspace.mjs';
 import { publicRepository, source } from './project.mjs';
-import { checkDistribution, commonVersion } from './versions.mjs';
+import { checkDistribution, commonVersion, releaseTag } from './versions.mjs';
 import { inspectArchive } from './archive.mjs';
 import { releasePlan } from './release-waves.mjs';
 import { managers } from './package-managers.mjs';
@@ -41,7 +41,7 @@ export function inspectCandidate(directory) {
   const manifests = libraries();
   const version = commonVersion(manifests);
   const plan = releasePlan([...manifests.values()]);
-  assert.match(version, /-beta\.\d+$/, 'Only beta candidates are supported');
+  const tag = releaseTag(version);
   assert.equal(report.version, version);
   assert.equal(report.checks, 'passed');
   assert.equal(report.published, false);
@@ -64,7 +64,7 @@ export function inspectCandidate(directory) {
     assert.equal(row?.integrity, integrity);
     assert.equal(row.archive, file);
     assert.equal(row.version, version);
-    assert.equal(row.dryRun?.tag, 'beta');
+    assert.equal(row.dryRun?.tag, tag);
     assert.equal(row.dryRun.access, 'public');
     const archive = inspectArchive(path);
     assert.deepEqual(archive.missing, []);
@@ -77,8 +77,17 @@ export function inspectCandidate(directory) {
     assert.equal(item.private, held);
     assert.deepEqual(row.holdReasons, item.holdReasons);
     assert.equal(held, row.holdReasons.length > 0);
-    if (!held) assert.deepEqual(archive.manifest.publishConfig, { access: 'public', tag: 'beta' });
-    return { wave, name, file, sha512, held, reasons: row.holdReasons };
+    if (!held) assert.deepEqual(archive.manifest.publishConfig, { access: 'public', tag });
+    const { status, before, versions, unpublished } = row.registry;
+    assert(status === 404 || status === 200, name + ' missing registry observation');
+    if (status === 404) assert.equal(before, null);
+    else {
+      assert.equal(unpublished, false);
+      assert(before && typeof before === 'object' && !Array.isArray(before));
+      for (const value of Object.values(before)) assert(versions.includes(value));
+    }
+    assert(!versions?.includes(version), name + ' version already used');
+    return { wave, name, file, sha512, held, reasons: row.holdReasons, before, versions };
   });
   assert.deepEqual([...releasePlan(archived)], [...plan], 'Archive dependencies differ from source');
   assert.deepEqual(readdirSync(directory).filter((file) => file.endsWith('.tgz')).sort(),
@@ -86,7 +95,7 @@ export function inspectCandidate(directory) {
   const installations = readFileSync(join(directory, 'installations.json'), 'utf8');
   const rows = new Map(report.packages.map(pkg => [pkg.name, { archive: pkg }]));
   checkInstallations(JSON.parse(installations), version, plan, rows);
-  return { source: report.source, version, tag: 'beta', packages, installationsSha256: digest(installations) };
+  return { source: report.source, version, tag, packages, installationsSha256: digest(installations) };
 }
 
 async function readRegistry(name) {
@@ -106,7 +115,7 @@ export async function checkApproval(summary, approval, commit, read = readRegist
   assert.equal(origin.repository, 'github.com/Pirimera/publikit', 'Unverified repository');
   assert.equal(approval.version, version, 'Version changed');
   assert.equal(approval.tag, tag, 'Tag changed');
-  assert.equal(tag, 'beta');
+  assert.equal(tag, releaseTag(version), 'Tag does not match the release version');
   const plan = releasePlan([...libraries().values()]);
   assert.deepEqual(packages.map(({ name, wave }) => [name, wave]),
     [...plan].map(([name, { wave }]) => [name, wave]), 'Unexpected review membership or order');
@@ -122,7 +131,7 @@ export async function checkApproval(summary, approval, commit, read = readRegist
     const metadata = await read(name);
     const published = metadata.versions?.[version];
     assert.equal(metadata.name, name);
-    assert.equal(metadata['dist-tags']?.beta, version, name + ' missing previous beta');
+    assert.equal(metadata['dist-tags']?.[tag], version, name + ' missing previous ' + tag);
     assert.equal(published?.name, name);
     assert.equal(published.version, version);
     assert.equal(published.dist?.integrity, sha512, name + ' previous archive mismatch');
@@ -156,6 +165,10 @@ if (import.meta.main) {
       packages: process.env.RELEASE_PACKAGES,
       digest: process.env.RELEASE_DIGEST,
     }, process.env.GITHUB_SHA);
+    if (summary.tag === 'latest' && selected[0].wave !== 'A') {
+      const { verifyConsumers } = await import('./publication/consumers.mjs');
+      await verifyConsumers(directory, summary.packages.slice(0, summary.packages.indexOf(selected[0])));
+    }
     console.log('Verified approval for', selected.map((pkg) => pkg.name), 'No publication performed.');
   }
 }

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { basename } from 'node:path';
+import { releaseTag } from '../versions.mjs';
 
 // An immutable scope-only registry. It has no proxy, write route, or filesystem path derived from a request.
 export async function startRegistry(rows, { unpublished = [] } = {}) {
@@ -63,7 +64,7 @@ export async function startRegistry(rows, { unpublished = [] } = {}) {
       const dist = { integrity, tarball: url + key, shasum: createHash('sha1').update(data).digest('hex') };
       const metadata = {
         name,
-        'dist-tags': { beta: manifest.version },
+        'dist-tags': { [releaseTag(manifest.version)]: manifest.version },
         versions: { [manifest.version]: { ...manifest, dist } },
       };
       routes.set(name, { body: Buffer.from(JSON.stringify(metadata)), type: 'application/json' });

@@ -15,7 +15,7 @@ if (process.argv.includes('--clean') || process.env.CI === 'true')
   assert(!origin.dirty, 'Candidate requires a clean checkout');
 const parent = join(repo, 'test-results/publikit-candidate');
 mkdirSync(parent, { recursive: true });
-const output = mkdtempSync(join(parent, 'beta-'));
+const output = mkdtempSync(join(parent, 'candidate-'));
 console.log('Candidate directory', output);
 // Canonicalize Windows 8.3 paths before creating package-manager junctions or starting Vite.
 const temp = mkdtempSync(join(realpathSync.native(tmpdir()), 'publikit-consumers-'));

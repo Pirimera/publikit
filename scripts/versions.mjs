@@ -8,6 +8,19 @@ const config = json(join(repo, '.changeset/config.json'));
 const journalPath = join(repo, 'examples/field-journal/package.json');
 const groups = ['dependencies', 'optionalDependencies', 'peerDependencies'];
 
+// Accept only the two release channels supported by the review workflow.
+export function releaseTag(version) {
+  assert.equal(typeof version, 'string');
+  assert.match(version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-beta\.(0|[1-9]\d*))?$/);
+  return version.includes('-beta.') ? 'beta' : 'latest';
+}
+
+// With no prior stable latest, withdrawal also requires a corrective release.
+export function needsWithdrawal(before, version) {
+  return before === null || (releaseTag(version) === 'latest' &&
+    (!before.latest || before.latest.includes('-')));
+}
+
 export function commonVersion(manifests, settings = config) {
   const names = [...manifests.keys()].sort();
   assert.equal(names.length, 20, 'Review the distribution set');
@@ -15,7 +28,7 @@ export function commonVersion(manifests, settings = config) {
   assert.deepEqual(settings.ignore, ['@publikit/web', 'publikit-catalog']);
   assert.deepEqual(settings.privatePackages, { version: true, tag: false });
   const version = manifests.get(names[0]).version;
-  assert.match(version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-beta\.(0|[1-9]\d*))?$/);
+  releaseTag(version);
   for (const [name, pkg] of manifests) {
     assert.equal(pkg.name, name);
     assert.equal(pkg.version, version, name + ' differs from the fixed version');

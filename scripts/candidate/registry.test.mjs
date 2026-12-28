@@ -38,17 +38,23 @@ test('keep invisible registry state unknown and detect a removed candidate', () 
   assert.equal(registryMetadata(name, 200, { name, time: { [version]: '2026-01-01' } }).candidateTaken, true);
 });
 
-test('record public names and prior tags without changing latest or exposing contact details', () => {
+test('record the target tag, preserve unrelated tags and avoid exposing contact details', () => {
   const tags = { latest: '1.0.2', beta: '0.1.0-beta.0' };
   const row = registryMetadata(name, 200, {
     name, 'dist-tags': tags, versions: { '1.0.2': {} }, maintainers: [{ name: 'owner', email: 'private' }],
   });
-  const review = registryReview(row, false);
+  const beta = '2.0.0-beta.1';
+  const review = registryReview(row, false, beta);
   assert.deepEqual(review.maintainers, ['owner']);
   assert.deepEqual(review.before, tags);
-  assert.deepEqual(review.planned, { latest: tags.latest, beta: version });
-  assert.deepEqual(review.rollback, { restoreBeta: tags.beta });
-  assert.deepEqual(registryReview({ ...row, tags: {} }, false).rollback, { removeBeta: true });
+  assert.deepEqual(review.planned, { latest: tags.latest, beta });
+  assert.deepEqual(review.rollback, { restore: 'beta', version: tags.beta });
+  assert.deepEqual(registryReview({ ...row, tags: {} }, false, beta).rollback, { remove: 'beta' });
+  const stable = registryReview(row, false, '2.0.0');
+  assert.deepEqual(stable.planned, { latest: '2.0.0', beta: tags.beta });
+  assert.deepEqual(stable.rollback, { restore: 'latest', version: tags.latest });
+  assert.deepEqual(registryReview({ ...row, tags: {} }, false, '2.0.0').rollback, { withdraw: '2.0.0' });
+  assert.deepEqual(tags, { latest: '1.0.2', beta: '0.1.0-beta.0' });
   assert.equal(registryReview(row, true).planned, null);
 });
 

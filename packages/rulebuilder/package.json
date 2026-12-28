@@ -9,7 +9,7 @@
   "bugs": {
     "url": "https://github.com/Pirimera/publikit/issues"
   },
-  "version": "2.0.0-beta.0",
+  "version": "2.0.0",
   "description": "Build and evaluate nested filter rules in React with typed fields and localized controls.",
   "type": "module",
   "main": "./src/index.ts",

@@ -2,10 +2,10 @@ import { languages, type Language } from '../routes';
 
 const text = {
   manager: ['Package manager', 'Paket yöneticisi', 'مدير الحزم'],
-  beta: [
-    'Use Node 24 or newer and the package manager your project already uses. The install command is for the upcoming npm beta. If you already have the package locally, skip installation.',
-    'Node 24 veya üstünü ve projenizin paket yöneticisini kullanın. Kurulum komutu npm’de yayımlanacak beta sürümü içindir. Paket yerel olarak kuruluysa bu adımı atlayın.',
-    'استخدم إصدار Node 24 أو أحدث ومدير الحزم المعتمد في مشروعك. أمر التثبيت مخصّص للنسخة التجريبية المرتقبة على npm. تجاوز التثبيت إذا كانت الحزمة متوفرة محليًا.',
+  installation: [
+    'Use Node 24 or newer and the package manager your project already uses. Run the install command once the displayed version is published on npm. If you already have the package locally, skip installation.',
+    'Node 24 veya üstünü ve projenizin paket yöneticisini kullanın. Gösterilen sürüm npm’de yayımlandığında kurulum komutunu çalıştırın. Paket yerel olarak kuruluysa bu adımı atlayın.',
+    'استخدم إصدار Node 24 أو أحدث ومدير الحزم المعتمد في مشروعك. شغّل أمر التثبيت بعد نشر الإصدار المعروض على npm. تجاوز التثبيت إذا كانت الحزمة متوفرة محليًا.',
   ],
   start: [
     'Choose a component from the menu and open an example that matches your task. For a multi-file example, copy every file into the same folder and check the listed dependencies.',

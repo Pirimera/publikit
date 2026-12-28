@@ -142,7 +142,7 @@
     },
     "packages/activity": {
       "name": "@publikit/activity",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "dependencies": {
         "@publikit/ui": "workspace:*",
         "@publikit/utils": "workspace:*",
@@ -169,7 +169,7 @@
     },
     "packages/block-editor": {
       "name": "@publikit/block-editor",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "dependencies": {
         "@publikit/hooks": "workspace:*",
         "@publikit/ui": "workspace:*",
@@ -240,7 +240,7 @@
     },
     "packages/bottomnavigation": {
       "name": "@publikit/bottomnavigation",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "dependencies": {
         "@publikit/hooks": "workspace:*",
         "@publikit/ui": "workspace:*",
@@ -266,7 +266,7 @@
     },
     "packages/cli": {
       "name": "@publikit/cli",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "bin": {
         "publikit": "./bin/publikit.mjs",
       },
@@ -276,7 +276,7 @@
     },
     "packages/colorpicker": {
       "name": "@publikit/colorpicker",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "dependencies": {
         "@publikit/ui": "workspace:*",
         "@publikit/utils": "workspace:*",
@@ -302,7 +302,7 @@
     },
     "packages/dynamicbar": {
       "name": "@publikit/dynamicbar",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "dependencies": {
         "@publikit/hooks": "workspace:*",
         "@publikit/liquid-glass": "workspace:*",
@@ -335,7 +335,7 @@
     },
     "packages/filebrowser": {
       "name": "@publikit/filebrowser",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "dependencies": {
         "@publikit/ui": "workspace:*",
         "@publikit/utils": "workspace:*",
@@ -360,7 +360,7 @@
     },
     "packages/filtersbar": {
       "name": "@publikit/filtersbar",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "dependencies": {
         "@publikit/rulebuilder": "workspace:*",
         "@publikit/ui": "workspace:*",
@@ -387,7 +387,7 @@
     },
     "packages/generative": {
       "name": "@publikit/generative",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "dependencies": {
         "@publikit/ui": "workspace:*",
         "@publikit/views": "workspace:*",
@@ -411,7 +411,7 @@
     },
     "packages/hooks": {
       "name": "@publikit/hooks",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "dependencies": {
         "@publikit/utils": "workspace:*",
       },
@@ -431,7 +431,7 @@
     },
     "packages/imagepicker": {
       "name": "@publikit/imagepicker",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "dependencies": {
         "@publikit/ui": "workspace:*",
         "@publikit/utils": "workspace:*",
@@ -458,7 +458,7 @@
     },
     "packages/liquid-glass": {
       "name": "@publikit/liquid-glass",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "devDependencies": {
         "@testing-library/react": "^16.3.3",
         "@types/bun": "1.5.0",
@@ -476,7 +476,7 @@
     },
     "packages/live-activity": {
       "name": "@publikit/live-activity",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "dependencies": {
         "@publikit/ui": "workspace:*",
         "@publikit/utils": "workspace:*",
@@ -502,7 +502,7 @@
     },
     "packages/media": {
       "name": "@publikit/media",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "dependencies": {
         "@publikit/ui": "workspace:*",
         "@publikit/utils": "workspace:*",
@@ -559,7 +559,7 @@
     },
     "packages/navigationrail": {
       "name": "@publikit/navigationrail",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "dependencies": {
         "@publikit/hooks": "workspace:*",
         "@publikit/ui": "workspace:*",
@@ -585,7 +585,7 @@
     },
     "packages/rulebuilder": {
       "name": "@publikit/rulebuilder",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "dependencies": {
         "@publikit/ui": "workspace:*",
         "@publikit/utils": "workspace:*",
@@ -611,7 +611,7 @@
     },
     "packages/timeline": {
       "name": "@publikit/timeline",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "dependencies": {
         "@publikit/ui": "workspace:*",
         "@publikit/utils": "workspace:*",
@@ -635,7 +635,7 @@
     },
     "packages/ui": {
       "name": "@publikit/ui",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "dependencies": {
         "@publikit/hooks": "workspace:*",
         "@publikit/utils": "workspace:*",
@@ -672,7 +672,7 @@
     },
     "packages/utils": {
       "name": "@publikit/utils",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "dependencies": {
         "cn": "^0.5.2",
         "date-fns": "^4.4.0",
@@ -684,7 +684,7 @@
     },
     "packages/views": {
       "name": "@publikit/views",
-      "version": "2.0.0-beta.0",
+      "version": "2.0.0",
       "dependencies": {
         "@publikit/hooks": "workspace:*",
         "@publikit/ui": "workspace:*",
