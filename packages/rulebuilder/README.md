@@ -18,7 +18,7 @@ Styled rule builder for custom filters, search builders, and similar UIs.
 
 ## Installation
 
-Install `@publikit/rulebuilder` and its Publikit dependencies from matching local archives.
+Install `@publikit/rulebuilder` from npm. Pin all direct Publikit dependencies to the same version.
 With `@publikit/cli` installed, run `publikit styles rulebuilder` to list the CSS imports.
 
 Import `@publikit/ui/styles.css` and then `@publikit/rulebuilder/styles.css` once in the app Tailwind v4 stylesheet.

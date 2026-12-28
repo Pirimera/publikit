@@ -8,6 +8,7 @@ import { source } from './project.mjs';
 import { audit, dryRun } from './candidate/audit.mjs';
 import { client, install } from './candidate/install.mjs';
 import { checkConsumer } from './candidate/consumer.mjs';
+import { stable } from './compatibility/stable.mjs';
 import { managers } from './package-managers.mjs';
 
 const origin = source();
@@ -22,6 +23,7 @@ const temp = mkdtempSync(join(realpathSync.native(tmpdir()), 'publikit-consumers
 assert(relative(repo, temp).startsWith('..') || /^[a-z]:/i.test(relative(repo, temp)), 'Consumer in workspace');
 const report = {
   source: origin,
+  maintenance: version === stable.version,
   version,
   createdAt: new Date().toISOString(),
   tools: {
@@ -43,7 +45,7 @@ try {
   save();
   const rows = buildArchives(output);
   writeArtifacts(output, rows);
-  report.packages = await Promise.all([...rows.values()].map((row) => audit(row, origin.commit)));
+  report.packages = await Promise.all([...rows.values()].map((row) => audit(row, origin.commit, report.maintenance)));
   save();
   console.log('Inspected', rows.size, 'archives and read npm tags');
   await dryRun(temp, rows, report.packages);

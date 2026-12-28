@@ -6,6 +6,7 @@ import { packages, repo, run } from '../workspace.mjs';
 import { checkLicenses } from '../licenses.mjs';
 import { noticesName } from '../notices.mjs';
 import { registry } from '../baseline/inventory.mjs';
+import { checkHistory } from '../compatibility/stable.mjs';
 import { version } from '../pack.mjs';
 import { needsWithdrawal, releaseTag } from '../versions.mjs';
 import { client } from './install.mjs';
@@ -63,7 +64,7 @@ export function registryReview(metadata, held, targetVersion = version) {
   };
 }
 
-export async function audit(row, commit) {
+export async function audit(row, commit, maintenance = false) {
   const { name, path, archive, requires } = row;
   const pkg = archive.manifest;
   const folder = basename(name);
@@ -91,7 +92,8 @@ export async function audit(row, commit) {
     assert.deepEqual(pkg.publishConfig, { access: 'public', tag });
   }
   const metadata = await registry(name);
-  assert(!metadata.candidateTaken, name + '@' + version + ' already taken');
+  const observation = registryReview(metadata, Boolean(pkg.private) || maintenance);
+  checkHistory(name, version, observation, maintenance);
   return {
     name,
     version,
@@ -105,7 +107,7 @@ export async function audit(row, commit) {
     licenses,
     held: Boolean(pkg.private),
     holdReasons: row.holdReasons,
-    registry: registryReview(metadata, Boolean(pkg.private)),
+    registry: observation,
   };
 }
 

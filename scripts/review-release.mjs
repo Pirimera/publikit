@@ -8,6 +8,7 @@ import { checkDistribution, commonVersion, releaseTag } from './versions.mjs';
 import { inspectArchive } from './archive.mjs';
 import { releasePlan } from './release-waves.mjs';
 import { managers } from './package-managers.mjs';
+import { checkHistory, requireRelease } from './compatibility/stable.mjs';
 import { checkInstallations } from './installations/evidence.mjs';
 
 export function checkConsumers({ tools, consumers }) {
@@ -29,6 +30,7 @@ const digest = (text) => createHash('sha256').update(text).digest('hex');
 
 export function review(directory) {
   const summary = inspectCandidate(directory);
+  requireRelease(summary);
   assert.deepEqual(summary.source, source(), 'Review requires the original checkout');
   return summary;
 }
@@ -86,7 +88,7 @@ export function inspectCandidate(directory) {
       assert(before && typeof before === 'object' && !Array.isArray(before));
       for (const value of Object.values(before)) assert(versions.includes(value));
     }
-    assert(!versions?.includes(version), name + ' version already used');
+    checkHistory(name, version, row.registry, report.maintenance);
     return { wave, name, file, sha512, held, reasons: row.holdReasons, before, versions };
   });
   assert.deepEqual([...releasePlan(archived)], [...plan], 'Archive dependencies differ from source');
@@ -95,7 +97,7 @@ export function inspectCandidate(directory) {
   const installations = readFileSync(join(directory, 'installations.json'), 'utf8');
   const rows = new Map(report.packages.map(pkg => [pkg.name, { archive: pkg }]));
   checkInstallations(JSON.parse(installations), version, plan, rows);
-  return { source: report.source, version, tag, packages, installationsSha256: digest(installations) };
+  return { ...(report.maintenance ? { maintenance: true } : {}), source: report.source, version, tag, packages, installationsSha256: digest(installations) };
 }
 
 async function readRegistry(name) {
@@ -108,6 +110,7 @@ async function readRegistry(name) {
 }
 
 export async function checkApproval(summary, approval, commit, read = readRegistry) {
+  requireRelease(summary);
   const { version, tag, packages, source: origin } = summary;
   assert.match(commit, /^[0-9a-f]{40}$/);
   assert.equal(origin.commit, commit, 'Commit changed');
@@ -145,11 +148,13 @@ if (import.meta.main) {
   const [mode, path] = process.argv.slice(2);
   assert(path && ['prepare', 'verify'].includes(mode), 'Expected prepare or verify and a candidate directory');
   const directory = resolve(path);
-  const summary = review(directory);
+  const summary = mode === 'prepare' ? inspectCandidate(directory) : review(directory);
+  assert.deepEqual(summary.source, source(), 'Review requires the original checkout');
   const text = serialize(summary);
-  const file = join(directory, 'review.json');
+  const file = join(directory, summary.maintenance ? 'maintenance.json' : 'review.json');
   if (mode === 'prepare') {
     writeFileSync(file, text);
+    if (summary.maintenance) console.log('Maintenance only. No release artifact or approval.');
     console.log('Review SHA-256:', digest(text), '\n');
     for (const [wave, rows] of Object.entries(Object.groupBy(summary.packages, (pkg) => pkg.wave))) {
       console.log('Wave', wave, '·', rows.filter((pkg) => pkg.held).length, 'held\n');

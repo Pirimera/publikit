@@ -2,7 +2,7 @@
 
 Mobile bottom navigation bar. By default, up to five slots fit in the bar. Other destinations open from a "More" button in a bottom drawer. An optional trailing slot holds a user menu or another control. Items use `NavItem` from `@publikit/ui` and share visibility, badge and overflow rules with `@publikit/navigationrail`.
 
-Install `@publikit/bottomnavigation` and its Publikit dependencies from matching local archives.
+Install `@publikit/bottomnavigation` from npm. Pin all direct Publikit dependencies to the same version.
 With `@publikit/cli` installed, run `publikit styles bottomnavigation` to list the CSS imports.
 
 Built on `@publikit/ui` (theme, `NavItem`, `Drawer`, `RoutingAdapter`), `@publikit/hooks` and `@publikit/utils`.

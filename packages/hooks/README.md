@@ -8,7 +8,7 @@ Generic, reusable React behaviour hooks with no styled UI or CSS dependencies.
 
 ## Installation
 
-Install `@publikit/hooks` and its Publikit dependencies from matching local archives.
+Install `@publikit/hooks` from npm. Pin all direct Publikit dependencies to the same version.
 
 ## External packages
 

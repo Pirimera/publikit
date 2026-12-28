@@ -11,7 +11,7 @@ classes. Routing, labels, icons and error handling come from the host.
 
 ## Installation
 
-Install `@publikit/navigationrail` and its Publikit dependencies from matching local archives.
+Install `@publikit/navigationrail` from npm. Pin all direct Publikit dependencies to the same version.
 With `@publikit/cli` installed, run `publikit styles navigationrail` to list the CSS imports.
 
 `@publikit/hooks`, `@publikit/ui` and `@publikit/utils` come with the package. The app needs

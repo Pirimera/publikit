@@ -1,7 +1,5 @@
 # @publikit/ui
 
-> **Preview** · This build is pending npm release. Use matching local archives.
-
 Styled parts on UI SDK for Publikit applications, components built from them,
 and theme CSS. Import `cn` from `@publikit/utils` and `useIsMobile` from
 `@publikit/hooks`. The terms (part, component, primitive, slot) are in
@@ -44,7 +42,7 @@ day or starts at the first allowed day.
 
 ## Installation
 
-Install `@publikit/ui` and its Publikit dependencies from matching local archives.
+Install `@publikit/ui` from npm. Pin all direct Publikit dependencies to the same version.
 
 The app installs the peers listed under [External packages](#external-packages).
 Add `recharts` only if you use the Chart components (`@publikit/ui/chart`).
