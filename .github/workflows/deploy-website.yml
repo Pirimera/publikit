@@ -1,0 +1,72 @@
+name: Deploy website
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: deploy-publikit-dev
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'Pirimera/publikit' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: website
+      url: https://publikit.dev
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Identify the latest successful Website run for this commit
+        id: website
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/deploy-website.mjs artifact >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.website.outputs.run }}
+          name: publikit-web-${{ steps.website.outputs.attempt }}
+          path: apps/web/dist
+      - name: Check the assets and Cloudflare configuration
+        working-directory: apps/web
+        run: |
+          set -euo pipefail
+          test -s dist/index.html
+          test -s dist/sitemap.xml
+          test -s dist/404.html
+          npm install --prefix "$RUNNER_TEMP/cloudflare" --no-save --ignore-scripts --no-audit --no-fund cf@1.1.0
+          bin="$RUNNER_TEMP/cloudflare/node_modules/.bin"
+          "$bin/cf" deploy dist --dry-run
+          echo "$bin" >> "$GITHUB_PATH"
+      - name: Confirm main has not advanced
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api repos/Pirimera/publikit/branches/main --jq .commit.sha)" = "$GITHUB_SHA"
+      - name: Deploy the tested assets and bind publikit.dev
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          node ../../scripts/deploy-website.mjs target
+          cf deploy dist --message "$GITHUB_SHA"
+      - name: Verify the public site over HTTPS
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 30 --retry-delay 10 --retry-all-errors --max-time 15 https://publikit.dev/sitemap.xml -o "$RUNNER_TEMP/sitemap.xml"
+          cmp apps/web/dist/sitemap.xml "$RUNNER_TEMP/sitemap.xml"
+          for page in / /tr/ /ar/ /docs/; do
+            curl -fsS --max-time 20 "https://publikit.dev$page" -o "$RUNNER_TEMP/page.html"
+            grep -F "https://publikit.dev$page\"" "$RUNNER_TEMP/page.html" > /dev/null
+          done
