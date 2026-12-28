@@ -78,7 +78,16 @@ export function inspectCandidate(directory) {
     assert.deepEqual(row.holdReasons, item.holdReasons);
     assert.equal(held, row.holdReasons.length > 0);
     if (!held) assert.deepEqual(archive.manifest.publishConfig, { access: 'public', tag });
-    return { wave, name, file, sha512, held, reasons: row.holdReasons };
+    const { status, before, versions, unpublished } = row.registry;
+    assert(status === 404 || status === 200, name + ' missing registry observation');
+    if (status === 404) assert.equal(before, null);
+    else {
+      assert.equal(unpublished, false);
+      assert(before && typeof before === 'object' && !Array.isArray(before));
+      for (const value of Object.values(before)) assert(versions.includes(value));
+    }
+    assert(!versions?.includes(version), name + ' version already used');
+    return { wave, name, file, sha512, held, reasons: row.holdReasons, before, versions };
   });
   assert.deepEqual([...releasePlan(archived)], [...plan], 'Archive dependencies differ from source');
   assert.deepEqual(readdirSync(directory).filter((file) => file.endsWith('.tgz')).sort(),
@@ -156,6 +165,10 @@ if (import.meta.main) {
       packages: process.env.RELEASE_PACKAGES,
       digest: process.env.RELEASE_DIGEST,
     }, process.env.GITHUB_SHA);
+    if (summary.tag === 'latest' && selected[0].wave !== 'A') {
+      const { verifyConsumers } = await import('./publication/consumers.mjs');
+      await verifyConsumers(directory, summary.packages.slice(0, summary.packages.indexOf(selected[0])));
+    }
     console.log('Verified approval for', selected.map((pkg) => pkg.name), 'No publication performed.');
   }
 }

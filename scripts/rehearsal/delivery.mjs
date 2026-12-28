@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { integrity } from './registry.mjs';
-import { releaseTag } from '../versions.mjs';
+import { needsWithdrawal, releaseTag } from '../versions.mjs';
 
 async function verify(registry, row, metadata, restored = false) {
   const { name, manifest, sha512, before } = row;
@@ -8,7 +8,7 @@ async function verify(registry, row, metadata, restored = false) {
   const current = metadata.versions[manifest.version];
   assert(current, name + ' version missing');
   const { dist, ...published } = current;
-  const firstWithdrawn = restored && before === null;
+  const firstWithdrawn = restored && needsWithdrawal(before, manifest.version);
   if (firstWithdrawn) {
     assert(published.deprecated, name + ' missing withdrawal notice');
     delete published.deprecated;
@@ -17,7 +17,7 @@ async function verify(registry, row, metadata, restored = false) {
   assert.equal(dist.integrity, sha512, name + ' registry integrity mismatch');
   assert.equal(integrity(await registry.download(name, dist.tarball)), sha512, name + ' download mismatch');
   const tag = releaseTag(manifest.version);
-  const keepLatest = firstWithdrawn && tag === 'latest';
+  const keepLatest = firstWithdrawn && tag === 'latest' && !before?.latest;
   const tags = restored && !keepLatest ? { ...before } : { ...before, [tag]: manifest.version };
   assert.deepEqual(metadata['dist-tags'], tags, name + ' unexpected registry tags');
 }
@@ -87,7 +87,7 @@ export async function rollback(registry, rows) {
     }
     const after = await registry.read(name);
     await verify(registry, row, after, true);
-    changes.push({ name, before, restored: after['dist-tags'], withdrawn: before === null });
+    changes.push({ name, before, restored: after['dist-tags'], withdrawn: needsWithdrawal(before, manifest.version) });
   }
   return changes;
 }

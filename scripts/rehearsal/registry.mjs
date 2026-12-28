@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { isDeepStrictEqual } from 'node:util';
-import { releaseTag } from '../versions.mjs';
+import { needsWithdrawal, releaseTag } from '../versions.mjs';
 
 export const integrity = (bytes) => 'sha512-' + createHash('sha512').update(bytes).digest('base64');
 
@@ -53,8 +53,8 @@ export async function startRehearsal(rows, faults = new Map()) {
       if (req.headers['x-rehearsal-key'] !== key) return reply(403, {});
       if (req.method === 'PATCH') {
         if (!current || !isDeepStrictEqual(record['dist-tags'], { ...before, [tag]: version })) return reply(409, {});
-        record['dist-tags'] = before === null && tag === 'latest' ? { latest: version } : { ...before };
-        if (before === null) current.deprecated = 'Withdrawn during local rehearsal';
+        record['dist-tags'] = !before?.latest && tag === 'latest' ? { ...before, latest: version } : { ...before };
+        if (needsWithdrawal(before, version)) current.deprecated = 'Withdrawn during local rehearsal';
         return reply(200, {});
       }
       if (req.method !== 'PUT') return reply(405, {});

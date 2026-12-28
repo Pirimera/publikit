@@ -7,7 +7,7 @@ import { checkLicenses } from '../licenses.mjs';
 import { noticesName } from '../notices.mjs';
 import { registry } from '../baseline/inventory.mjs';
 import { version } from '../pack.mjs';
-import { releaseTag } from '../versions.mjs';
+import { needsWithdrawal, releaseTag } from '../versions.mjs';
 import { client } from './install.mjs';
 import { startRegistry } from './registry.mjs';
 
@@ -48,8 +48,8 @@ export function registryReview(metadata, held, targetVersion = version) {
   let rollback = null;
   if (plan) {
     if (tags[target]) rollback = { restore: target, version: tags[target] };
-    else if (target === 'latest') rollback = { withdraw: targetVersion };
-    else rollback = { remove: target };
+    else if (target === 'beta') rollback = { remove: target };
+    if (needsWithdrawal(tags, targetVersion)) rollback = { ...rollback, withdraw: targetVersion };
   }
   return {
     status,

@@ -8,7 +8,7 @@ import { json, repo, run } from '../workspace.mjs';
 import { peerVersions } from '../baseline/consumer.mjs';
 import { startRegistry } from './registry.mjs';
 
-const npm =
+export const npm =
   process.platform === 'win32'
     ? [
         process.execPath,

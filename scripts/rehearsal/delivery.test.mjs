@@ -10,9 +10,9 @@ const smoke = (available) => ({
   archives: Object.fromEntries([...available].map(([name, row]) => [name, row.archive.integrity])),
 });
 
-async function fixture(t, fault, release = version) {
+async function fixture(t, fault, release = version, initial) {
   const data = [
-    [one, 'A', [], { latest: '1.0.0', beta: '1.2.0-beta.1', next: '1.1.0' }],
+    [one, 'A', [], initial ?? { latest: '1.0.0', beta: '1.2.0-beta.1', next: '1.1.0' }],
     [two, 'A', [one], { latest: '1.0.0' }],
     [three, 'A', [two], null],
     [four, 'B', [one], null],
@@ -178,4 +178,16 @@ test('rehearsal endpoint is local, refuses unsolicited writes and cannot proxy',
   }
   assert.equal((await fetch(server.url + 'react')).status, 404);
   assert.deepEqual(server.attempts, []);
+});
+
+test('partial stable rollback retains beta, restores prior latest and withdraws the failed stable', async (t) => {
+  const initial = { latest: version, beta: version };
+  const { rows, server } = await fixture(t, 'before', '2.0.0', initial);
+  await assert.rejects(deliver(server, rows, 'A', [], smoke), { name: 'TypeError' });
+  const changes = await rollback(server, rows);
+  assert.deepEqual(changes, [{ name: one, before: initial, restored: initial, withdrawn: true }]);
+  const record = await server.read(one);
+  assert(record.versions['2.0.0'].deprecated);
+  assert(!record.versions[version].deprecated);
+  assert.deepEqual(await rollback(server, rows), changes);
 });

@@ -1,4 +1,5 @@
 name: Verify release approval
+run-name: Review ${{ inputs.wave }} ${{ inputs.digest }} ${{ inputs.run_id }}
 on:
   workflow_dispatch:
     inputs:
@@ -37,7 +38,7 @@ jobs:
   verify:
     if: github.ref == 'refs/heads/main' && github.repository == 'Pirimera/publikit'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       OPENUI_TELEMETRY_DISABLED: '1'
       RUN_ID: ${{ inputs.run_id }}
