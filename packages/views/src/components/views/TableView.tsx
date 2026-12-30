@@ -119,6 +119,17 @@ export function TableView<T extends { id: string }>({
   const [viewport, setViewport] = useState<HTMLElement | null>(null);
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const closed = collapsedGroupIds ?? collapsed;
+  const [localOrder, setLocalOrder] = useState<string[]>([]);
+  const [localWidths, setLocalWidths] = useState<Record<string, number>>({});
+
+  const changeOrder = (next: string[]) => {
+    if (columnOrder === undefined) setLocalOrder(next);
+    onColumnOrderChange?.(next);
+  };
+  const changeWidths = (next: Record<string, number>) => {
+    if (columnWidths === undefined) setLocalWidths(next);
+    onColumnWidthsChange?.(next);
+  };
 
   const pickerColumns = allColumns ?? columns;
   // Stored preferences can outlive columns. Keep at least one pickable column.
@@ -253,10 +264,10 @@ export function TableView<T extends { id: string }>({
                   columns={dataColumns}
                   sort={sorts}
                   onSortChange={onSortChange && ((next) => onSortChange(next.map((entry) => ({ field: sortField(entry.id), direction: entry.direction }))))}
-                  columnOrder={columnOrder}
-                  onColumnOrderChange={onColumnOrderChange}
-                  columnWidths={columnWidths}
-                  onColumnWidthsChange={onColumnWidthsChange}
+                  columnOrder={columnOrder ?? localOrder}
+                  onColumnOrderChange={changeOrder}
+                  columnWidths={columnWidths ?? localWidths}
+                  onColumnWidthsChange={changeWidths}
                   density={density}
                   selectedId={selectedItemId}
                   onRowSelect={onItemSelect}
