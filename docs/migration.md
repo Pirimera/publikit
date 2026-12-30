@@ -57,6 +57,7 @@ Use ESM imports from the export map and remove CommonJS `require()` calls for Pu
 | `@publikit/filtersbar` | Use `select` and `multiSelect` items in place of dropdown filters. Restore the layout with `config.initialLayout` and persist `config.onLayoutChange` in the host. |
 | `@publikit/rulebuilder` | Check saved operators against the current field types. Store numeric ranges as `[min, max]`. Test incomplete rules with strict evaluation before restoring saved filters. |
 | `@publikit/timeline` | Compare UTC calendar days, treat the window end as exclusive and move legend text to `slots.legend`. Remove the old `TimelineToolbar` import. |
+| `@publikit/gridlayout` | New package with nothing to replace. The package README maps react-grid-layout names and saved layouts. |
 | `@publikit/filebrowser` | Replace `FileBrowserPanel` with `FileBrowser` and its parts. Fetch folders and handle cancellation in the host. Set `confirmDisabled` on the root. Use `FileBrowserCrumb` for breadcrumb data. |
 | `@publikit/imagepicker` | Replace `ImagePickerButton` with `ImagePicker` and its trigger or a controlled `ImagePickerDialog`. Supply an upload callback, honor its abort signal and revoke host-owned preview URLs in the host. |
 | `@publikit/colorpicker` | Compose `ColorPicker` with children in place of `variant`. Store the hexadecimal value from `onChange`, including the alpha channel when present. |

@@ -13,7 +13,7 @@ const version = stable.version;
 const state = { status: 200, before: { latest: version }, versions: [version], unpublished: false };
 
 test('only the complete pinned stable version can be rehearsed after publication', () => {
-  assert.deepEqual(Object.keys(stable.integrity).sort(), [...libraries().keys()].sort());
+  assert.deepEqual([...Object.keys(stable.integrity), ...stable.unreleased].sort(), [...libraries().keys()].sort());
   for (const value of Object.values(stable.integrity)) assert.match(value, /^sha512-[A-Za-z0-9+/]{86}==$/);
   checkHistory(name, version, state, true);
   for (const patch of [{ status: 404 }, { before: { latest: '0.1.0' } }, { versions: [] }, { unpublished: true }]) {
@@ -22,6 +22,17 @@ test('only the complete pinned stable version can be rehearsed after publication
   assert.throws(() => checkHistory(name, '9.9.9', state, true));
   assert.throws(() => checkHistory(name, version, state, false), /already used/);
   checkHistory(name, '9.9.9', state, false);
+});
+
+test('a package added since the baseline must be absent from npm until its first release', () => {
+  const missing = { status: 404, before: null, versions: [], unpublished: false };
+  for (const added of stable.unreleased) {
+    checkHistory(added, version, missing, true);
+    assert.throws(() => checkHistory(added, version, state, true), /already on npm/);
+    assert.throws(() => checkHistory(added, '9.9.9', missing, true));
+    checkHistory(added, '9.9.9', missing, false);
+  }
+  assert.throws(() => checkHistory('@publikit/unknown', version, missing, true));
 });
 
 test('maintenance reports are rejected before any approval or registry lookup', async () => {
@@ -64,6 +75,16 @@ test('API changes distinguish new components from breaking existing callers', ()
     'entry pkg/css': 'breaking', 'declaration A': 'review', 'export B': 'breaking',
     'prop A.key': 'breaking', 'prop A.size': 'breaking', 'component C': 'addition', 'prop C.key': 'addition',
   });
+});
+
+test('a required peer breaks an existing package and not one that is new', () => {
+  const required = { range: '>=19', required: true };
+  const before = new Map([['entry @publikit/ui/styles.css', []]]);
+  const after = new Map([...before, ['peer @publikit/ui react', required], ['entry @publikit/ui-next', []],
+    ['peer @publikit/ui-next react', required]]);
+  const changes = Object.fromEntries(compare(before, after).map(row => [row.key, row.impact]));
+  assert.equal(changes['peer @publikit/ui react'], 'breaking');
+  assert.equal(changes['peer @publikit/ui-next react'], 'review');
 });
 
 test('the required workflows replay recorded streams and compare archives before review', () => {

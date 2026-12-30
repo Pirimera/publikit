@@ -18,6 +18,7 @@
         "@publikit/filebrowser": "workspace:*",
         "@publikit/filtersbar": "workspace:*",
         "@publikit/generative": "workspace:*",
+        "@publikit/gridlayout": "workspace:*",
         "@publikit/hooks": "workspace:*",
         "@publikit/imagepicker": "workspace:*",
         "@publikit/liquid-glass": "workspace:*",
@@ -68,6 +69,7 @@
         "@publikit/filebrowser": "workspace:*",
         "@publikit/filtersbar": "workspace:*",
         "@publikit/generative": "workspace:*",
+        "@publikit/gridlayout": "workspace:*",
         "@publikit/hooks": "workspace:*",
         "@publikit/imagepicker": "workspace:*",
         "@publikit/liquid-glass": "workspace:*",
@@ -115,6 +117,7 @@
         "@publikit/filebrowser": "workspace:*",
         "@publikit/filtersbar": "workspace:*",
         "@publikit/generative": "workspace:*",
+        "@publikit/gridlayout": "workspace:*",
         "@publikit/hooks": "workspace:*",
         "@publikit/imagepicker": "workspace:*",
         "@publikit/liquid-glass": "workspace:*",
@@ -397,6 +400,30 @@
         "@testing-library/react": "^16.3.3",
         "@types/bun": "1.5.0",
         "@types/node": "^26.6.12",
+        "@types/react": "^19.3.4",
+        "@types/react-dom": "^19.3.0",
+        "jsdom": "^31.3.0",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "typescript": "npm:@typescript/typescript6@^6.0.2",
+      },
+      "peerDependencies": {
+        "react": ">=19.2.0",
+        "react-dom": ">=19.2.0",
+      },
+    },
+    "packages/gridlayout": {
+      "name": "@publikit/gridlayout",
+      "version": "2.0.0",
+      "dependencies": {
+        "@publikit/ui": "workspace:*",
+        "@publikit/utils": "workspace:*",
+        "@ui-sdk/core": "0.1.0-beta.26",
+        "@ui-sdk/react": "0.1.0-beta.26",
+      },
+      "devDependencies": {
+        "@testing-library/react": "^16.3.3",
+        "@types/bun": "1.5.0",
         "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
         "jsdom": "^31.3.0",
@@ -1036,6 +1063,8 @@
     "@publikit/filtersbar": ["@publikit/filtersbar@workspace:packages/filtersbar"],
 
     "@publikit/generative": ["@publikit/generative@workspace:packages/generative"],
+
+    "@publikit/gridlayout": ["@publikit/gridlayout@workspace:packages/gridlayout"],
 
     "@publikit/hooks": ["@publikit/hooks@workspace:packages/hooks"],
 

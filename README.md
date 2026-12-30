@@ -26,7 +26,7 @@ cover development agents.
   boundaries, catalog generation and release checks.
 
 The [source repository](https://github.com/Pirimera/publikit) is public.
-All 20 packages are available on npm. See the [2.x migration guide](./docs/migration.md) and [maintenance checks](./docs/maintenance.md).
+20 of the 21 packages are available on npm. `gridlayout` arrives with the next release. See the [2.x migration guide](./docs/migration.md) and [maintenance checks](./docs/maintenance.md).
 
 ## Get started
 
@@ -64,6 +64,7 @@ Upgrading an existing project? Follow the [2.x migration guide](./docs/migration
 | [`generative`](./packages/generative) | Read-only reports from host data and a versioned JSON schema. Try [Generate](http://localhost:6622/examples/generate/) on the local website. |
 | [`media`](./packages/media) | Content cards, content detail, multi-media preview and video players |
 | [`filtersbar`](./packages/filtersbar), [`rulebuilder`](./packages/rulebuilder) | Filter bar; rule builder for filters and queries |
+| [`gridlayout`](./packages/gridlayout) | Grid of items people move and resize, with keyboard controls |
 | [`timeline`](./packages/timeline) | Day-based timeline grid |
 | [`activity`](./packages/activity) | Activity and comment timeline with a composer |
 | [`block-editor`](./packages/block-editor) | TipTap block editor; hosts inject packs and services |
@@ -260,11 +261,11 @@ Source manifests are private. The build starts at each exported
 TypeScript entry, preserves ESM module boundaries and produces declarations,
 relative CSS sources, JSON catalogs, README and license notices. Dependencies
 between Publikit packages, including peers, use the exact candidate version
-from the 20 package manifests. [Changesets](./.changeset/config.json) keeps
+from the 21 package manifests. [Changesets](./.changeset/config.json) keeps
 them in a single fixed group. Staging leaves workspace imports
 unchanged. Review the tarball manifest and contents before approving a release.
 
-All 20 libraries carry the [MIT license](https://spdx.org/licenses/MIT.html).
+All 21 libraries carry the [MIT license](https://spdx.org/licenses/MIT.html).
 Each package ships its own Pirimera copyright and license. See the
 [contributor credits](./CONTRIBUTORS.md) for earlier work. UI and Liquid Glass
 also retain their third-party notices. The website is excluded from npm publication.

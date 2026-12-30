@@ -1,6 +1,6 @@
 # Release review
 
-Publikit versions the 20 distributable packages together. Source manifests stay private. The root, website, catalog and Field Journal are private consumers or tools and never enter the distribution set. The website has a separate validation workflow.
+Publikit versions the 21 distributable packages together. Source manifests stay private. The root, website, catalog and Field Journal are private consumers or tools and never enter the distribution set. The website has a separate validation workflow.
 
 See [stable maintenance](./maintenance.md) for the SemVer decision, compatibility report and baseline refresh. At the pinned stable version the local rehearsal reads `maintenance.json`. Only an unused version can produce a new release review.
 
@@ -48,27 +48,27 @@ Review the tested commit, installation matrix, registry observations and dry-run
 
 ## Inspect the installation matrix
 
-In addition to the six full installations, `test:installations` runs 23 isolated
+In addition to the six full installations, `test:installations` runs 24 isolated
 projects per manager. The three managers have separate workers and loopback
 registries. Each project starts with a new install directory and cache.
 
 | Case | Direct Publikit dependencies | Checks |
 | --- | --- | --- |
-| One package, repeated for all 20 | Only the requested package | Resolve its transitive dependencies from each importer, bundle public entries without optional peers, or run the standalone CLI and its skill |
+| One package, repeated for all 21 | Only the requested package | Resolve its transitive dependencies from each importer, bundle public entries without optional peers, or run the standalone CLI and its skill |
 | Wave A | First 8 packages | Recharts, filters, agent actions and validated reports in Field Journal, including offline fallbacks and mobile RTL |
-| Wave B | First 16 packages | Recharts and all ten optional Video.js adapters load in a browser without playing external media |
-| Wave C | All 20 packages | No optional peers, including the chart and media engines. Check editor commands and translations |
+| Wave B | First 17 packages | Recharts and all ten optional Video.js adapters load in a browser without playing external media |
+| Wave C | All 21 packages | No optional peers, including the chart and media engines. Check editor commands and translations |
 
 The host supplies required external peers. Each registry serves only the expected
 Publikit dependency graph. Every wave checks TypeScript, the installed CLI and
 skill, schema validation and Tailwind rendering in development and production.
-Read `installations.json` alongside `report.json`. Review requires all 69 cases
+Read `installations.json` alongside `report.json`. Review requires all 72 cases
 and matching archive digests. The SHA-256 of the installation evidence is part
 of `review.json`. Repeating the matrix requires a fresh review of the results.
 
 ## Review one wave
 
-The [release plan](../scripts/release-waves.mjs) assigns each library to one wave. A contains the eight core libraries and tools, B the eight application components and C the four specialized packages. The packer computes the order within each wave from dependencies, peers and optional dependencies. A dependency on a later wave stops the build. The reviewer checks the order and dependency graph against both source and packaged manifests.
+The [release plan](../scripts/release-waves.mjs) assigns each library to one wave. A contains the eight core libraries and tools, B the nine application components and C the four specialized packages. The packer computes the order within each wave from dependencies, peers and optional dependencies. A dependency on a later wave stops the build. The reviewer checks the order and dependency graph against both source and packaged manifests.
 
 Choose a single wave. Copy its complete list of scoped package names in order from the review output. Confirm the names against the reviewed file before submitting the manual check. The digest covers all three waves. A change to any archive requires another review. Never remove a held package from the list to make a wave pass.
 

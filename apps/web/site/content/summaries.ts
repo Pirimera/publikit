@@ -46,6 +46,7 @@ export const summaries: Record<string, { tr: string; ar: string }> = {
   'recipes/list-detail': { tr: 'Listedeki kaydı seçip ayrıntılarını yan panelde açın.', ar: 'حدّد سجلًا من القائمة وافتح تفاصيله في لوحة جانبية.' },
   'recipes/read-only-kanban': { tr: 'Taşımaya kapalı bir Kanban panosunda kayıtları görüntüleyin.', ar: 'اعرض السجلات على لوحة كانبان للقراءة فقط.' },
   'recipes/shared-navigation': { tr: 'Aynı hedeflerden farklı ekranlara uygun gezinme düzenleri oluşturun.', ar: 'أنشئ تنقّلًا ملائمًا لمختلف الشاشات بالوجهات نفسها.' },
+  'gridlayout/grid-layout': { tr: 'Öğeleri sürükleyerek veya klavyeyle taşıyıp boyutlandırın.', ar: 'انقل العناصر وغيّر حجمها بالسحب أو بلوحة المفاتيح.' },
   'rulebuilder/rule-builder': { tr: 'Alanları, işleçleri ve değerleri kullanarak koşul grupları oluşturun.', ar: 'أنشئ مجموعات الشروط من الحقول والمعاملات والقيم.' },
   'timeline/timeline': { tr: 'Olayları zaman sırasına göre düzenleyin.', ar: 'رتّب الأحداث حسب تسلسلها الزمني.' },
   'ui/accordion': { tr: 'Bölümleri başlıklarından açıp kapatın.', ar: 'وسّع الأقسام واطوها عبر عناوينها.' },

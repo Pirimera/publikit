@@ -38,14 +38,14 @@ test('resolve dependency edges from the importer and reject missing, duplicate o
 test('single installs declare only one root and expose only its transitive prerequisites', () => {
   const plan = releasePlan([...libraries().values()]);
   const cases = installationCases(plan);
-  assert.equal(cases.length, 23);
+  assert.equal(cases.length, 24);
   const singles = cases.filter(item => !item.wave);
   assert.deepEqual(singles.map(item => item.direct), [...plan.keys()].map(name => [name]));
   const closure = name => singles.find(item => item.id === '@publikit/' + name).available;
   assert.deepEqual(closure('cli'), ['@publikit/cli']);
   assert.deepEqual(closure('filtersbar'), ['utils', 'hooks', 'ui', 'rulebuilder', 'filtersbar'].map(id => '@publikit/' + id));
   const waves = cases.filter(item => item.wave);
-  assert.deepEqual(waves.map(item => item.available.length), [8, 16, 20]);
+  assert.deepEqual(waves.map(item => item.available.length), [8, 17, 21]);
   for (const item of waves) assert.deepEqual(item.direct, item.available);
   assert(!waves[0].available.includes('@publikit/activity'));
   assert(!waves[1].available.includes('@publikit/block-editor'));

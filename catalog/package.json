@@ -25,6 +25,7 @@
     "@publikit/filebrowser": "workspace:*",
     "@publikit/filtersbar": "workspace:*",
     "@publikit/generative": "workspace:*",
+    "@publikit/gridlayout": "workspace:*",
     "@publikit/hooks": "workspace:*",
     "@publikit/imagepicker": "workspace:*",
     "@publikit/liquid-glass": "workspace:*",

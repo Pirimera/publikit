@@ -21,6 +21,7 @@ const LOADERS: Record<PackageEntry, () => Promise<Exports>> = {
   '@publikit/filebrowser': () => import('@publikit/filebrowser'),
   '@publikit/filtersbar': () => import('@publikit/filtersbar'),
   '@publikit/generative': () => import('@publikit/generative'),
+  '@publikit/gridlayout': () => import('@publikit/gridlayout'),
   '@publikit/hooks': () => import('@publikit/hooks'),
   '@publikit/imagepicker': () => import('@publikit/imagepicker'),
   '@publikit/liquid-glass': () => import('@publikit/liquid-glass'),

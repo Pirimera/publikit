@@ -16,6 +16,7 @@ export const PACKAGE_ENTRIES = [
   '@publikit/filebrowser',
   '@publikit/filtersbar',
   '@publikit/generative',
+  '@publikit/gridlayout',
   '@publikit/hooks',
   '@publikit/imagepicker',
   '@publikit/liquid-glass',

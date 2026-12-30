@@ -1,6 +1,7 @@
 {
   "version": "2.0.0",
   "commit": "ba4e76cb891d63720f46846fd689809c4077ee2e",
+  "unreleased": ["@publikit/gridlayout"],
   "integrity": {
     "@publikit/utils": "sha512-UTB8KErXabqSnwM0twhwsoeglmb7SbuKDaMy7z4q2KP/zs/HI1Ztd4dW9n91Xp7DzpPqPWw/VYUYqduxx2kfPQ==",
     "@publikit/hooks": "sha512-QyrKt5hO/mBbXV36AFHFTEkV2uiSJ++Pm3fG5SnpjjzqZW0nafC/x3OqgEtQM3vp3Tp90QeBVcntQAxNkJNPDA==",
