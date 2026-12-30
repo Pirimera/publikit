@@ -103,6 +103,58 @@ it('keeps table grouping from the layout, including the empty group id', () => {
   expect(screen.getAllByRole('grid')).toHaveLength(2);
 });
 
+const groupedTable = {
+  items,
+  columns: [...columns, { key: 'desk', label: 'Desk', width: '120px' }],
+  groupBy: (item: { id: string }) => item.id === 'a' ? 'First' : 'Second',
+};
+
+function resizeAndMoveName() {
+  const header = screen.getAllByRole('columnheader', { name: 'Name' })[0];
+  act(() => header.focus());
+  fireEvent.keyDown(header, { key: 'ArrowRight', shiftKey: true });
+  fireEvent.keyDown(header, { key: ' ' });
+  fireEvent.keyDown(header, { key: 'ArrowRight' });
+  fireEvent.keyDown(header, { key: ' ' });
+}
+
+function expectGroupColumns(names: string[], widths: string) {
+  const grids = screen.getAllByRole('grid');
+  expect(grids).toHaveLength(2);
+  for (const grid of grids) {
+    expect(within(grid).getAllByRole('columnheader').map(header => header.textContent)).toEqual(names);
+    expect(within(grid).getByRole('presentation')).toHaveStyle({ gridTemplateColumns: widths });
+  }
+}
+
+it('shares column order and widths across groups and keeps them after reopening a group', async () => {
+  render(<TableView {...groupedTable} />);
+  await act(settle);
+  resizeAndMoveName();
+  expectGroupColumns(['Desk', 'Name'], '120px 176px');
+  const first = screen.getByRole('button', { name: 'First' });
+  fireEvent.click(first);
+  expect(screen.getAllByRole('grid')).toHaveLength(1);
+  fireEvent.click(first);
+  await act(settle);
+  expectGroupColumns(['Desk', 'Name'], '120px 176px');
+});
+
+it('leaves controlled column changes to the host for every group', async () => {
+  const onColumnOrderChange = vi.fn();
+  const onColumnWidthsChange = vi.fn();
+  const props = { ...groupedTable, onColumnOrderChange, onColumnWidthsChange };
+  const { rerender } = render(<TableView {...props} columnOrder={['id', 'desk']} columnWidths={{ id: 200 }} />);
+  await act(settle);
+  resizeAndMoveName();
+  expect(onColumnOrderChange).toHaveBeenCalledExactlyOnceWith(['desk', 'id']);
+  expect(onColumnWidthsChange).toHaveBeenCalledExactlyOnceWith({ id: 216 });
+  expectGroupColumns(['Name', 'Desk'], '200px 120px');
+  rerender(<TableView {...props} columnOrder={['desk', 'id']} columnWidths={{ id: 216 }} />);
+  await act(settle);
+  expectGroupColumns(['Desk', 'Name'], '120px 216px');
+});
+
 it('keeps the selection in other groups when toggling a group header', () => {
   const select = vi.fn();
   render(<TableView items={items} columns={columns} groupBy={(item) => item.id === 'a' ? 'A' : 'B'}

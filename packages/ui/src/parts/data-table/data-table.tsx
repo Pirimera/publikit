@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import type { GridCell } from "@ui-sdk/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
@@ -13,9 +13,6 @@ import { createVirtualWindow, emptyVirtualWindow } from "../virtual-window";
 
 const parts = createParts(dataTable, { root: "div", row: "div", columnheader: "div", cell: "div" });
 
-const SELECT_COLUMN = "__select";
-/** The header row (`h-11`) and its border. It stays over the top of the viewport while rows scroll. */
-const HEADER_HEIGHT = 45;
 const RESIZE_STEP = 16;
 
 export interface DataTableColumn<T> {
@@ -64,36 +61,56 @@ export interface DataTableProps<T extends { id: string }> {
   getRowLabel?: (row: T) => string;
 }
 
-function arrange<T>(order: readonly string[], columns: readonly DataTableColumn<T>[], selectable: boolean): string[] {
+function unusedId(id: string, ids: ReadonlyMap<string, unknown>): string {
+  while (ids.has(id)) id += "_";
+  return id;
+}
+
+function arrange<T>(order: readonly string[], columns: readonly DataTableColumn<T>[]): string[] {
   const pin = new Map(columns.map((column) => [column.id, column.pin]));
-  const known = new Set(columns.map((column) => column.id));
-  const ids = order.filter((id) => known.has(id) && id !== SELECT_COLUMN);
-  for (const column of columns) {
-    if (!ids.includes(column.id)) ids.push(column.id);
-  }
+  const ids = [...new Set([...order.filter((id) => pin.has(id)), ...pin.keys()])];
   const start = ids.filter((id) => pin.get(id) === "start");
   const end = ids.filter((id) => pin.get(id) === "end");
   const middle = ids.filter((id) => pin.get(id) == null);
-  return selectable ? [SELECT_COLUMN, ...start, ...middle, ...end] : [...start, ...middle, ...end];
+  return [...start, ...middle, ...end];
 }
 
 function widthOf<T>(column: DataTableColumn<T> | undefined, widths: Readonly<Record<string, number>>): number {
   if (!column) return 40;
-  return widths[column.id] ?? column.width ?? 160;
+  const stored = Object.prototype.hasOwnProperty.call(widths, column.id) ? widths[column.id] : undefined;
+  return Math.max(column.minWidth ?? 0, stored ?? column.width ?? 160);
 }
 
 function isRtl(element: Element): boolean {
   return getComputedStyle(element).direction === "rtl";
 }
 
-function offsetWithin(element: HTMLElement, ancestor: HTMLElement): number {
-  let top = 0;
-  let node: HTMLElement | null = element;
-  while (node && node !== ancestor) {
-    top += node.offsetTop;
-    node = node.offsetParent as HTMLElement | null;
+function offsetWithin(element: HTMLElement, scroller: HTMLElement): number {
+  return element.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientTop + scroller.scrollTop;
+}
+
+// A pointer click on a built-in control should leave the arrow keys with its cell.
+function focusCellAfterClick(event: React.MouseEvent<HTMLElement>) {
+  if (event.detail > 0) {
+    event.currentTarget.closest<HTMLElement>('[role="gridcell"], [role="columnheader"]')?.focus({ preventScroll: true });
   }
-  return top;
+}
+
+function revealColumn(cell: HTMLElement, scroller: HTMLElement) {
+  const row = cell.parentElement;
+  if (!row || cell.style.position === "sticky" || scroller.scrollWidth <= scroller.clientWidth) return;
+  const rtl = isRtl(cell);
+  let left = scroller.getBoundingClientRect().left + scroller.clientLeft;
+  let right = left + scroller.clientWidth;
+  for (const sibling of row.children) {
+    if (!(sibling instanceof HTMLElement) || sibling.style.position !== "sticky") continue;
+    const rect = sibling.getBoundingClientRect();
+    if (Boolean(sibling.style.insetInlineStart) !== rtl) left = Math.max(left, rect.right);
+    else right = Math.min(right, rect.left);
+  }
+  const rect = cell.getBoundingClientRect();
+  if (rect.left < left) scroller.scrollLeft += rect.left - left;
+  else if (rect.right > right) scroller.scrollLeft += rect.right - right;
 }
 
 export function DataTable<T extends { id: string }>({
@@ -123,21 +140,27 @@ export function DataTable<T extends { id: string }>({
   const scroller = viewport ?? ownViewport;
   const [fallbackOrder, setFallbackOrder] = useState<string[]>(() => columns.map((column) => column.id));
   const [fallbackWidths, setFallbackWidths] = useState<Record<string, number>>({});
-  const order = arrange(columnOrder ?? fallbackOrder, columns, selectable);
   const widths = columnWidths ?? fallbackWidths;
   const byId = useMemo(() => new Map(columns.map((column) => [column.id, column])), [columns]);
+  const selectionColumn = selectable ? unusedId("__select", byId) : undefined;
+  const order = useMemo(() => {
+    const ids = arrange(columnOrder ?? fallbackOrder, columns);
+    return selectionColumn ? [selectionColumn, ...ids] : ids;
+  }, [columnOrder, fallbackOrder, columns, selectionColumn]);
+  const rowIds = useMemo(() => rows.map(row => row.id), [rows]);
+  const rowIndex = useMemo(() => new Map(rowIds.map((id, index) => [id, index])), [rowIds]);
+  const selectedRow = selectedId == null ? undefined : rowIndex.get(selectedId);
   const rowHeight = density === "compact" ? 36 : 48;
   const boxRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
   const [scrollMargin, setScrollMargin] = useState(0);
-  const revealRef = useRef<(cell: GridCell) => void>(() => undefined);
-  // The row with the focus stays rendered while it is scrolled out of view.
-  const activeRowRef = useRef(-1);
+  const activeRowRef = useRef<string | null>(null);
 
   const commitOrder = useCallback((next: string[]) => {
-    const arranged = arrange(next, columns, selectable);
-    onColumnOrderChange?.(arranged.filter((id) => id !== SELECT_COLUMN));
-    if (!columnOrder) setFallbackOrder(arranged.filter((id) => id !== SELECT_COLUMN));
-  }, [columnOrder, columns, onColumnOrderChange, selectable]);
+    const arranged = arrange(next, columns);
+    onColumnOrderChange?.(arranged);
+    if (!columnOrder) setFallbackOrder(arranged);
+  }, [columnOrder, columns, onColumnOrderChange]);
 
   const commitWidth = useCallback((id: string, width: number) => {
     const next = { ...widths, [id]: width };
@@ -145,7 +168,7 @@ export function DataTable<T extends { id: string }>({
     if (!columnWidths) setFallbackWidths(next);
   }, [columnWidths, onColumnWidthsChange, widths]);
 
-  const gridColumns = order.map((id) => `${id === SELECT_COLUMN ? 40 : widthOf(byId.get(id), widths)}px`).join(" ");
+  const gridColumns = order.map((id) => `${widthOf(byId.get(id), widths)}px`).join(" ");
 
   const windowState = {
     count: rows.length,
@@ -160,42 +183,77 @@ export function DataTable<T extends { id: string }>({
       estimate: () => rowHeight,
       key: (index) => rows[index]?.id ?? String(index),
       keep: () => {
-        const selectedRow = selectedId ? rows.findIndex((row) => row.id === selectedId) : -1;
-        return [...new Set([selectedRow, activeRowRef.current])].filter((index) => index >= 0 && index < rows.length);
+        const active = activeRowRef.current;
+        const index = active == null ? undefined : rowIndex.get(active);
+        const keep = selectedRow == null ? [] : [selectedRow];
+        if (index != null && index !== selectedRow) keep.push(index);
+        return keep;
       },
       scrollMargin,
     });
-  }, [update, rows, rowHeight, scrollMargin, selectedId]);
+  }, [update, rows, rowHeight, scrollMargin, selectedRow, rowIndex]);
   useLayoutEffect(() => {
     if (!scroller) return undefined;
     return virtualizer.connect(scroller);
   }, [scroller, virtualizer]);
+  const measureOffset = useCallback(() => {
+    const box = boxRef.current;
+    if (box && scroller) setScrollMargin(offsetWithin(box, scroller));
+  }, [scroller]);
+  // Equally tall groups can swap places without resizing their shared content.
+  useLayoutEffect(measureOffset, [measureOffset, rows, density]);
   useLayoutEffect(() => {
     const box = boxRef.current;
-    if (!box || !scroller) return undefined;
-    const publish = () => {
-      const next = offsetWithin(box, scroller);
-      setScrollMargin((current) => (current === next ? current : next));
-    };
-    publish();
-    const observer = new ResizeObserver(publish);
-    observer.observe(box);
-    return () => observer.disconnect();
-  }, [scroller, rows.length, density]);
-  useEffect(() => {
-    revealRef.current = (cell) => {
-      const index = cell.row - 1;
-      activeRowRef.current = index;
-      if (index < 0 || !scroller || typeof scroller.scrollTo !== "function") return;
-      // Only a row that is out of view moves the list: a pressed one is under the pointer.
-      const start = virtualizer.items().find((item) => item.index === index)?.start ?? index * rowHeight;
-      const top = scrollMargin + start;
-      if (top < scroller.scrollTop + HEADER_HEIGHT) scroller.scrollTo({ top: top - HEADER_HEIGHT });
-      else if (top + rowHeight > scroller.scrollTop + scroller.clientHeight) {
-        scroller.scrollTo({ top: top + rowHeight - scroller.clientHeight });
+    const header = headerRef.current;
+    if (!box || !header || !scroller) return;
+    const resize = new ResizeObserver(measureOffset);
+    const observe = () => {
+      resize.disconnect();
+      resize.observe(header, { box: "border-box" });
+      for (const child of scroller.children) {
+        resize.observe(child, { box: "border-box" });
+        if (child.contains(box)) break;
       }
     };
-  }, [scroller, virtualizer, scrollMargin, rowHeight]);
+    observe();
+    const children = new MutationObserver((records) => {
+      if (records.some(record => record.target === scroller)) observe();
+      measureOffset();
+    });
+    // Watch sibling insertions and moves along the path, without observing virtual row churn.
+    for (let parent = box.parentElement?.parentElement; parent && scroller.contains(parent); parent = parent.parentElement) {
+      children.observe(parent, { childList: true });
+      if (parent === scroller) break;
+    }
+    return () => {
+      children.disconnect();
+      resize.disconnect();
+    };
+  }, [measureOffset, scroller]);
+  const revealRow = useCallback((index: number) => {
+    if (index < 0 || !scroller || typeof scroller.scrollTo !== "function") return;
+    const headerHeight = headerRef.current?.offsetHeight ?? 0;
+    const top = scrollMargin + index * rowHeight;
+    if (top < scroller.scrollTop + headerHeight) scroller.scrollTo({ top: top - headerHeight });
+    else if (top + rowHeight > scroller.scrollTop + scroller.clientHeight) {
+      scroller.scrollTo({ top: top + rowHeight - scroller.clientHeight });
+    }
+  }, [rowHeight, scrollMargin, scroller]);
+  const reveal = (cell: GridCell) => {
+    const index = cell.row - 1;
+    activeRowRef.current = rowIds[index] ?? null;
+    revealRow(index);
+  };
+  const previousIndex = useRef(rowIndex);
+  useLayoutEffect(() => {
+    const before = previousIndex.current;
+    previousIndex.current = rowIndex;
+    const id = activeRowRef.current;
+    const box = boxRef.current;
+    if (id == null || !box?.contains(box.ownerDocument.activeElement)) return;
+    const index = rowIndex.get(id);
+    if (index != null && index !== before.get(id)) revealRow(index);
+  }, [rowIndex, revealRow]);
   const { items, size } = useSyncExternalStore(subscribe, snapshot, emptyVirtualWindow);
 
   const toggleSort = (id: string, shift: boolean) => {
@@ -212,13 +270,13 @@ export function DataTable<T extends { id: string }>({
     onSortChange(sort.map((entry) => (entry.id === id ? { ...entry, direction: entry.direction === "asc" ? "desc" : "asc" } : entry)));
   };
 
-  const isPinned = (id: string) => id === SELECT_COLUMN || byId.get(id)?.pin != null;
+  const isPinned = (id: string) => id === selectionColumn || byId.get(id)?.pin != null;
 
   const pinStyle = (id: string, index: number): CSSProperties | undefined => {
     const column = byId.get(id);
     if (!isPinned(id)) return undefined;
-    if (id === SELECT_COLUMN || column?.pin === "start") {
-      const before = order.slice(0, index).reduce((sum, key) => sum + (key === SELECT_COLUMN ? 40 : widthOf(byId.get(key), widths)), 0);
+    if (id === selectionColumn || column?.pin === "start") {
+      const before = order.slice(0, index).reduce((sum, key) => sum + widthOf(byId.get(key), widths), 0);
       return { position: "sticky", insetInlineStart: before, zIndex: 2 };
     }
     const after = order.slice(index + 1).reduce((sum, key) => sum + widthOf(byId.get(key), widths), 0);
@@ -236,9 +294,15 @@ export function DataTable<T extends { id: string }>({
       className={cn("w-full min-w-max text-sm", className)}
       controller={controller}
       label={labels.table}
-      selectedRow={selectedId ? rows.findIndex((row) => row.id === selectedId) + 1 || undefined : undefined}
-      rowIds={rows.map((row) => row.id)}
+      selectedRow={selectedRow == null ? undefined : selectedRow + 1}
+      rowIds={rowIds}
       columnCount={order.length}
+      selectionColumn={selectionColumn}
+      sortColumn={(id, shift) => {
+        if (!onSortChange || !byId.get(id)?.sortable) return false;
+        toggleSort(id, shift);
+        return true;
+      }}
       order={order}
       onOrderChange={(next) => commitOrder(next)}
       value={selectable ? [...selected] : undefined}
@@ -247,20 +311,28 @@ export function DataTable<T extends { id: string }>({
         const row = rows[index];
         if (row) onRowSelect(row);
       })}
-      reveal={(cell) => revealRef.current(cell)}
+      reveal={reveal}
+      onFocusCapture={(event) => {
+        const cell = event.target.closest<HTMLElement>('[role="gridcell"], [role="columnheader"]');
+        if (!cell || cell.closest('[role="grid"]') !== event.currentTarget) return;
+        activeRowRef.current = cell.closest<HTMLElement>('[data-view-item]')?.dataset.viewItem ?? null;
+        if (scroller) revealColumn(cell, scroller);
+      }}
       columnLabel={(id) => {
         const column = byId.get(id);
         return typeof column?.header === "string" ? column.header : id;
       }}
-      reorderText={({ type, label, position, total }) => {
+      reorderText={({ type, key, label, position, total }) => {
         const offset = selectable ? 1 : 0;
         if (type === "cancel") return sortableCancelled(label);
         const say = type === "grab" ? sortableGrabbed : type === "move" ? sortableMoved : sortableDropped;
-        return say(label, position - offset, total - offset);
+        const next = order.filter(id => id !== key);
+        next.splice(position - 1, 0, key);
+        return say(label, arrange(next, columns).indexOf(key) + 1, total - offset);
       }}
     >
-      <div className="sticky top-0 z-10 grid border-b border-border bg-card" style={{ gridTemplateColumns: gridColumns }} role="presentation">
-        <parts.Row value="header" current={false} aria-rowindex={1} className="contents">
+      <div ref={headerRef} className="sticky top-0 z-10 grid border-b border-border bg-card" style={{ gridTemplateColumns: gridColumns }} role="presentation">
+        <parts.Row value={unusedId("header", rowIndex)} header current={false} aria-rowindex={1} className="contents">
           {order.map((id, index) => {
             const column = byId.get(id);
             const active = sort.find((entry) => entry.id === id);
@@ -271,9 +343,9 @@ export function DataTable<T extends { id: string }>({
                 col={index}
                 className="relative flex h-11 items-center bg-card px-3 text-start text-xs font-medium text-muted-foreground"
                 style={pinStyle(id, index)}
-                aria-keyshortcuts={id === SELECT_COLUMN ? undefined : "Shift+ArrowLeft Shift+ArrowRight"}
+                aria-keyshortcuts={id === selectionColumn ? undefined : "Shift+ArrowLeft Shift+ArrowRight"}
                 onKeyDown={(event) => {
-                  if (id === SELECT_COLUMN || !event.shiftKey || event.target !== event.currentTarget) return;
+                  if (id === selectionColumn || !event.shiftKey || event.target !== event.currentTarget) return;
                   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
                   if (event.currentTarget.hasAttribute("data-dragging")) return;
                   event.preventDefault();
@@ -282,17 +354,29 @@ export function DataTable<T extends { id: string }>({
                 }}
                 aria-sort={column?.sortable ? (active ? (active.direction === "asc" ? "ascending" : "descending") : "none") : undefined}
               >
-                {id === SELECT_COLUMN ? (
+                {id === selectionColumn ? (
                   <Checkbox
+                    tabIndex={-1}
                     checked={allSelected ? true : someSelected ? "indeterminate" : false}
                     aria-label={labels.selectAll}
-                    onClick={(event) => event.stopPropagation()}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      focusCellAfterClick(event);
+                    }}
                     onCheckedChange={() => controller.toggleAll()}
                   />
                 ) : (
                   <>
                     {column?.sortable && onSortChange ? (
-                      <button type="button" className="inline-flex items-center gap-1 hover:text-foreground" onClick={(event) => toggleSort(id, event.shiftKey)}>
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        className="inline-flex items-center gap-1 hover:text-foreground"
+                        onClick={(event) => {
+                          focusCellAfterClick(event);
+                          toggleSort(id, event.shiftKey);
+                        }}
+                      >
                         {column.header}
                         {active ? (active.direction === "asc" ? <ArrowUp className="h-3.5 w-3.5" aria-hidden /> : <ArrowDown className="h-3.5 w-3.5" aria-hidden />) : <ArrowUpDown className="h-3.5 w-3.5 opacity-40" aria-hidden />}
                       </button>
@@ -333,21 +417,22 @@ export function DataTable<T extends { id: string }>({
         </parts.Row>
       </div>
       <div ref={boxRef} className="relative w-full" style={{ height: `${size}px` }}>
-        {items.filter((item) => item.index < rows.length).map((item) => {
-          const row = rows[item.index];
-          if (!row) return null;
+        {items.map((item) => {
+          // During a sort the virtual window still describes the previous order until layout.
+          const index = rowIndex.get(item.key);
+          if (index == null) return null;
+          const row = rows[index];
           return (
             <div
               key={row.id}
-              data-index={item.index}
+              data-index={index}
               className="absolute inset-x-0 top-0"
-              style={{ transform: `translateY(${item.start}px)` }}
-              ref={(element) => virtualizer.measure(item.index, element)}
+              style={{ transform: `translateY(${index * rowHeight}px)` }}
             >
               <parts.Row
                 value={row.id}
                 current={selectedId === row.id}
-                aria-rowindex={item.index + 2}
+                aria-rowindex={index + 2}
                 className={cn(
                   "group/row grid border-b border-border",
                   onRowSelect && "cursor-pointer hover:bg-muted/50",
@@ -356,12 +441,12 @@ export function DataTable<T extends { id: string }>({
                 style={{ gridTemplateColumns: gridColumns, height: rowHeight }}
                 data-view-item={row.id}
               >
-                {order.map((id, index) => (
+                {order.map((id, col) => (
                   <parts.Cell
                     key={`${row.id}:${id}`}
                     value={`${row.id}:${id}`}
-                    row={item.index + 1}
-                    col={index}
+                    row={index + 1}
+                    col={col}
                     className={cn(
                       "flex items-center truncate px-3",
                       // A pinned cell covers what scrolls under it, so it paints the row's look over an opaque base.
@@ -369,13 +454,17 @@ export function DataTable<T extends { id: string }>({
                       isPinned(id) && onRowSelect && "group-hover/row:before:bg-muted/50",
                       isPinned(id) && selectedId === row.id && "before:bg-primary/10",
                     )}
-                    style={pinStyle(id, index)}
+                    style={pinStyle(id, col)}
                   >
-                    {id === SELECT_COLUMN ? (
+                    {id === selectionColumn ? (
                       <Checkbox
+                        tabIndex={-1}
                         checked={selected.has(row.id)}
                         aria-label={getRowLabel?.(row) ?? labels.selectRow}
-                        onClick={(event) => event.stopPropagation()}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          focusCellAfterClick(event);
+                        }}
                         onCheckedChange={() => controller.toggle(row.id)}
                       />
                     ) : (

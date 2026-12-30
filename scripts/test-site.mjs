@@ -624,6 +624,83 @@ async function checkMeasuredRows(page) {
   assert.ok(await reports.count() < 50);
 }
 
+async function checkTableRows(page, mobile) {
+  const open = async (route, id) => {
+    await page.goto(url + (mobile ? 'ar/' : '') + 'docs/' + route + '/');
+    const preview = page.locator('#' + id + ' .doc-preview');
+    await preview.scrollIntoViewIfNeeded();
+    const viewport = preview.locator('.doc-sample [data-slot="scroll-area-viewport"]');
+    await viewport.scrollIntoViewIfNeeded();
+    return viewport;
+  };
+
+  const table = await open('ui/data-table', 'ui-data-table-2');
+  const grid = table.getByRole('grid', { name: 'Assignments' });
+  const assignment = number => grid.getByRole('gridcell', { name: 'Assignment ' + number, exact: true });
+  // The tenth compact row reaches the bottom of the 398px viewport before any input.
+  await expect(assignment(10)).toBeInViewport();
+  await expect(assignment(69)).toHaveCount(0);
+  await assignment(2).click();
+  await expect(assignment(2)).toBeFocused();
+  await expect(table).toHaveJSProperty('scrollTop', 0);
+  await page.keyboard.press('ArrowDown');
+  await expect(assignment(3)).toBeFocused();
+  await expect(table).toHaveJSProperty('scrollTop', 0);
+  await page.keyboard.press('PageDown');
+  await expect(assignment(13)).toBeFocused();
+  await expect(assignment(13)).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Control+End');
+  const last = grid.getByRole('row', { name: /Assignment 69/ }).getByRole('gridcell').last();
+  await expect(last).toBeFocused();
+  await expect(last).toBeInViewport();
+
+  await table.evaluate(node => { node.scrollTop = 0; });
+  await expect(assignment(1)).toBeInViewport();
+  await page.locator('#ui-data-table-2 .doc-sample').getByRole('button', { name: 'Compact rows' }).click();
+  await expect.poll(() => grid.evaluate(node => node.lastElementChild.offsetHeight)).toBe(69 * 48);
+  await table.evaluate(node => { node.scrollTop = node.scrollHeight; });
+  await expect(assignment(69)).toBeInViewport({ ratio: 1 });
+
+  const pinned = await open('ui/data-table', 'ui-data-table-3');
+  const cells = pinned.getByRole('row').nth(1).getByRole('gridcell');
+  assert.ok(await pinned.evaluate(node => node.scrollWidth > node.clientWidth));
+  const betweenPins = async cell => {
+    await expect(cell).toBeFocused();
+    await expect.poll(() => cell.evaluate(node => {
+      const row = node.parentElement;
+      const [left, right] = [row.firstElementChild, row.lastElementChild]
+        .map(el => el.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+      const box = node.getBoundingClientRect();
+      return box.left >= left.right - 1 && box.right <= right.left + 1;
+    })).toBe(true);
+  };
+  await cells.first().click();
+  for (let i = 0; i < 5; i++) await page.keyboard.press(mobile ? 'ArrowLeft' : 'ArrowRight');
+  await betweenPins(cells.nth(5));
+  for (let i = 0; i < 4; i++) await page.keyboard.press(mobile ? 'ArrowRight' : 'ArrowLeft');
+  await betweenPins(cells.nth(1));
+
+  const grouped = await open('views/table-view', 'views-table-view-9');
+  await expect(grouped.getByRole('grid')).toHaveCount(2);
+  const recent = grouped.getByRole('button', { name: /^recent$/i });
+  await recent.click();
+  await expect(recent).toHaveAttribute('aria-expanded', 'false');
+  await expect(grouped.getByRole('grid')).toHaveCount(1);
+  await grouped.evaluate(node => { node.scrollTop = node.scrollHeight; });
+  await expect(grouped.getByRole('gridcell', { name: /\(99\)$/ })).toBeInViewport();
+
+  // Swap two equally tall groups in one render. The middle table moves without changing the scroll height.
+  await grouped.evaluate(node => { node.scrollTop = 0; });
+  await recent.click();
+  await expect(grouped.getByRole('grid')).toHaveCount(2);
+  const height = await grouped.evaluate(node => node.scrollHeight);
+  await page.locator('#views-table-view-9 .doc-sample').getByRole('button', { name: 'Compare with archive' }).click();
+  await expect(recent).toHaveAttribute('aria-expanded', 'false');
+  await expect(grouped).toHaveJSProperty('scrollHeight', height);
+  await grouped.evaluate(node => { node.scrollTop = 720; });
+  await expect(grouped.getByRole('gridcell', { name: /\(53\)$/ })).toBeInViewport();
+}
+
 async function checkFileBrowser(page, mobile) {
   await page.goto(url + (mobile ? 'ar/' : '') + 'docs/filebrowser/file-browser/');
   const sample = page.locator('#filebrowser-file-browser-1 .doc-sample');
@@ -1043,6 +1120,7 @@ try {
     await checkGenerate(page);
     await checkLayoutSwitch(page, mobile);
     await checkMeasuredRows(page);
+    await checkTableRows(page, mobile);
     await sidebarJourney(page, mobile);
     await catalogJourney(page);
     await previewJourney(page, mobile);

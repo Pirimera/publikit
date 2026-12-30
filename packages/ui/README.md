@@ -226,8 +226,15 @@ Styled, domain-free composites (copy via `labels` props or `UiLabelsProvider`):
   instead of native `type="date"`, `"datetime-local"`, `"time"` and `"file"` inputs.
 - Navigation: `NavItem`, `QuickActionsBar` (a toolbar of links; a menu on mobile). The mobile bar is
   [`@publikit/bottomnavigation`](../bottomnavigation/README.md).
-- `DataTable` — a grid (sort, column resize and reorder, pin, multi-select, one tab stop). On a focused
-  header, Space picks the column up and Shift + arrows resize it. `@publikit/views` `TableView` scrolls it. The semantic `Table` parts stay for static markup.
+- `DataTable` uses stable row and column IDs to keep focus through sorting and reordering.
+  Tab enters the grid once. Arrow keys move between cells and Shift + up/down extends a selection.
+  On a sortable header, Enter sorts and Shift + Enter keeps the other sort fields. Space picks up
+  or drops a column, left/right moves it, and Shift + left/right resizes it. In the selection
+  column, Space or Enter toggles a row or, in the header, all rows. Custom controls keep their
+  own tab order and keyboard behavior.
+  Give the parent a bounded height for independent scrolling. To share a scroll area, pass the
+  scrolling element as `viewport`. The table measures the space above its rows inside that element,
+  including earlier groups in `@publikit/views` `TableView`. Use `Table` for static markup.
 - Chrome: `PageHeader`, `InfoTooltip`, `FloatingToolbar`, `ActionToolbar`,
   `TrayBar`, `CatalogCard` / `CatalogGrid`, `TemplateGallery`, `StretchedButton`,
   `ProgressRing` (circular `Progress`; `value={null}` is indeterminate), `AnimatedWidth`.

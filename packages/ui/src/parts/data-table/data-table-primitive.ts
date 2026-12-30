@@ -44,6 +44,8 @@ type DataTableOptions = {
   rowIds?: string[];
   /** How many columns the grid has, header cells included. */
   columnCount?: number;
+  selectionColumn?: string;
+  sortColumn?: (id: string, shift: boolean) => boolean;
   label?: string;
   onActivate?: (rowIndex: number) => void;
   reveal?: (cell: GridCell) => void;
@@ -76,6 +78,8 @@ const dataTable = definePrimitive({
     onOrderChange: 'callback',
     rowIds: 'value',
     columnCount: 'value',
+    selectionColumn: 'value',
+    sortColumn: 'action',
     label: 'value',
     onActivate: 'callback',
     reveal: 'callback',
@@ -115,7 +119,7 @@ const dataTable = definePrimitive({
       draft: 'draft',
       set: (value, details) => change('order', value, details),
       orientation: () => 'horizontal',
-      disabled: (item) => item.key === '__select',
+      disabled: (item) => item.key === context.options().selectionColumn,
       label: (id) => context.options().columnLabel?.(id),
       message: (details) => context.options().reorderText?.(details) ?? reorderMessage(details),
     });
@@ -125,25 +129,48 @@ const dataTable = definePrimitive({
       cols: () => context.options().columnCount ?? 0,
       reveal: (cell) => context.options().reveal?.(cell),
       onMove: (cell, details) => {
-        if (!details.shift || cell.row < 1 || !context.options().onValueChange) return;
+        if (details.reason !== 'list-navigation' || !context.options().onValueChange) return;
         const id = rowIds()[cell.row - 1];
-        if (id) selection.extend(id, { reason: 'list-navigation', event: details.event });
+        if (!details.shift) selection.setAnchor(id ?? null);
+        else if (id != null) selection.extend(id, {
+          from: details.from && details.from.row > 0 ? rowIds()[details.from.row - 1] : undefined,
+          reason: 'list-navigation',
+          event: details.event,
+        });
       },
     });
-    // Rows or columns can go while one of their cells is active: the tab stop returns to the first cell.
-    const shown = (state: { active: GridCell | null }) => {
-      const { active } = state;
-      return active && (active.row > rowIds().length || active.col >= (context.options().columnCount ?? 0)) ? null : active;
-    };
-    const tabIndex: typeof grid.tabIndex = (state, cell) =>
-      grid.tabIndex(shown(state as { active: GridCell | null }) === null ? { ...state, active: null } : state, cell);
+    // Grid coordinates change when the host sorts or filters while the same DOM cell still has focus.
+    let previous = context.options();
+    context.onOptions((next) => {
+      const before = previous;
+      previous = next;
+      if (before.rowIds === next.rowIds && before.order === next.order && before.selectedRow === next.selectedRow) return;
+      const root = context.element('root');
+      const selected = next.selectedRow;
+      const selectionChanged = before.rowIds?.[(before.selectedRow ?? 0) - 1] !== next.rowIds?.[(selected ?? 0) - 1];
+      if (selectionChanged && !root?.contains(root.ownerDocument.activeElement)) {
+        context.store.set({ active: selected ? { row: selected, col: 0 } : null });
+        return;
+      }
+      const active = grid.active();
+      if (!active) return;
+      let row = active.row;
+      if (row > 0 && before.rowIds !== next.rowIds) {
+        const id = before.rowIds?.[row - 1];
+        row = id == null ? 0 : (next.rowIds?.indexOf(id) ?? -1) + 1;
+      }
+      const key = before.order?.[active.col];
+      const col = key == null ? -1 : next.order?.indexOf(key) ?? -1;
+      if (col < 0 || (active.row > 0 && row === 0)) context.store.set({ active: null });
+      else if (row !== active.row || col !== active.col) context.store.set({ active: { row, col } });
+    });
     /** A cell reached with Tab becomes the active one, so the arrow keys start from it. */
     const adopt = (cell: GridCell) => {
       if (!grid.isActive(context.store.get(), cell)) context.store.set({ active: cell });
     };
     const pressRow = (rowIndex: number, mods: PointerMods) => {
       const id = rowIds()[rowIndex];
-      if (!id) return;
+      if (id == null) return;
       if (context.options().onValueChange && (mods.shiftKey || mods.metaKey || mods.ctrlKey)) {
         if (mods.shiftKey) selection.extend(id, { reason: 'item-press', additive: mods.metaKey || mods.ctrlKey });
         else selection.toggle(id, { reason: 'item-press' });
@@ -160,15 +187,18 @@ const dataTable = definePrimitive({
     };
     const api = {
       grid,
-      tabIndex,
+      tabIndex: grid.tabIndex,
       adopt,
       reorder,
       selection,
       pressRow,
+      rowId: (row: number) => rowIds()[row - 1],
       rows: () => rowIds().length + 1,
       cols: () => context.options().columnCount ?? 0,
       label: () => context.options().label,
       multiple: () => context.options().onValueChange !== undefined,
+      selectionColumn: () => context.options().selectionColumn,
+      sortColumn: (id: string, shift: boolean) => context.options().sortColumn?.(id, shift),
       toggle(id: string) {
         if (!context.options().onValueChange || !rowIds().includes(id)) return;
         selection.toggle(id, { reason: 'item-press' });
@@ -178,8 +208,9 @@ const dataTable = definePrimitive({
       },
       moveColumn(id: string, index: number) {
         const { order } = context.store.get();
-        if (id === '__select' || !order.includes(id) || !Number.isSafeInteger(index) ||
-          index < 0 || index >= order.length || order[index] === '__select') return false;
+        const reserved = context.options().selectionColumn;
+        if (id === reserved || !order.includes(id) || !Number.isSafeInteger(index) ||
+          index < 0 || index >= order.length || order[index] === reserved) return false;
         return reorder.move(id, index);
       },
     };
@@ -191,14 +222,15 @@ const dataTable = definePrimitive({
       keys: { none: 'Focus stays on a cell, whose keydown handles them.' },
       attrs: (_state, { api }) => ({
         'aria-label': api.label() ?? undefined,
+        'aria-multiselectable': api.multiple() ? 'true' : undefined,
       }),
     }),
-    row: slot<{ value: string; current: boolean }, { selected: boolean }>({
-      props: { value: 'string', current: 'boolean' },
+    row: slot<{ value: string; current: boolean; header?: boolean }, { selected: boolean }>({
+      props: { value: 'string', current: 'boolean', header: 'boolean' },
       role: 'row',
       state: (_state, part) => ({ selected: part.api.selection.isSelected(part.key) }),
       attrs: (_state, part) => ({
-        'aria-selected': part.api.multiple() && part.key !== 'header' ? String(part.api.selection.isSelected(part.key)) : undefined,
+        'aria-selected': part.api.multiple() && !part.props.header ? String(part.api.selection.isSelected(part.key)) : undefined,
         'aria-current': part.props.current ? 'true' : undefined,
         'data-selected': part.props.current ? '' : undefined,
       }),
@@ -219,11 +251,20 @@ const dataTable = definePrimitive({
       }),
       on: {
         focus: (_event, { api, props }) => api.adopt({ row: 0, col: props.col }),
-        keydown: (event, { api, key }) => {
-          const pressed = (event as KeyboardEvent).key;
-          if ((pressed === 'Enter' || pressed === ' ') && isFromControl(event, event.currentTarget)) return;
-          if (api.reorder.keydown(event as KeyboardEvent, key)) return;
-          api.grid.keydown(event as KeyboardEvent);
+        keydown: (event, { api, key, store }) => {
+          if (isFromControl(event, event.currentTarget)) return;
+          const keyboard = event as KeyboardEvent;
+          if (key === api.selectionColumn() && (keyboard.key === ' ' || keyboard.key === 'Enter')) {
+            keyboard.preventDefault();
+            api.toggleAll();
+            return;
+          }
+          if (keyboard.key === 'Enter' && !store.get().draft && api.sortColumn(key, keyboard.shiftKey)) {
+            keyboard.preventDefault();
+            return;
+          }
+          if (api.reorder.keydown(keyboard, key)) return;
+          api.grid.keydown(keyboard);
         },
         pointerdown: (event, { api, key }) => {
           if (!isFromControl(event, event.currentTarget)) api.reorder.pointerdown(event as PointerEvent, key);
@@ -259,7 +300,10 @@ const dataTable = definePrimitive({
 
           if (keyboard.key === 'Enter' || keyboard.key === ' ') {
             keyboard.preventDefault();
-            api.pressRow(props.row - 1, keyboard);
+            if (props.col === 0 && api.selectionColumn() != null) {
+              const id = api.rowId(props.row);
+              if (id != null) api.toggle(id);
+            } else api.pressRow(props.row - 1, keyboard);
             return;
           }
           api.grid.keydown(keyboard);

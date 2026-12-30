@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { TableProperties } from 'lucide-react';
+import { Button } from '@publikit/ui';
 import { TableView, type TableSortState, type TableViewColumn } from '@publikit/views';
 import { defineDemo } from '../../kit';
 import { Stage } from './controls';
@@ -143,6 +144,30 @@ function ManyRows() {
   );
 }
 
+function Grouped() {
+  const columns = useColumns();
+  const items = useMemo(() => makeArticles(129), []);
+  const [closed, setClosed] = useState(['Archive']);
+  const showArchive = closed.includes('Archive');
+  const compare = (
+    <Button size="sm" variant="outline" onClick={() => setClosed([showArchive ? 'Recent' : 'Archive'])}>
+      {showArchive ? 'Compare with archive' : 'Compare with recent'}
+    </Button>
+  );
+  return (
+    <Stage controls={compare}>
+      <TableView
+        items={items}
+        columns={columns.slice(0, 3)}
+        groupBy={article => article.sortOrder < 30 ? 'Recent' : article.sortOrder < 99 ? 'Earlier' : 'Archive'}
+        collapsedGroupIds={closed}
+        onCollapsedGroupsChange={setClosed}
+        density="compact"
+      />
+    </Stage>
+  );
+}
+
 export default defineDemo({
   entry: '@publikit/views',
   title: 'Table View',
@@ -163,5 +188,6 @@ export default defineDemo({
     { name: 'Loading', render: Loading },
     { name: 'Empty', render: Empty },
     { name: 'Four hundred rows', height: 560, render: ManyRows },
+    { name: 'Collapsible groups', description: 'Collapse Recent to bring the earlier articles into view.', height: 480, render: Grouped },
   ],
 });
