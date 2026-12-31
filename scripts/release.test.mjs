@@ -121,7 +121,7 @@ test('release waves cover all packages once in the planned dependency order', ()
   const plan = releasePlan(manifests.toReversed());
   const groups = Object.groupBy([...plan], ([, item]) => item.wave);
   assert.deepEqual(Object.keys(groups), ['A', 'B', 'C']);
-  assert.deepEqual(Object.values(groups).map((rows) => rows.length), [8, 8, 4]);
+  assert.deepEqual(Object.values(groups).map((rows) => rows.length), [8, 9, 4]);
   assert.equal(groups.A.at(-1)[0], '@publikit/cli');
   assert.equal(groups.C.at(-1)[0], '@publikit/block-editor');
   assert.deepEqual([...releasePlan([...libraries().values()])], [...plan]);

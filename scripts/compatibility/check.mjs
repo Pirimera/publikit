@@ -18,14 +18,16 @@ import { checkReader } from './cli.mjs';
 const [flag, directory, ...extra] = process.argv.slice(2);
 assert(flag === '--artifacts' && directory && !extra.length, 'Expected --artifacts <directory>');
 const artifacts = resolve(directory);
-const names = Object.keys(stable.integrity).sort();
+const published = Object.keys(stable.integrity).sort();
+// Packages added since the baseline are only in the candidate.
+const names = [...published, ...stable.unreleased].sort();
 assert.deepEqual(names, [...libraries().keys()].sort());
 const scratch = mkdtempSync(join(realpathSync.native(tmpdir()), 'publikit-upgrade-'));
 const previous = join(scratch, 'published');
 const next = join(scratch, 'upgrade');
 const write = (file, data) => writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 
-async function install(dir, expected, integrity, paths) {
+async function install(dir, names, expected, integrity, paths) {
   await client(dir, 'npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund',
     '--registry=https://registry.npmjs.org/', '--cache=' + join(scratch, 'cache')]);
   const lock = json(join(dir, 'package-lock.json')).packages;
@@ -67,7 +69,7 @@ try {
   run(scratch, 'tar', '-xf', journal, '-C', previous);
   cpSync(previous, next, { recursive: true });
   const pkg = json(join(previous, 'package.json'));
-  const pins = Object.fromEntries(names.map(name => [name, stable.version]));
+  const pins = Object.fromEntries(published.map(name => [name, stable.version]));
   // Expand the fixture for CLI/API inspection without changing its imports, CSS or runtime behavior.
   for (const group of [pkg.dependencies, pkg.devDependencies]) {
     for (const [name, range] of Object.entries(group)) {
@@ -80,12 +82,12 @@ try {
   delete pkg.devDependencies;
   write(join(previous, 'package.json'), { ...pkg, dependencies: { ...dependencies, ...pins } });
   console.log('Installing published baseline', stable.version, stable.commit);
-  await install(previous, stable.version, stable.integrity);
+  await install(previous, published, stable.version, stable.integrity);
   copyFileSync(join(previous, 'package-lock.json'), join(next, 'package-lock.json'));
   write(join(next, 'package.json'), { ...pkg, dependencies: { ...dependencies, ...paths } });
-  await install(next, version, Object.fromEntries(index.map(row => [row.name, row.integrity])), paths);
+  await install(next, names, version, Object.fromEntries(index.map(row => [row.name, row.integrity])), paths);
 
-  const before = snapshot(previous, names, stable.version);
+  const before = snapshot(previous, published, stable.version);
   const after = snapshot(next, names, version);
   const changes = compare(before, after);
   const report = { baseline: stable.version, commit: stable.commit, candidate: version,
@@ -93,7 +95,7 @@ try {
   write(join(artifacts, 'api-diff.json'), report);
   console.log('API records', before.size, '→', after.size, 'changes', changes.length);
   for (const change of changes.slice(0, 25)) console.log(change.impact, change.key);
-  const examples = await checkReader(next, previous, names, stable.version);
+  const examples = await checkReader(next, previous, published, stable.version);
   const upgraded = await checkReader(previous, next, names, version);
   console.log('Both CLI readers passed. Examples', examples, '→', upgraded);
   const browser = await chromium.launch({ channel: process.env.PUBLIKIT_BROWSER || undefined });

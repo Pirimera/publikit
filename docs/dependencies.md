@@ -11,7 +11,7 @@ when a manifest, a README and this page disagree.
 | Package | License | Used by | Why |
 |---|---|---|---|
 | `react`, `react-dom` | MIT | Every package except `cli` and `utils` (`hooks` needs only `react`) | Component runtime, installed by the app |
-| `@ui-sdk/core`, `@ui-sdk/react` | Apache-2.0 | `activity`, `colorpicker`, `timeline`, `ui`, `views` | Behaviour, keyboard, focus and ARIA. One exact version everywhere, because two core copies do not share layers |
+| `@ui-sdk/core`, `@ui-sdk/react` | Apache-2.0 | `activity`, `colorpicker`, `gridlayout`, `timeline`, `ui`, `views` | Behaviour, keyboard, focus and ARIA. One exact version everywhere, because two core copies do not share layers |
 | `lucide-react` | ISC | `activity`, `block-editor`, `bottomnavigation`, `colorpicker`, `dynamicbar`, `filebrowser`, `filtersbar`, `imagepicker`, `media`, `navigationrail`, `rulebuilder`, `ui`, `views` | Icons, installed by the app so there is one copy |
 | `tailwindcss` | MIT | `ui` | Compiles the style entries in the app |
 | `class-variance-authority` | Apache-2.0 | `ui` | Variant classes |

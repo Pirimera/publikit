@@ -1,0 +1,18 @@
+{
+  "GridLayout": {
+    "choose": "Let people arrange widgets of different sizes on a grid. Use SortableList for one column and CSS grid when nobody moves anything.",
+    "compose": "Pass value and onValueChange. Render one GridLayoutItem for each entry, with a GridLayoutHandle inside.",
+    "state": "The host owns the layout and saves it. onValueChange runs once when a move or a resize ends and names the item. onDraftChange reports the steps before that.",
+    "accessibility": "Name the grid with aria-label and every item with label. Space or Enter picks an item up, the arrows move it, Space or Enter drops it and Escape puts it back. Translate labels.",
+    "constraints": "Keep x, y, w and h whole. Render items in readingOrder so Tab follows the grid. Check write access before saving.",
+    "agent": []
+  },
+  "GridLayoutItem": {
+    "choose": "One widget on a GridLayout.",
+    "compose": "Set value to the entry's i. Content fills the item, so give it h-full and let it scroll.",
+    "state": "data-dragging, data-resizing and data-grabbed say what holds the item.",
+    "accessibility": "label names the item, its move button and its resize control.",
+    "constraints": "Put sizes, static, isDraggable and isResizable on the layout entry. The item takes none of them as props. Only constraints, which are functions, go on the item.",
+    "agent": []
+  }
+}

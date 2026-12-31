@@ -254,6 +254,12 @@ export const PACKAGES: readonly PackageInfo[] = [
     description: 'Condition groups for filters and queries.',
   },
   {
+    folder: 'gridlayout',
+    title: 'Grid layout',
+    name: '@publikit/gridlayout',
+    description: 'A grid of items people move and resize by dragging or with the keyboard.',
+  },
+  {
     folder: 'timeline',
     title: 'Timeline',
     name: '@publikit/timeline',

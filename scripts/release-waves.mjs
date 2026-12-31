@@ -4,7 +4,7 @@ import { publicationOrder } from './workspace.mjs';
 // Within each wave the list breaks ties between packages ready at the same time.
 const waves = {
   A: ['utils', 'hooks', 'ui', 'rulebuilder', 'filtersbar', 'views', 'generative', 'cli'],
-  B: ['activity', 'bottomnavigation', 'colorpicker', 'filebrowser', 'imagepicker', 'media', 'navigationrail', 'timeline'],
+  B: ['activity', 'bottomnavigation', 'colorpicker', 'filebrowser', 'gridlayout', 'imagepicker', 'media', 'navigationrail', 'timeline'],
   C: ['liquid-glass', 'live-activity', 'dynamicbar', 'block-editor'],
 };
 

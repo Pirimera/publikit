@@ -82,6 +82,8 @@ export function snapshot(dir, names, version) {
 
 export function compare(previous, current) {
   const changes = [];
+  // Nobody has installed a package that was not there before, so its peers ask nothing new of anyone.
+  const isNew = name => ![...previous.keys()].some(key => key === 'entry ' + name || key.startsWith('entry ' + name + '/'));
   for (const key of [...new Set([...previous.keys(), ...current.keys()])].sort()) {
     const before = previous.get(key);
     const after = current.get(key);
@@ -90,7 +92,7 @@ export function compare(previous, current) {
     if (after === undefined) impact = key.startsWith('peer ') ? 'review' : 'breaking';
     else if (before === undefined) {
       const existingComponent = key.startsWith('prop ') && previous.has('component ' + key.slice(5, key.lastIndexOf('.')));
-      if (after.required && (existingComponent || key.startsWith('peer '))) impact = 'breaking';
+      if (after.required && (existingComponent || (key.startsWith('peer ') && !isNew(key.split(' ')[1])))) impact = 'breaking';
       else impact = key.startsWith('peer ') ? 'review' : 'addition';
     } else if (key.startsWith('export ') || (!before.required && after.required)) impact = 'breaking';
     changes.push({ key, impact, before, after });

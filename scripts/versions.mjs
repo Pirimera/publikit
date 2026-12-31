@@ -23,7 +23,7 @@ export function needsWithdrawal(before, version) {
 
 export function commonVersion(manifests, settings = config) {
   const names = [...manifests.keys()].sort();
-  assert.equal(names.length, 20, 'Review the distribution set');
+  assert.equal(names.length, 21, 'Review the distribution set');
   assert.deepEqual(settings.fixed, [names], 'Changesets must version the full distribution together');
   assert.deepEqual(settings.ignore, ['@publikit/web', 'publikit-catalog']);
   assert.deepEqual(settings.privatePackages, { version: true, tag: false });
