@@ -48,13 +48,14 @@ export function verification(runInfo, commit) {
   return { wave, digest, candidateId };
 }
 
+// Returns the packages this method may send now. npm accepts a trusted publisher
+// only for an existing package, so the owner sends the new ones that lead a wave.
 export function checkPublisher(pending, mode, env) {
   if (mode === 'owner') {
     assert(!env.CI && !env.GITHUB_ACTIONS && !env.ACTIONS_ID_TOKEN_REQUEST_TOKEN);
-    for (const { name, before } of pending) {
-      assert(before === null || before.latest?.includes('-'), name + ' requires trusted publishing');
-    }
-    return;
+    const stable = pending.findIndex(({ before }) => before !== null && !before.latest?.includes('-'));
+    assert.notEqual(stable, 0, pending[0].name + ' requires trusted publishing');
+    return stable < 0 ? pending : pending.slice(0, stable);
   }
   assert.equal(mode, 'oidc');
   assert.equal(env.GITHUB_WORKFLOW_REF, repository + '/.github/workflows/publish.yml@refs/heads/main');
@@ -66,13 +67,15 @@ export function checkPublisher(pending, mode, env) {
   for (const { name, before } of pending) {
     assert(before && trusted.has(name), name + ' missing confirmed npm publisher');
   }
+  return pending;
 }
 
-async function confirmOwner(approval, pending) {
+async function confirmOwner(approval, batch, rest) {
   assert(process.stdin.isTTY && process.stdout.isTTY, 'Owner approval requires an interactive terminal');
   const account = run(repo, command, ...prefix, 'whoami', '--registry=' + registry);
   assert.equal(account, 'mesmuhal');
-  console.log('Public npm release', approval, 'Pending', pending.map(row => row.name));
+  console.log('Public npm release', approval, 'Publishing now', batch.map(row => row.name));
+  if (rest.length) console.log('Left for trusted publishing', rest.map(row => row.name));
   const confirmation = 'publish ' + approval.wave + ' ' + approval.version + ' latest ' + approval.digest;
   const terminal = createInterface({ input: process.stdin, output: process.stdout });
   try {
@@ -119,8 +122,8 @@ async function main(mode, id) {
   await publishWave(rows.slice(0, start), rows.slice(start), {
     read: readPackage,
     async authorize(pending) {
-      checkPublisher(pending, mode, process.env);
-      if (mode === 'owner') await confirmOwner(approval, pending);
+      const batch = checkPublisher(pending, mode, process.env);
+      if (mode === 'owner') await confirmOwner(approval, batch, pending.slice(batch.length));
       else {
         await environmentGate();
         const [major, minor, patch] = run(staging, command, ...prefix, '--version').split('.').map(Number);
@@ -128,6 +131,7 @@ async function main(mode, id) {
           'Trusted publishing requires npm >=11.5.1');
       }
       assert.equal(currentAttempt(repository, commit, candidateId), attempt);
+      return batch;
     },
     upload(row) {
       const archive = join(directory, row.file);

@@ -81,7 +81,8 @@ async function waitForPublication(row, io) {
   throw new Error(row.name + ' still pending. Inspect npm before authorizing another attempt.');
 }
 
-// Only a contiguous, independently verified prefix can be resumed.
+// Only a contiguous, independently verified prefix can be resumed. Authorization
+// covers the whole remainder or its leading packages, so an upload never leaves a gap.
 export async function publishWave(previous, selected, io) {
   assert(selected.length);
   for (const row of [...previous, ...selected]) {
@@ -101,11 +102,14 @@ export async function publishWave(previous, selected, io) {
     }
   }
   if (!pending.length) return;
-  await io.authorize(pending);
-  for (const row of pending) {
+  const batch = await io.authorize(pending);
+  assert(batch.length && batch.every((row, i) => row === pending[i]), 'Authorize the leading pending packages');
+  for (const row of batch) {
     checkBaseline(row, await io.read(row.name));
     await io.upload(row);
     await waitForPublication(row, io);
     console.log('Verified', row.name, row.manifest.version, row.sha512);
   }
+  const rest = pending.slice(batch.length);
+  if (rest.length) console.log('Wave incomplete. Still pending', rest.map(row => row.name));
 }
