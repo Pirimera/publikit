@@ -7,6 +7,14 @@
     "constraints": "Keep x, y, w and h whole. Render items in readingOrder so Tab follows the grid. Check write access before saving.",
     "agent": []
   },
+  "ResponsiveGridLayout": {
+    "choose": "A GridLayout whose columns and layout depend on its width. Use GridLayout when one layout fits every width.",
+    "compose": "Pass value, an object with a layout for each breakpoint, and onValueChange. Give children a function and render its layout in readingOrder.",
+    "state": "The host owns the layouts. A missing one is made from the next wider breakpoint. onValueChange adds a layout only for the breakpoint a person changed, never for a change of width.",
+    "accessibility": "As GridLayout. The order of the items can differ between breakpoints, so take it from the layout the function gets.",
+    "constraints": "Pass cols with your own breakpoints and keep both outside the component. Add and remove items in every layout with mapLayouts. Set defaultBreakpoint when the server can guess the width.",
+    "agent": []
+  },
   "GridLayoutItem": {
     "choose": "One widget on a GridLayout.",
     "compose": "Set value to the entry's i. Content fills the item, so give it h-full and let it scroll.",

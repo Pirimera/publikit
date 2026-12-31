@@ -146,12 +146,29 @@ export function resizeItem(
   return (item && changeItem(layout, key, { x: to.x ?? item.x, y: to.y ?? item.y, w: to.w, h: to.h }, options)) ?? layout;
 }
 
+/** Static items don't make room, so one that lies on another goes below it, as in a grid with fewer columns. */
+function partStatics(layout: GridLayoutValue): GridLayoutValue {
+  const taken = createLanes('y');
+  let changed = false;
+  const next = layout.map((item) => {
+    if (!item.static) return item;
+    const to = { ...item };
+    for (let past; (past = taken.look(to).past) !== null; ) to.y = past;
+    taken.add(to);
+    if (to.y === item.y) return item;
+    changed = true;
+    return to;
+  });
+  return changed ? next : layout;
+}
+
 /** The layout as the grid shows it: every item inside the grid and closed up. */
 export function arrangeLayout(
   layout: GridLayoutValue,
   { cols, compactor, maxRows }: GridLayoutChangeOptions,
 ): GridLayoutValue {
-  return keep(layout, compactor.compact(fitLayout(layout, cols, maxRows), cols));
+  const fitted = fitLayout(layout, cols, maxRows);
+  return keep(layout, compactor.compact(compactor.allowOverlap ? fitted : partStatics(fitted), cols));
 }
 
 /**

@@ -50,11 +50,74 @@ function Dashboard() {
 
 Render the items in `readingOrder(layout)`, as above, so the Tab key follows what people see. Keep `key` on each item and its state survives a move.
 
+## Breakpoints
+
+`ResponsiveGridLayout` keeps a layout for each width of the grid. It follows the grid itself, not the window, so it also works in a panel.
+
+```tsx
+import { useState } from 'react';
+import {
+  GridLayoutHandle,
+  GridLayoutItem,
+  ResponsiveGridLayout,
+  readingOrder,
+  type GridLayoutValues,
+} from '@publikit/gridlayout';
+
+const START: GridLayoutValues = {
+  lg: [
+    { i: 'sales', x: 0, y: 0, w: 8, h: 2 },
+    { i: 'costs', x: 8, y: 0, w: 4, h: 2 },
+  ],
+};
+
+function Dashboard() {
+  const [layouts, setLayouts] = useState(START);
+  return (
+    <ResponsiveGridLayout aria-label="Overview" value={layouts} onValueChange={setLayouts}>
+      {({ layout }) =>
+        readingOrder(layout).map((id) => (
+          <GridLayoutItem key={id} value={id} label={id}>
+            <GridLayoutHandle>⠿</GridLayoutHandle>
+            {id}
+          </GridLayoutItem>
+        ))
+      }
+    </ResponsiveGridLayout>
+  );
+}
+```
+
+| Prop | Meaning |
+|---|---|
+| `breakpoints` | The width a grid has to be wider than, for each name. Defaults to `lg` 1200, `md` 996, `sm` 768, `xs` 480, `xxs` 0 |
+| `cols` | Columns, or columns at each breakpoint. Defaults to 12, 10, 6, 4 and 2. Pass it with your own `breakpoints`, which else get 12 |
+| `rowHeight`, `gap` | As on `GridLayout`, or an object with one for each breakpoint |
+| `value`, `defaultValue`, `onValueChange` | An object with a layout for each breakpoint. The details also have the `breakpoint` |
+| `breakpoint` | Sets the breakpoint yourself, whatever the width is |
+| `defaultBreakpoint` | The one before the grid is measured. Defaults to the widest |
+| `onBreakpointChange`, `onWidthChange` | Run after the grid was measured, with the name or the width in pixels |
+
+The other props are those of `GridLayout`. Keep `breakpoints` outside the component, so the layout isn't worked out again on each render.
+
+A breakpoint without a layout shows the one of the next wider breakpoint that has one, else of the next narrower. Items keep their size and order as far as the columns allow. `onValueChange` adds a layout for a breakpoint once somebody moves something there. A change of width never calls it, and it ends a move that is going on.
+
+To add or remove an item, change every saved layout:
+
+```ts
+const next = mapLayouts(layouts, (layout, name) =>
+  addItem(layout, { i: 'notes', w: 4, h: 2 }, { cols: COLS[name], compactor: verticalCompactor }),
+);
+```
+
+`useGridLayoutBreakpoint` gives any element a `ref` and returns its `breakpoint`, for a page that arranges more than the grid by width.
+
 ## Parts
 
 | Part | Role |
 |---|---|
 | `GridLayout` | The grid. `cols` (12), `rowHeight` (150), `gap` (10 or `[x, y]`), `maxRows`, `compactor`, `constraints`, `canMove`, `canResize`, `resizeHandles` (`['se']`), `dragFrom`, `dragThreshold` (3 pixels), `disabled`, `labels`, `placeholder` |
+| `ResponsiveGridLayout` | A `GridLayout` with a layout for each width. See [Breakpoints](#breakpoints) |
 | `GridLayoutItem` | One item. `value` is the entry's `i`, `label` its name, `constraints` its own limits. `renderResizer` draws your own resize control |
 | `GridLayoutHandle` | The button that moves its item. Without one, an item can't be moved from the keyboard |
 | `GridLayoutResizer` | The control for one edge or corner. Items draw these themselves |
@@ -69,7 +132,7 @@ A layout entry has `i`, `x`, `y`, `w` and `h`, and may have `minW`, `maxW`, `min
 | `verticalCompactor` (default) | Items move up |
 | `horizontalCompactor` | Items move to the start of the row |
 | `wrapCompactor` | Items flow like words in a line. Best with items of one height |
-| `freeCompactor` | Items stay where they are put. What is in the way moves down |
+| `freeCompactor` | Items stay where they are put. What is in the way moves down, also when a grid gets fewer columns |
 | `overlapCompactor` | Items may lie over each other |
 
 Spread one to change it: `{ ...freeCompactor, preventCollision: true }` refuses a move onto another item. A compactor of your own needs `type` and `compact(layout, cols)`.
@@ -88,9 +151,11 @@ Spread one to change it: `{ ...freeCompactor, preventCollision: true }` refuses 
 
 Items sit on a CSS grid, so the server can render the layout and nothing needs the width of the page. The grid takes the width of its container.
 
+The server doesn't know how wide a `ResponsiveGridLayout` will be. It renders `defaultBreakpoint`, and the browser measures the grid before it paints a client render. Someone with another width sees the server's layout until React has loaded, so pass the likely breakpoint when the request tells you, for example that it comes from a phone.
+
 ## Layout functions
 
-`@publikit/gridlayout/core` has the rules without React, for a server or a test. The main entry exports them too: `moveItem`, `resizeItem`, `addItem`, `removeItem`, `arrangeLayout`, `fitLayout`, `sortLayout`, `readingOrder` and `layoutRows`. They return a new layout and keep the entries that didn't change. Fields they don't know stay on the entry. `overlaps` says whether two boxes share a cell. `cellsToPixels` and `pixelsToCells` turn a box into pixels and back, for a drawing behind the grid or a pointer over it.
+`@publikit/gridlayout/core` has the rules without React, for a server or a test. The main entry exports them too: `moveItem`, `resizeItem`, `addItem`, `removeItem`, `arrangeLayout`, `fitLayout`, `sortLayout`, `readingOrder` and `layoutRows`. They return a new layout and keep the entries that didn't change. Fields they don't know stay on the entry. `overlaps` says whether two boxes share a cell. `cellsToPixels` and `pixelsToCells` turn a box into pixels and back, for a drawing behind the grid or a pointer over it. `breakpointAt` and `layoutAt` say what a responsive grid shows at a width.
 
 ```ts
 import { addItem, verticalCompactor } from '@publikit/gridlayout/core';
@@ -107,7 +172,11 @@ A saved layout works as it is.
 |---|---|
 | `layout`, `onLayoutChange` | `value`, `onValueChange`. It runs for what people do, never on mount |
 | `children` matched by `key` | `GridLayoutItem` with `value` |
-| `width`, `WidthProvider`, `useContainerWidth` | Not needed |
+| `width`, `WidthProvider`, `useContainerWidth` | Not needed. `onWidthChange` reports it |
+| `Responsive`, `ResponsiveGridLayout` | `ResponsiveGridLayout`, with the same default breakpoints and columns |
+| `layouts`, `onLayoutChange(layout, layouts)` | `value`, `onValueChange(layouts, { breakpoint })` |
+| `onBreakpointChange(breakpoint, cols)` | `onBreakpointChange(breakpoint)` |
+| `useResponsiveLayout` | `useGridLayoutBreakpoint` with `layoutAt` |
 | `margin`, `containerPadding` | `gap`, and padding on the grid with `className` |
 | `draggableHandle` | `GridLayoutHandle`, or `dragFrom="item"` for the whole item |
 | `draggableCancel` | `data-no-drag`. Buttons, links and fields keep their press already |
@@ -127,5 +196,7 @@ Some results differ on purpose:
 - With `freeCompactor` and `wrapCompactor` items never end up over each other or over a static item.
 - A move into a static item can push the others to a different place.
 - A change that needs more than `maxRows` is refused.
+- Layouts made for a breakpoint aren't saved until somebody changes them, so they keep following the wider one. Their items follow the order of the page, not of the saved list. Static items keep their row unless another static one is there.
+- A hidden grid keeps its breakpoint instead of going to the narrowest.
 
-The package has no breakpoints, no drops from outside the grid and no moves between two grids.
+The package has no drops from outside the grid and no moves between two grids.

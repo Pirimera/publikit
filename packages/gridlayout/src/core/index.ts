@@ -14,6 +14,18 @@ export {
   type GridLayoutChangeOptions,
 } from './change';
 export {
+  breakpointAt,
+  layoutAt,
+  mapLayouts,
+  DEFAULT_GRID_LAYOUT_BREAKPOINTS,
+  DEFAULT_GRID_LAYOUT_COLS,
+  type GridLayoutAtOptions,
+  type GridLayoutBreakpoint,
+  type GridLayoutBreakpoints,
+  type GridLayoutPerBreakpoint,
+  type GridLayoutValues,
+} from './breakpoints';
+export {
   verticalCompactor,
   horizontalCompactor,
   wrapCompactor,

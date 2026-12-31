@@ -7,10 +7,12 @@ import {
   GridLayoutItem,
   GridLayoutPlaceholder,
   GridLayoutResizer,
+  ResponsiveGridLayout,
   addItem,
   aspectRatio,
   freeCompactor,
   horizontalCompactor,
+  mapLayouts,
   overlapCompactor,
   readingOrder,
   removeItem,
@@ -18,6 +20,7 @@ import {
   wrapCompactor,
   type GridLayoutLabels,
   type GridLayoutValue,
+  type GridLayoutValues,
 } from '@publikit/gridlayout';
 import { defineDemo, usePreviewEnv, type LocaleCode } from '../../kit';
 
@@ -102,20 +105,46 @@ function Bars({ values }: { values: number[] }) {
   );
 }
 
-const DASHBOARD: GridLayoutValue = [
-  { i: 'visits', x: 0, y: 0, w: 6, h: 2, minW: 3, minH: 2 },
-  { i: 'loans', x: 6, y: 0, w: 3, h: 2, minW: 2 },
-  { i: 'returns', x: 9, y: 0, w: 3, h: 2, minW: 2 },
-  { i: 'events', x: 0, y: 2, w: 4, h: 2 },
-  { i: 'shelves', x: 4, y: 2, w: 8, h: 2 },
-];
-const OPTIONS = { cols: 12, compactor: verticalCompactor };
+const DASHBOARD: GridLayoutValues<'wide' | 'narrow'> = {
+  wide: [
+    { i: 'visits', x: 0, y: 0, w: 6, h: 2, minW: 3, minH: 2 },
+    { i: 'loans', x: 6, y: 0, w: 3, h: 2, minW: 2 },
+    { i: 'returns', x: 9, y: 0, w: 3, h: 2, minW: 2 },
+    { i: 'events', x: 0, y: 2, w: 4, h: 2 },
+    { i: 'shelves', x: 4, y: 2, w: 8, h: 2 },
+  ],
+  narrow: [
+    { i: 'visits', x: 0, y: 0, w: 4, h: 2, minW: 2, minH: 2 },
+    { i: 'loans', x: 0, y: 2, w: 2, h: 2 },
+    { i: 'returns', x: 2, y: 2, w: 2, h: 2 },
+    { i: 'events', x: 0, y: 4, w: 4, h: 2 },
+    { i: 'shelves', x: 0, y: 6, w: 4, h: 2 },
+  ],
+};
+const DASHBOARD_BREAKPOINTS = { wide: 640, narrow: 0 };
+const DASHBOARD_COLS = { wide: 12, narrow: 4 };
 
 function Dashboard() {
   const { locale } = usePreviewEnv();
-  const [layout, setLayout] = useState(DASHBOARD);
+  const [layouts, setLayouts] = useState(DASHBOARD);
   const [editing, setEditing] = useState(true);
-  const missing = Object.keys(WIDGETS).filter((id) => !layout.some((item) => item.i === id));
+  const missing = Object.keys(WIDGETS).filter((id) => !layouts.wide?.some((item) => item.i === id));
+  const add = (i: string) =>
+    setLayouts(
+      mapLayouts(layouts, (layout, name) =>
+        addItem(
+          layout,
+          { i, w: WIDGETS[i].w, h: WIDGETS[i].h },
+          { cols: DASHBOARD_COLS[name], compactor: verticalCompactor },
+        ),
+      ),
+    );
+  const remove = (i: string) =>
+    setLayouts(
+      mapLayouts(layouts, (layout, name) =>
+        removeItem(layout, i, { cols: DASHBOARD_COLS[name], compactor: verticalCompactor }),
+      ),
+    );
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -124,48 +153,95 @@ function Dashboard() {
           Edit
         </label>
         {missing.map((id) => (
-          <Button
-            key={id}
-            variant="outline"
-            size="sm"
-            onClick={() => setLayout(addItem(layout, { i: id, w: WIDGETS[id].w, h: WIDGETS[id].h }, OPTIONS))}
-          >
+          <Button key={id} variant="outline" size="sm" onClick={() => add(id)}>
             <Plus aria-hidden />
             {WIDGETS[id].title}
           </Button>
         ))}
       </div>
-      <GridLayout
+      <ResponsiveGridLayout
         aria-label="Library overview"
-        value={layout}
-        onValueChange={setLayout}
+        breakpoints={DASHBOARD_BREAKPOINTS}
+        cols={DASHBOARD_COLS}
+        value={layouts}
+        onValueChange={setLayouts}
         disabled={!editing}
         rowHeight={72}
         gap={12}
         labels={LABELS[locale]}
       >
-        {readingOrder(layout).map((id) => (
-          <GridLayoutItem key={id} value={id} label={WIDGETS[id].title} className={ITEM_CLASS}>
-            <Tile
-              title={WIDGETS[id].title}
-              actions={
-                editing ? (
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Remove ${WIDGETS[id].title}`}
-                    onClick={() => setLayout(removeItem(layout, id, OPTIONS))}
-                  >
-                    <X aria-hidden />
-                  </Button>
-                ) : null
-              }
-            >
-              {WIDGETS[id].body}
-            </Tile>
-          </GridLayoutItem>
+        {({ layout }) =>
+          readingOrder(layout).map((id) => (
+            <GridLayoutItem key={id} value={id} label={WIDGETS[id].title} className={ITEM_CLASS}>
+              <Tile
+                title={WIDGETS[id].title}
+                actions={
+                  editing ? (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Remove ${WIDGETS[id].title}`}
+                      onClick={() => remove(id)}
+                    >
+                      <X aria-hidden />
+                    </Button>
+                  ) : null
+                }
+              >
+                {WIDGETS[id].body}
+              </Tile>
+            </GridLayoutItem>
+          ))
+        }
+      </ResponsiveGridLayout>
+    </div>
+  );
+}
+
+const WIDTHS = { Large: '100%', Medium: 520, Small: 320 };
+const SIZES = { large: 560, medium: 400, small: 0 };
+const SIZE_COLS = { large: 6, medium: 4, small: 2 };
+
+function Breakpoints() {
+  const [width, setWidth] = useState<keyof typeof WIDTHS>('Large');
+  const [layouts, setLayouts] = useState<GridLayoutValues<keyof typeof SIZES>>({ large: BOXES });
+  return (
+    <div className="max-w-2xl space-y-3">
+      <ToggleGroup
+        aria-label="Width"
+        variant="outline"
+        size="sm"
+        value={width}
+        onValueChange={(value) => {
+          if (value in WIDTHS) setWidth(value as keyof typeof WIDTHS);
+        }}
+      >
+        {Object.keys(WIDTHS).map((name) => (
+          <ToggleGroupItem key={name} value={name}>
+            {name}
+          </ToggleGroupItem>
         ))}
-      </GridLayout>
+      </ToggleGroup>
+      <div style={{ width: WIDTHS[width], maxWidth: '100%' }}>
+        <ResponsiveGridLayout
+          aria-label="Boxes at each width"
+          breakpoints={SIZES}
+          cols={SIZE_COLS}
+          rowHeight={56}
+          value={layouts}
+          onValueChange={setLayouts}
+          className="rounded-lg bg-muted/40 p-2"
+        >
+          {({ layout }) =>
+            readingOrder(layout).map((id) => (
+              <GridLayoutItem key={id} value={id} label={`Box ${id}`} className={ITEM_CLASS}>
+                <Tile title={id} />
+              </GridLayoutItem>
+            ))
+          }
+        </ResponsiveGridLayout>
+      </div>
+      <p className="text-sm text-muted-foreground">Arranged by hand: {Object.keys(layouts).join(', ')}</p>
     </div>
   );
 }
@@ -292,12 +368,19 @@ export default defineDemo({
   title: 'Grid layout',
   description:
     'A grid of items people move and resize by dragging or with the keyboard: Space or Enter picks an item up, the arrows move it, Space or Enter drops it and Escape puts it back. The layout is plain data the host saves.',
-  covers: ['GridLayout', 'GridLayoutItem', 'GridLayoutHandle', 'GridLayoutResizer', 'GridLayoutPlaceholder'],
+  covers: ['GridLayout', 'ResponsiveGridLayout', 'GridLayoutItem', 'GridLayoutHandle', 'GridLayoutResizer', 'GridLayoutPlaceholder'],
   stories: [
     {
       name: 'Dashboard',
-      description: 'Widgets to move, resize, add and remove. Edit turns moving off. Screen reader text follows the toolbar locale.',
+      description:
+        'Widgets to move, resize, add and remove, with one layout for a wide grid and one for a phone. Edit turns moving off. Screen reader text follows the toolbar locale.',
       render: Dashboard,
+    },
+    {
+      name: 'Breakpoints',
+      description:
+        'Only the large layout is saved. The others are made from it until you move something there, and then that width keeps its own.',
+      render: Breakpoints,
     },
     {
       name: 'Closing up',
