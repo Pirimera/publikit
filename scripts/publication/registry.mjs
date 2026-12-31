@@ -6,6 +6,8 @@ import { releaseTag } from '../versions.mjs';
 
 export const registry = 'https://registry.npmjs.org/';
 const stage = '0.0.0-stage';
+// 20 minutes at five-second intervals. 2.1.0 needed up to 11.
+const polls = 240;
 
 export function tarball(name, version) {
   return registry + name + '/-/' + name.split('/')[1] + '-' + version + '.tgz';
@@ -23,13 +25,15 @@ export async function readPackage(name) {
   return { ...registryMetadata(name, response.status, body), body };
 }
 
+// Resolves to null while npm has no archive at this address.
 async function download(url) {
   const response = await request(url);
-  assert.equal(response.status, 200);
+  if (response.status === 404) return null;
+  assert.equal(response.status, 200, url + ' HTTP ' + response.status);
   return Buffer.from(await response.arrayBuffer());
 }
 
-export async function verifyPublished(row, state, get = download) {
+function checkRecord(row, state) {
   const { name, manifest, before, sha512 } = row;
   const { version } = manifest;
   assert.equal(state.status, 200);
@@ -56,7 +60,16 @@ export async function verifyPublished(row, state, get = download) {
   const url = tarball(name, version);
   assert.equal(published.dist.tarball, url, name + ' unexpected tarball URL');
   assert.equal(published.dist.integrity, sha512, name + ' registry integrity mismatch');
-  assert.equal(integrity(await get(url)), sha512, name + ' download mismatch');
+  return url;
+}
+
+function checkArchive({ name, sha512 }, bytes) {
+  assert(bytes, name + ' archive missing');
+  assert.equal(integrity(bytes), sha512, name + ' download mismatch');
+}
+
+export async function verifyPublished(row, state, get = download) {
+  checkArchive(row, await get(checkRecord(row, state)));
 }
 
 function checkBaseline(row, state) {
@@ -68,11 +81,14 @@ function checkBaseline(row, state) {
 
 async function waitForPublication(row, io) {
   // A successful npm exit can mean HTTP 202. Poll only GET, never replay a PUT.
-  for (let attempt = 0; attempt <= 60; ++attempt) {
+  // The version and then its archive can each take minutes to appear.
+  for (let attempt = 0; attempt <= polls; ++attempt) {
     if (attempt) await (io.sleep ?? delay)(5000);
     const state = await io.read(row.name);
     if (state.body.versions?.[row.manifest.version]) {
-      return verifyPublished(row, state, io.download);
+      const bytes = await (io.download ?? download)(checkRecord(row, state));
+      if (bytes) return checkArchive(row, bytes);
+      continue;
     }
     const visible = Object.keys(state.body.versions ?? {});
     if (row.before === null && visible.length === 1 && visible[0] === stage) continue;

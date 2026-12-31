@@ -112,9 +112,12 @@ publication fails.
 - For [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/),
   verify each package's publisher on npm. It must authorize GitHub Actions,
   repository `Pirimera/publikit`, workflow `publish.yml`, environment `npm` and
-  publication. Check for expired connections. Record only confirmed scoped
-  names in the comma-separated `NPM_TRUSTED_PACKAGES` environment variable.
-  This list contains no credentials. npm checks each identity at publication.
+  publication. A new or renewed publisher expires after two days unless the
+  package is published through it. Check for expired connections right before
+  the wave and renew them then, since an expired one stops the wave with
+  `ENEEDAUTH`. Record only confirmed scoped names in the comma-separated
+  `NPM_TRUSTED_PACKAGES` environment variable. This list contains no
+  credentials and does not show expiry. npm checks each identity at publication.
 - Dispatch [Publish stable wave](../.github/workflows/publish.yml) on main with
   the **verification** run ID. Inspect that run before approving the environment.
   The workflow requires a main-only branch rule, the designated reviewer and
@@ -136,12 +139,15 @@ publication fails.
 The sender downloads the original artifact and never rebuilds. It checks the
 entire pending wave before writing and compares the live baseline immediately
 before each upload. It sends each archive once. HTTP 202 can leave a temporary
-`0.0.0-stage` version. The sender polls the registry up to 60 times at five-second
-intervals. The expected manifest, all tags, prior tagged versions, integrity
-and actual downloaded bytes must match before continuing.
+`0.0.0-stage` version. The version can take minutes to appear and its archive
+several more. The sender polls for both for up to 20 minutes per package, at
+five-second intervals. The expected manifest, all tags, prior tagged versions,
+integrity and actual downloaded bytes must match before continuing. Any
+mismatch stops the wave at once.
 
 On failure or timeout stop and inspect npm. A disconnected client can leave a
-successful write. Obtain renewed approval before resuming with the same review.
+successful write. Wait until both the version and its archive are public.
+Obtain renewed approval before resuming with the same review.
 Only an intact prefix can be skipped. Do not send a staged or ambiguous version
 again. Retain the per-package verification output and both installation results.
 
@@ -159,7 +165,8 @@ same verification run ID. Each step needs its own approval.
 3. Dispatch the Actions workflow for the rest. It verifies the new packages on npm
    and skips them. The next wave stays blocked until the whole wave matches.
 4. Register the trusted publisher of each new package on npm and add its name to
-   `NPM_TRUSTED_PACKAGES` before the next release.
+   `NPM_TRUSTED_PACKAGES` right before its next wave. An earlier registration
+   expires unused.
 
 Do not merge into main between the steps. The verification run is bound to the
 current main commit.

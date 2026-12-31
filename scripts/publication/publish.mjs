@@ -24,14 +24,12 @@ export function checkEnvironment(environment, policies) {
   assert.deepEqual(policies.branch_policies.map(rule => [rule.type, rule.name]), [['branch', 'main']]);
 }
 
-async function environmentGate() {
-  const get = async suffix => {
-    const response = await fetch('https://api.github.com/repos/' + repository + '/environments/npm' + suffix,
-      { redirect: 'error', signal: AbortSignal.timeout(20000) });
-    assert.equal(response.status, 200);
-    return response.json();
-  };
-  checkEnvironment(await get(''), await get('/deployment-branch-policies'));
+// gh signs the request with GH_TOKEN and prints GitHub's reason when it fails. Anonymous
+// requests share 60 an hour with everyone else on the runner's address.
+const api = path => JSON.parse(run(repo, 'gh', 'api', 'repos/' + repository + path));
+
+function environmentGate() {
+  checkEnvironment(api('/environments/npm'), api('/environments/npm/deployment-branch-policies'));
 }
 
 export function verification(runInfo, commit) {
@@ -91,7 +89,6 @@ async function main(mode, id) {
   assert.match(id, /^[1-9]\d*$/);
   const { commit, dirty } = source();
   assert.equal(dirty, false, 'Clean checkout required');
-  const api = path => JSON.parse(run(repo, 'gh', 'api', 'repos/' + repository + path));
   const path = '/actions/runs/' + id;
   const { wave, digest, candidateId } = verification(api(path), commit);
   assert(api(path + '/jobs').jobs.some(job => job.name === 'verify' && job.conclusion === 'success'));
@@ -125,7 +122,7 @@ async function main(mode, id) {
       const batch = checkPublisher(pending, mode, process.env);
       if (mode === 'owner') await confirmOwner(approval, batch, pending.slice(batch.length));
       else {
-        await environmentGate();
+        environmentGate();
         const [major, minor, patch] = run(staging, command, ...prefix, '--version').split('.').map(Number);
         assert(major > 11 || (major === 11 && (minor > 5 || (minor === 5 && patch >= 1))),
           'Trusted publishing requires npm >=11.5.1');
