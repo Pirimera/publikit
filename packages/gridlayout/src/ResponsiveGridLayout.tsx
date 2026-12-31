@@ -2,10 +2,13 @@
 
 import { useCallback, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ChangeDetails } from '@ui-sdk/core';
+import { addItem, removeItem } from './core/change';
+import { verticalCompactor } from './core/compact';
 import {
   DEFAULT_GRID_LAYOUT_BREAKPOINTS,
   DEFAULT_GRID_LAYOUT_COLS,
   layoutAt,
+  mapLayouts,
   type GridLayoutBreakpoint,
   type GridLayoutBreakpoints,
   type GridLayoutPerBreakpoint,
@@ -36,7 +39,8 @@ export type ResponsiveGridLayoutProps<Name extends string = GridLayoutBreakpoint
     defaultValue?: GridLayoutValues<Name>;
     /**
      * Runs once when a move or a resize ends, with every layout. Only the one
-     * at `breakpoint` changed. A change of width never runs it.
+     * at `breakpoint` changed, except that an item that comes or goes does so
+     * in all of them. A change of width never runs it.
      */
     onValueChange?: (
       value: GridLayoutValues<Name>,
@@ -114,7 +118,17 @@ function ResponsiveGridLayout<Name extends string = GridLayoutBreakpoint>({
       ref={setRoot}
       value={layout}
       onValueChange={(changed, details) => {
-        const next = { ...layouts, [breakpoint]: changed };
+        const come = changed.find((entry) => entry.i === details.item);
+        const stays = layout.some((entry) => entry.i === details.item) && come !== undefined;
+        const others = stays
+          ? layouts
+          : mapLayouts(layouts, (other, name) => {
+              const options = { cols: pick(colsAt, name) ?? 12, compactor: compactor ?? verticalCompactor, maxRows };
+              if (!come) return removeItem(other, details.item, options);
+              const { x: _x, y: _y, ...item } = come;
+              return addItem(other, item, options);
+            });
+        const next = { ...others, [breakpoint]: changed };
         // Added to the same object, whose `cancel` and `canceled` belong together.
         const all = Object.assign(details, { breakpoint });
         onValueChange?.(next, all);

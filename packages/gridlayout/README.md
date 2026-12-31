@@ -46,7 +46,7 @@ function Dashboard() {
 }
 ```
 
-`onValueChange` runs once, when a move or a resize ends. Its second argument has the `item` a person changed, the `reason` (`drag`, `resize`, `move-key` or `resize-key`) and `cancel()`. `onDraftChange` reports each step before that. A saved layout with gaps or bad numbers is shown closed up and inside the grid, without a call to `onValueChange`.
+`onValueChange` runs once, when a move or a resize ends. Its second argument has the `item` a person changed, the `reason` (`drag`, `resize`, `move-key`, `resize-key`, `transfer` or `drop`) and `cancel()`. `onDraftChange` reports each step before that. A saved layout with gaps or bad numbers is shown closed up and inside the grid, without a call to `onValueChange`.
 
 Render the items in `readingOrder(layout)`, as above, so the Tab key follows what people see. Keep `key` on each item and its state survives a move.
 
@@ -112,16 +112,91 @@ const next = mapLayouts(layouts, (layout, name) =>
 
 `useGridLayoutBreakpoint` gives any element a `ref` and returns its `breakpoint`, for a page that arranges more than the grid by width.
 
+## Between grids
+
+Put the grids in a `GridLayoutGroup` and give each a `name`. People then drag items from one to the other, or pick one up and press Page Down or Page Up to change the grid.
+
+```tsx
+import { useState } from 'react';
+import {
+  GridLayout,
+  GridLayoutGroup,
+  GridLayoutHandle,
+  GridLayoutItem,
+  GridLayoutSource,
+  readingOrder,
+  type GridLayoutValue,
+} from '@publikit/gridlayout';
+
+function Screen({ name }: { name: string }) {
+  const [layout, setLayout] = useState<GridLayoutValue>([]);
+  return (
+    <GridLayout aria-label={name} name={name} value={layout} onValueChange={setLayout} className="min-h-80 content-start">
+      {readingOrder(layout).map((id) => (
+        <GridLayoutItem key={id} value={id} label={id}>
+          <GridLayoutHandle>⠿</GridLayoutHandle>
+          {id}
+        </GridLayoutItem>
+      ))}
+    </GridLayout>
+  );
+}
+
+function Screens() {
+  return (
+    <GridLayoutGroup>
+      <GridLayoutSource label="Clock" item={() => ({ i: `clock-${crypto.randomUUID()}`, w: 2, h: 1 })}>
+        Clock
+      </GridLayoutSource>
+      <Screen name="Lobby" />
+      <Screen name="Hall" />
+    </GridLayoutGroup>
+  );
+}
+```
+
+`GridLayoutSource` is a button that puts a new item on a grid. Its `item` has no `x` and `y`. A function makes one each time, so every item gets a key of its own.
+
+- Keys have to be unique in the whole group. A grid refuses an item whose key it has.
+- `canAccept(item, from)` on a grid says what may come in. A `disabled` grid takes nothing. `from` is `null` for a source.
+- An item that is wider than the grid gets as wide as the grid. One with `isBounded` stays in its own.
+- An empty grid has no height. Give it one, as above, or there is nothing to drop on.
+- An item that changes grids is rendered anew, so state inside it is lost. Keep what has to survive in the host.
+
+After a transfer `onValueChange` runs on both grids with the reason `transfer`, first on the one the item reached. When both layouts are in one state, use an updater, `setScreens((all) => ({ ...all, [name]: layout }))`, or the second call undoes the first. To save both at once, use `onTransfer` on the group. It runs before the two calls and has the `item`, `from`, `to`, `fromLayout` and `toLayout`. Its `cancel()` puts the item back and neither grid changes. So does `cancel()` in the grid the item reached.
+
+In a `ResponsiveGridLayout` the item comes to or goes from every saved layout.
+
+### What the browser drags
+
+`dropItem` takes files, and elements with `draggable`. It runs as the drag comes in and returns the item to show, or `null` to refuse. The browser gives the data only at the end, so read it in `onValueChange`:
+
+```tsx
+<GridLayout
+  value={layout}
+  dropItem={(event) => (event.dataTransfer?.types.includes('Files') ? { i: crypto.randomUUID(), w: 3, h: 2 } : null)}
+  onValueChange={(next, { reason, item, event }) => {
+    if (reason === 'drop' && event instanceof DragEvent) upload(item, event.dataTransfer?.files[0]);
+    setLayout(next);
+  }}
+/>
+```
+
+The browser has no keyboard way for this and touch often has none either. Use `GridLayoutSource` where you can, and offer a button next to `dropItem`.
+
 ## Parts
 
 | Part | Role |
 |---|---|
-| `GridLayout` | The grid. `cols` (12), `rowHeight` (150), `gap` (10 or `[x, y]`), `maxRows`, `compactor`, `constraints`, `canMove`, `canResize`, `resizeHandles` (`['se']`), `dragFrom`, `dragThreshold` (3 pixels), `disabled`, `labels`, `placeholder` |
+| `GridLayout` | The grid. `cols` (12), `rowHeight` (150), `gap` (10 or `[x, y]`), `maxRows`, `compactor`, `constraints`, `canMove`, `canResize`, `resizeHandles` (`['se']`), `dragFrom`, `dragThreshold` (3 pixels), `disabled`, `labels`, `placeholder`, and `name`, `canAccept` and `dropItem` for [items from elsewhere](#between-grids) |
 | `ResponsiveGridLayout` | A `GridLayout` with a layout for each width. See [Breakpoints](#breakpoints) |
 | `GridLayoutItem` | One item. `value` is the entry's `i`, `label` its name, `constraints` its own limits. `renderResizer` draws your own resize control |
 | `GridLayoutHandle` | The button that moves its item. Without one, an item can't be moved from the keyboard |
 | `GridLayoutResizer` | The control for one edge or corner. Items draw these themselves |
 | `GridLayoutPlaceholder` | Marks where the item will land. Pass your own to `placeholder`, or `null` for none |
+| `GridLayoutBackground` | Draws the empty cells. Put it before the items, and set its color with `className` |
+| `GridLayoutGroup` | Lets items go between the grids inside it. `onTransfer`. See [Between grids](#between-grids) |
+| `GridLayoutSource` | A button that puts a new item on a grid of its group. `item`, `label`, `disabled`, `labels` |
 
 A layout entry has `i`, `x`, `y`, `w` and `h`, and may have `minW`, `maxW`, `minH`, `maxH`, `static`, `isDraggable`, `isResizable`, `isBounded` and `resizeHandles`. An entry's setting wins over the grid's, except that `disabled` and `static` always lock.
 
@@ -142,6 +217,7 @@ Spread one to change it: `{ ...freeCompactor, preventCollision: true }` refuses 
 ## Keyboard, touch and direction
 
 - On a handle, Space or Enter picks the item up. The arrows move it to the next place that changes the layout. Space or Enter drops it. Escape puts it back, and so does moving the focus away.
+- In a group, Page Down and Page Up take a picked-up item to the next and the previous grid of the page. A `GridLayoutSource` starts in the first grid that takes its item. After a drop the focus follows the item to its new grid, and stays on the source.
 - On a resize control, the arrows change the size one cell at a time. Each press is a change of its own. Only one control per item is a tab stop: the bottom end corner when the item has it.
 - A mouse or a pen drags from the handle, or from anywhere but the item's controls with `dragFrom="item"`. Mark other parts that should keep their press with `data-no-drag`. A finger always drags from the handle, so the page still scrolls.
 - In a right to left page the first column is on the right. `e` and `w` mean the end and the start of the row.
@@ -189,6 +265,10 @@ A saved layout works as it is.
 | `collides` | `overlaps` |
 | `resizeHandle` | `renderResizer` with a `GridLayoutResizer` |
 | `noCompactor`, `noOverlapCompactor` | `freeCompactor`, `overlapCompactor` |
+| `GridTransferProvider`, `transferConfig` | `GridLayoutGroup`, with `name` and `canAccept` on each grid |
+| `dropConfig`, `onDropDragOver`, `droppingItem` | `dropItem`, or `GridLayoutSource` for something on your own page |
+| `onDrop` | `onValueChange` with the reason `drop` and the `event` |
+| `GridBackground` | `GridLayoutBackground`, inside the grid and with the grid's own sizes. Its cells have no round corners |
 | `transformScale`, `positionStrategy` | Not needed. The scale is measured |
 
 Some results differ on purpose:
@@ -198,5 +278,3 @@ Some results differ on purpose:
 - A change that needs more than `maxRows` is refused.
 - Layouts made for a breakpoint aren't saved until somebody changes them, so they keep following the wider one. Their items follow the order of the page, not of the saved list. Static items keep their row unless another static one is there.
 - A hidden grid keeps its breakpoint instead of going to the narrowest.
-
-The package has no drops from outside the grid and no moves between two grids.
