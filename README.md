@@ -26,7 +26,7 @@ cover development agents.
   boundaries, catalog generation and release checks.
 
 The [source repository](https://github.com/Pirimera/publikit) is public.
-20 of the 21 packages are available on npm. `gridlayout` arrives with the next release. See the [2.x migration guide](./docs/migration.md) and [maintenance checks](./docs/maintenance.md).
+20 of the 21 packages are available on npm. `gridlayout` arrives with 2.1.0. See the [2.x migration guide](./docs/migration.md) and [maintenance checks](./docs/maintenance.md).
 
 ## Get started
 

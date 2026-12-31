@@ -9,7 +9,7 @@
   "bugs": {
     "url": "https://github.com/Pirimera/publikit/issues"
   },
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Draggable, resizable React grid layouts with keyboard controls and layouts that survive JSON.",
   "type": "module",
   "main": "./src/index.ts",
