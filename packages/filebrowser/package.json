@@ -9,7 +9,7 @@
   "bugs": {
     "url": "https://github.com/Pirimera/publikit/issues"
   },
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Compose a React file picker with breadcrumbs, keyboard navigation and files supplied by your app.",
   "type": "module",
   "main": "./src/index.ts",

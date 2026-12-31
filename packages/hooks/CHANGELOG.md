@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0
+
+### Patch Changes
+
+- Updated dependencies
+  - @publikit/utils@2.1.0
+
 ## 2.0.0
 
 ### Patch Changes
