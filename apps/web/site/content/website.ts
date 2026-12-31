@@ -107,6 +107,12 @@ const copy = {
     'صفِّ الملاحظات الميدانية وتحقّق من إجراء الوكيل المحلي وأنشئ تقريرًا من السجلات نفسها.',
   ],
   sitemap: ['Site map', 'Site haritası', 'خريطة الموقع'],
+  // Cloudflare adds the measurement at the edge, so no script appears in the source.
+  visits: [
+    'Visits are measured with Cloudflare Web Analytics, without cookies.',
+    'Ziyaretler, çerez kullanılmadan Cloudflare Web Analytics ile ölçülür.',
+    'تُقاس الزيارات باستخدام Cloudflare Web Analytics دون ملفات تعريف الارتباط.',
+  ],
   missingPage: ['Page not found', 'Sayfa bulunamadı', 'الصفحة غير موجودة'],
 } satisfies Record<string, [string, string, string]>;
 

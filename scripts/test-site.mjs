@@ -141,6 +141,11 @@ async function inspect(page, lang, route, mobile) {
       assert.ok(lang === 'ar' ? main.x + main.width <= bounds.x : bounds.x + bounds.width <= main.x);
     }
   }
+  await expect(page.locator('footer p')).toHaveText({
+    en: 'Visits are measured with Cloudflare Web Analytics, without cookies.',
+    tr: 'Ziyaretler, çerez kullanılmadan Cloudflare Web Analytics ile ölçülür.',
+    ar: 'تُقاس الزيارات باستخدام Cloudflare Web Analytics دون ملفات تعريف الارتباط.',
+  }[lang]);
   await page.addScriptTag({ content: axe.source });
   const issues = await page.evaluate(async () => {
     const { violations } = await window.axe.run();
