@@ -62,6 +62,49 @@ test('a 202 followed by stale reads and stage waits for downloaded bytes before 
   assert.deepEqual(plan.rollback, { restore: 'latest', version: beta, withdraw: version });
 });
 
+test('an archive that trails its version holds the next upload without a second attempt', async t => {
+  const { io, attempts, records } = fixture();
+  const responses = [404, 404, 200];
+  const waits = [];
+  const fetched = [];
+  t.mock.method(globalThis, 'fetch', url => {
+    fetched.push(url);
+    return new Response(bytes, { status: responses.shift() ?? 200 });
+  });
+  const live = { ...io, download: undefined, sleep: ms => waits.push(ms) };
+  await publishWave([], [a, b], live);
+  assert.deepEqual(attempts, [a.name, b.name]);
+  assert.deepEqual(waits, [5000, 5000]);
+  assert.deepEqual(fetched, [a, a, a, b].map(({ name }) => tarball(name, version)));
+
+  // Only a missing archive is worth waiting for.
+  records.delete(b.name);
+  responses.push(200, 503);
+  await assert.rejects(publishWave([], [a, b], live), /HTTP 503/);
+  assert.equal(waits.length, 2);
+});
+
+test('an archive that never appears stops the wave and cannot be resumed until it does', async () => {
+  const { io, attempts } = fixture();
+  let waited = 0;
+  const missing = { ...io, download: () => null, sleep: ms => { waited += ms; } };
+  await assert.rejects(publishWave([], [a, b], missing), /utils still pending/);
+  assert.equal(waited, 20 * 60 * 1000);
+  await assert.rejects(publishWave([], [a, b], missing), /utils archive missing/);
+  await assert.rejects(publishWave([a], [b], missing), /utils archive missing/);
+  assert.deepEqual(attempts, [a.name]);
+
+  // Drift that shows up while the archive is missing ends the wait at once.
+  waited = 0;
+  const drift = fixture();
+  await assert.rejects(publishWave([], [a, b], { ...drift.io, download: () => null, sleep: () => {
+    ++waited;
+    drift.records.get(a.name).tags.next = version;
+  } }), /unexpected tags/);
+  assert.equal(waited, 1);
+  assert.deepEqual(drift.attempts, [a.name]);
+});
+
 test('a lost response stops the wave and resume validates every stored archive', async () => {
   const { io, attempts } = fixture();
   const { upload } = io;
@@ -232,6 +275,10 @@ test('only the environment-gated publish job can request an identity token', () 
   assert.equal(workflow.match(/: write/g).length, 1);
   assert.match(workflow, /publish:\s+needs: policy[^]*environment: npm[^]*id-token: write[^]*publish.mjs oidc/);
   assert.match(workflow, /consumers:\s+needs: publish[^]*publish.mjs verify/);
+  // Anonymous GitHub reads fail at random on shared runner addresses.
+  const steps = workflow.split(/^ {6}- /m).filter(step => step.includes('publish.mjs'));
+  assert.equal(steps.length, 3);
+  for (const step of steps) assert.match(step, /GH_TOKEN: \$\{\{ github\.token \}\}/);
   for (const [, action] of workflow.matchAll(/uses: ([^\s]+)/g)) {
     if (!action.startsWith('./')) assert.match(action, /@[0-9a-f]{40}$/);
   }
