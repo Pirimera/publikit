@@ -630,7 +630,18 @@ async function checkTableRows(page, mobile) {
     const preview = page.locator('#' + id + ' .doc-preview');
     await preview.scrollIntoViewIfNeeded();
     const viewport = preview.locator('.doc-sample [data-slot="scroll-area-viewport"]');
-    await viewport.scrollIntoViewIfNeeded();
+    // Cards load within 480px of the window. One that loads above this card pushes it out of view.
+    await expect(async () => {
+      await viewport.scrollIntoViewIfNeeded();
+      assert.ok(await viewport.evaluate(node => {
+        const near = (el, margin) => {
+          const { top, bottom } = el.getBoundingClientRect();
+          return bottom > -margin && top < innerHeight + margin;
+        };
+        return near(node, 0) && [...document.querySelectorAll('.doc-preview')]
+          .every(card => !near(card, 480) || !card.querySelector('.doc-loading'));
+      }), 'Example cards near the table are still loading');
+    }).toPass({ timeout: 15000 });
     return viewport;
   };
 
