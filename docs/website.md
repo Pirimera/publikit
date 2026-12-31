@@ -24,6 +24,11 @@ The [Cloudflare configuration](../apps/web/cloudflare.config.ts) serves these
 files on the `publikit` Worker at https://publikit.dev. The site uses directory
 indexes and a real 404 response. Preview URLs and workers.dev are disabled.
 
+Cloudflare Web Analytics is on for the zone. Cloudflare adds its script when it
+serves a page, so the script is not in the source or the build. The page footer
+tells visitors. Update that note in the [site labels](../apps/web/site/content/website.ts)
+if the measurement changes.
+
 1. Restrict the GitHub environment `website` to the `main` branch. Set its
    `CLOUDFLARE_ACCOUNT_ID` variable to the ID of the account owning the active
    zone. Store `CLOUDFLARE_API_TOKEN` as an environment secret. Scope Workers

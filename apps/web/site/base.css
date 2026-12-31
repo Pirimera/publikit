@@ -128,3 +128,4 @@ summary::-webkit-details-marker { display:none; }
 details[open] summary svg { transform:rotate(180deg); }
 footer { border-top:1px solid var(--line); }
 .foot { justify-content:space-between; font-size:13px; color:var(--sub); padding-block:25px; gap:12px; flex-wrap:wrap; }
+.foot p { flex-basis:100%; margin:0; }
