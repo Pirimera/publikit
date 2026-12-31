@@ -104,8 +104,10 @@ Before publishing, verify the private reporting channel, scope access, package h
 
 ## Deliver a stable wave
 
-Choose one method for the pending packages. Verify access for every name before
-starting. Do not change methods automatically if a publication fails.
+Choose one method for the pending packages. Only a wave that adds a package
+needs [both, in a fixed order](#add-a-package-to-a-published-wave). Verify access
+for every name before starting. Do not change methods automatically if a
+publication fails.
 
 - For [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/),
   verify each package's publisher on npm. It must authorize GitHub Actions,
@@ -125,9 +127,11 @@ starting. Do not change methods automatically if a publication fails.
   authenticated GitHub CLI and interactive npm owner login. Run
   `node scripts/publication/publish.mjs owner <verification-run-id>`.
   Confirm the version, names, channel and digest at the prompt. Complete npm's
-  interactive authentication. A previous stable latest disables this route.
+  interactive authentication. A package with a stable latest never uses this
+  route. The owner sends only the packages ahead of it in the wave.
   Run `node scripts/publication/publish.mjs verify <verification-run-id>`
-  after delivery. The Actions path runs this in a separate read-only job.
+  after the whole wave is delivered. The Actions path runs this in a separate
+  read-only job.
 
 The sender downloads the original artifact and never rebuilds. It checks the
 entire pending wave before writing and compares the live baseline immediately
@@ -140,6 +144,25 @@ On failure or timeout stop and inspect npm. A disconnected client can leave a
 successful write. Obtain renewed approval before resuming with the same review.
 Only an intact prefix can be skipped. Do not send a staged or ambiguous version
 again. Retain the per-package verification output and both installation results.
+
+### Add a package to a published wave
+
+npm accepts a trusted publisher only for a package that already exists. A new
+package therefore goes first in its wave in the
+[release plan](../scripts/release-waves.mjs), and the wave takes two steps with the
+same verification run ID. Each step needs its own approval.
+
+1. Before the first upload, confirm that every existing package in the wave is in
+   `NPM_TRUSTED_PACKAGES`. Otherwise the wave stops halfway.
+2. Run the owner command above. It lists the new packages it will publish and the
+   ones it leaves, then stops at the first package with a stable release.
+3. Dispatch the Actions workflow for the rest. It verifies the new packages on npm
+   and skips them. The next wave stays blocked until the whole wave matches.
+4. Register the trusted publisher of each new package on npm and add its name to
+   `NPM_TRUSTED_PACKAGES` before the next release.
+
+Do not merge into main between the steps. The verification run is bound to the
+current main commit.
 
 ## Recover a partial wave
 

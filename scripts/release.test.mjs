@@ -135,6 +135,15 @@ test('release waves cover all packages once in the planned dependency order', ()
   assert.throws(() => releasePlan([...manifests, { name: '@publikit/extra' }]), /Unassigned/);
 });
 
+test('packages without a stable release lead their wave, where the owner can send them', () => {
+  const { unreleased } = json(join(repo, 'scripts/compatibility/stable.json'));
+  const groups = Object.groupBy([...releasePlan([...libraries().values()])], ([, item]) => item.wave);
+  for (const rows of Object.values(groups)) {
+    const added = rows.map(([name]) => unreleased.includes(name));
+    assert.deepEqual(added, added.toSorted((a, b) => b - a), rows.map(([name]) => name).join(', '));
+  }
+});
+
 test('reorder dependencies within a wave and reject dependencies on later waves', () => {
   for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
     const manifests = libraries();

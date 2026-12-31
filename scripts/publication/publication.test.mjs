@@ -34,7 +34,7 @@ function fixture() {
   })]]);
   const attempts = [];
   const io = {
-    authorize: () => {}, sleep: () => {}, download: () => bytes,
+    authorize: pending => pending, sleep: () => {}, download: () => bytes,
     read: name => records.get(name) ?? state(name),
     upload(item) {
       attempts.push(item.name);
@@ -164,6 +164,53 @@ test('only confirmed packages on hosted runners are eligible for trusted publica
   assert.throws(() => checkPublisher([a], 'owner', env));
   checkPublisher([a, b], 'owner', {});
   assert.throws(() => checkPublisher([row(a.name, { latest: '1.0.0' })], 'owner', {}));
+});
+
+test('the owner sends only the new packages that lead a wave and trusted publishing sends the rest', async () => {
+  const env = {
+    GITHUB_WORKFLOW_REF: 'Pirimera/publikit/.github/workflows/publish.yml@refs/heads/main',
+    GITHUB_EVENT_NAME: 'workflow_dispatch', RUNNER_ENVIRONMENT: 'github-hosted',
+    ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'fixture', ACTIONS_ID_TOKEN_REQUEST_URL: 'fixture',
+    NPM_TRUSTED_PACKAGES: '@publikit/activity,@publikit/media',
+  };
+  const old = { latest: '1.0.0' };
+  const existing = name => ({ ...row(name, old), versions: ['1.0.0'] });
+  const wave = [row('@publikit/gridlayout'), existing('@publikit/activity'), existing('@publikit/media')];
+  const { io, attempts, records } = fixture();
+  for (const { name } of wave.slice(1)) {
+    records.set(name, state(name, { name, 'dist-tags': { ...old }, versions: { '1.0.0': {} } }));
+  }
+  io.upload = item => {
+    attempts.push(item.name);
+    const next = published(item);
+    if (item.before) {
+      next.body.versions['1.0.0'] = {};
+      delete next.body.versions[beta];
+    }
+    records.set(item.name, next);
+  };
+  const send = (mode, env) => publishWave([], wave, { ...io, authorize: pending => checkPublisher(pending, mode, env) });
+
+  await assert.rejects(send('oidc', env), /gridlayout missing confirmed/);
+  assert.deepEqual(attempts, []);
+  await send('owner', {});
+  assert.deepEqual(attempts, ['@publikit/gridlayout']);
+  await assert.rejects(publishWave(wave, [c], io), /activity unexpected tags/);
+  await assert.rejects(send('owner', {}), /activity requires trusted publishing/);
+  await send('oidc', env);
+  assert.deepEqual(attempts, wave.map(item => item.name));
+
+  // A new package behind a stable one cannot join the owner's batch.
+  assert.deepEqual(checkPublisher([wave[0], wave[1], b], 'owner', {}), [wave[0]]);
+  assert.throws(() => checkPublisher([wave[1], wave[0]], 'owner', {}), /requires trusted publishing/);
+});
+
+test('authorization cannot skip, reorder, add or omit packages', async () => {
+  const { io, attempts } = fixture();
+  for (const authorize of [() => [], () => [b], () => [b, a], () => [a, b, c], () => [a, c], () => {}]) {
+    await assert.rejects(publishWave([], [a, b], { ...io, authorize }));
+  }
+  assert.deepEqual(attempts, []);
 });
 
 test('missing review, branch drift and bypass invalidate the environment', () => {

@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { publicationOrder } from './workspace.mjs';
 
 // Within each wave the list breaks ties between packages ready at the same time.
+// Packages that are not on npm yet come first, because the owner has to send them.
 const waves = {
   A: ['utils', 'hooks', 'ui', 'rulebuilder', 'filtersbar', 'views', 'generative', 'cli'],
-  B: ['activity', 'bottomnavigation', 'colorpicker', 'filebrowser', 'gridlayout', 'imagepicker', 'media', 'navigationrail', 'timeline'],
+  B: ['gridlayout', 'activity', 'bottomnavigation', 'colorpicker', 'filebrowser', 'imagepicker', 'media', 'navigationrail', 'timeline'],
   C: ['liquid-glass', 'live-activity', 'dynamicbar', 'block-editor'],
 };
 
