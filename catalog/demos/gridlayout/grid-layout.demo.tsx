@@ -1,12 +1,15 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { GripVertical, Plus, X } from 'lucide-react';
 import { Button, Switch, ToggleGroup, ToggleGroupItem } from '@publikit/ui';
 import {
   GridLayout,
+  GridLayoutBackground,
+  GridLayoutGroup,
   GridLayoutHandle,
   GridLayoutItem,
   GridLayoutPlaceholder,
   GridLayoutResizer,
+  GridLayoutSource,
   ResponsiveGridLayout,
   addItem,
   aspectRatio,
@@ -31,6 +34,7 @@ const LABELS: Record<LocaleCode, Partial<GridLayoutLabels>> = {
     resize: (item) => `${item}: boyutlandır`,
     moveInstructions:
       'Almak için Boşluk veya Enter’a basın. Ok tuşlarıyla taşıyın, Boşluk veya Enter ile bırakın, Escape ile vazgeçin.',
+    transferInstructions: 'Page Up ve Page Down başka bir ızgaraya götürür.',
     resizeInstructions: 'Boyutu ok tuşlarıyla değiştirin.',
     grabbed: (item, column, row) => `${item} alındı, sütun ${column}, satır ${row}.`,
     moved: (item, column, row) => `${item}, sütun ${column}, satır ${row}.`,
@@ -38,11 +42,15 @@ const LABELS: Record<LocaleCode, Partial<GridLayoutLabels>> = {
     cancelled: (item, column, row) => `${item} yerine döndü, sütun ${column}, satır ${row}.`,
     resized: (item, columns, rows) => `${item}, ${columns} sütun, ${rows} satır.`,
     edge: (item) => `${item} daha ileri gidemez.`,
+    entered: (item, grid, column, row) => `${item} artık ${grid} içinde, sütun ${column}, satır ${row}.`,
+    noGrid: (item) => `${item} için yer olan bir ızgara yok.`,
+    putBack: (item) => `${item} geri kondu.`,
   },
   ar: {
     move: (item) => `نقل ${item}`,
     resize: (item) => `تغيير حجم ${item}`,
     moveInstructions: 'اضغط المسافة أو Enter للالتقاط، واستخدم الأسهم للنقل، ثم المسافة أو Enter للإفلات وEscape للإلغاء.',
+    transferInstructions: 'ينقله Page Up وPage Down إلى شبكة أخرى.',
     resizeInstructions: 'استخدم الأسهم لتغيير الحجم.',
     grabbed: (item, column, row) => `تم التقاط ${item}، العمود ${column}، الصف ${row}.`,
     moved: (item, column, row) => `${item}، العمود ${column}، الصف ${row}.`,
@@ -50,6 +58,9 @@ const LABELS: Record<LocaleCode, Partial<GridLayoutLabels>> = {
     cancelled: (item, column, row) => `عاد ${item} إلى العمود ${column}، الصف ${row}.`,
     resized: (item, columns, rows) => `${item}، الأعمدة ${columns}، الصفوف ${rows}.`,
     edge: (item) => `لا يمكن نقل ${item} أبعد من ذلك.`,
+    entered: (item, grid, column, row) => `${item} الآن في ${grid}، العمود ${column}، الصف ${row}.`,
+    noGrid: (item) => `لا توجد شبكة تتسع لـ ${item}.`,
+    putBack: (item) => `أُعيد ${item} إلى مكانه.`,
   },
 };
 
@@ -363,12 +374,141 @@ function WholeItem() {
   );
 }
 
+const CARDS: Record<string, { title: string; w: number; h: number }> = {
+  clock: { title: 'Clock', w: 2, h: 1 },
+  quote: { title: 'Quote', w: 3, h: 1 },
+  photo: { title: 'Photo', w: 2, h: 2 },
+};
+/** Keys are `kind-number`. */
+const cardOf = (key: string) => CARDS[key.split('-')[0]];
+const LOBBY: GridLayoutValue = [
+  { i: 'clock-1', x: 0, y: 0, w: 2, h: 1 },
+  { i: 'photo-1', x: 2, y: 0, w: 2, h: 2 },
+  { i: 'quote-1', x: 0, y: 1, w: 2, h: 1 },
+];
+const HALL: GridLayoutValue = [{ i: 'quote-2', x: 0, y: 0, w: 3, h: 1 }];
+
+function BetweenGrids() {
+  const { locale } = usePreviewEnv();
+  const [lobby, setLobby] = useState(LOBBY);
+  const [hall, setHall] = useState(HALL);
+  const [last, setLast] = useState('Nothing moved between the screens yet.');
+  const made = useRef(2);
+  const screens = [
+    { name: 'Lobby', cols: 6, layout: lobby, setLayout: setLobby },
+    { name: 'Hall', cols: 3, layout: hall, setLayout: setHall },
+  ];
+  return (
+    <GridLayoutGroup
+      onTransfer={({ item, from, to }) => setLast(`${cardOf(item.i).title}: ${from ?? 'new'} to ${to}`)}
+    >
+      <div className="max-w-4xl space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {Object.entries(CARDS).map(([kind, { title, w, h }]) => (
+            <GridLayoutSource
+              key={kind}
+              label={title}
+              item={() => ({ i: `${kind}-${++made.current}`, w, h })}
+              labels={LABELS[locale]}
+              render={<Button type="button" variant="outline" size="sm" />}
+            >
+              <GripVertical aria-hidden />
+              {title}
+            </GridLayoutSource>
+          ))}
+        </div>
+        <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
+          {screens.map(({ name, cols, layout, setLayout }) => (
+            <section key={name} className="min-w-0 space-y-2">
+              <h3 className="text-sm font-medium">{name}</h3>
+              <GridLayout
+                aria-label={name}
+                name={name}
+                cols={cols}
+                rowHeight={56}
+                value={layout}
+                onValueChange={setLayout}
+                labels={LABELS[locale]}
+                className="min-h-80 content-start"
+              >
+                <GridLayoutBackground />
+                {readingOrder(layout).map((id) => (
+                  <GridLayoutItem key={id} value={id} label={cardOf(id).title} className={ITEM_CLASS}>
+                    <Tile title={cardOf(id).title} />
+                  </GridLayoutItem>
+                ))}
+              </GridLayout>
+            </section>
+          ))}
+        </div>
+        <p className="text-sm text-muted-foreground">{last}</p>
+      </div>
+    </GridLayoutGroup>
+  );
+}
+
+function FromTheBrowser() {
+  const [layout, setLayout] = useState<GridLayoutValue>([{ i: 'note-1', x: 0, y: 0, w: 3, h: 1 }]);
+  const [titles, setTitles] = useState<Record<string, string>>({ 'note-1': 'First note' });
+  const made = useRef(1);
+  return (
+    <div className="max-w-2xl space-y-3">
+      <p className="text-sm">
+        <span
+          draggable
+          onDragStart={(event) => event.dataTransfer.setData('text/plain', 'Return the atlas')}
+          className="inline-block cursor-grab rounded-md border border-dashed px-3 py-1.5"
+        >
+          Return the atlas
+        </span>
+      </p>
+      <GridLayout
+        aria-label="Notes"
+        cols={6}
+        rowHeight={56}
+        value={layout}
+        dropItem={(event) => {
+          const types = event.dataTransfer?.types ?? [];
+          return types.includes('Files') || types.includes('text/plain')
+            ? { i: `note-${++made.current}`, w: 3, h: 1 }
+            : null;
+        }}
+        onValueChange={(next, { reason, item, event }) => {
+          if (reason === 'drop' && event instanceof DragEvent) {
+            const title = event.dataTransfer?.files[0]?.name ?? event.dataTransfer?.getData('text/plain');
+            setTitles((before) => ({ ...before, [item]: title || 'Untitled' }));
+          }
+          setLayout(next);
+        }}
+        className="min-h-64 content-start"
+      >
+        <GridLayoutBackground />
+        {readingOrder(layout).map((id) => (
+          <GridLayoutItem key={id} value={id} label={titles[id]} className={ITEM_CLASS}>
+            <Tile title={titles[id]} />
+          </GridLayoutItem>
+        ))}
+      </GridLayout>
+    </div>
+  );
+}
+
 export default defineDemo({
   entry: '@publikit/gridlayout',
   title: 'Grid layout',
   description:
     'A grid of items people move and resize by dragging or with the keyboard: Space or Enter picks an item up, the arrows move it, Space or Enter drops it and Escape puts it back. The layout is plain data the host saves.',
-  covers: ['GridLayout', 'ResponsiveGridLayout', 'GridLayoutItem', 'GridLayoutHandle', 'GridLayoutResizer', 'GridLayoutPlaceholder'],
+  covers: [
+    'GridLayout',
+    'ResponsiveGridLayout',
+    'GridLayoutItem',
+    'GridLayoutHandle',
+    'GridLayoutResizer',
+    'GridLayoutPlaceholder',
+    'GridLayoutBackground',
+    'GridLayoutGroup',
+    'GridLayoutSource',
+  ],
   stories: [
     {
       name: 'Dashboard',
@@ -396,6 +536,18 @@ export default defineDemo({
       name: 'Drag from anywhere',
       description: '`dragFrom="item"` for a mouse or a pen, `aspectRatio(1)` for square items, and a resizer and a placeholder of your own.',
       render: WholeItem,
+    },
+    {
+      name: 'Between grids',
+      description:
+        'Drag a card to the other screen, or a new one from the buttons. With the keyboard, pick it up and press Page Down or Page Up to change the screen.',
+      render: BetweenGrids,
+    },
+    {
+      name: 'From the browser',
+      description:
+        '`dropItem` takes what the browser drags: the text above the grid, or a file from your computer. Only its name is read. This way has no keyboard, so offer a button too.',
+      render: FromTheBrowser,
     },
   ],
 });

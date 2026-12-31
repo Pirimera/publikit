@@ -1,4 +1,4 @@
-import { clamp, fitLayout, MAX_ROWS, overlaps, sortLayout } from './geometry';
+import { clamp, fitLayout, layoutRows, MAX_ROWS, overlaps, sortLayout } from './geometry';
 import { createLanes } from './lanes';
 import type { GridLayoutBox, GridLayoutCompactor, GridLayoutEntry, GridLayoutValue } from './types';
 
@@ -194,6 +194,22 @@ export function addItem(
   return item.x === undefined || item.y === undefined
     ? added
     : moveItem(added, item.i, { x: item.x, y: item.y }, options);
+}
+
+/**
+ * The layout with an item from elsewhere in a box, the others out of its way.
+ * `null` when the grid has no room for it there.
+ */
+export function placeItem(
+  layout: GridLayoutValue,
+  item: GridLayoutEntry,
+  options: GridLayoutChangeOptions,
+): GridLayoutValue | null {
+  // Below everything first, so it pushes the others like an item that moves up from there.
+  const below = [...layout, { ...item, y: Math.max(item.y, layoutRows(layout)) }];
+  const moved = changeItem(below, item.i, item, options);
+  // An item that was to go below everything didn't move, so nothing closed up yet.
+  return moved && arrangeLayout(moved, options);
 }
 
 /** The layout without an item, closed up. */

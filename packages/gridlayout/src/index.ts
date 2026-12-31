@@ -13,17 +13,27 @@ export {
   GridLayoutHandle,
   GridLayoutResizer,
   GridLayoutPlaceholder,
+  GridLayoutBackground,
   type GridLayoutProps,
   type GridLayoutItemProps,
   type GridLayoutHandleProps,
   type GridLayoutResizerProps,
   type GridLayoutPlaceholderProps,
+  type GridLayoutBackgroundProps,
 } from './GridLayout';
 export {
   ResponsiveGridLayout,
   type ResponsiveGridLayoutProps,
   type ResponsiveGridLayoutState,
 } from './ResponsiveGridLayout';
+export {
+  GridLayoutGroup,
+  GridLayoutSource,
+  type GridLayoutGroupProps,
+  type GridLayoutSourceProps,
+} from './GridLayoutGroup';
+export type { GridLayoutTransfer } from './group';
+export type { GridLayoutNewItem } from './grid-layout-source-primitive';
 export { useGridLayoutBreakpoint, type UseGridLayoutBreakpointOptions } from './use-grid-layout-breakpoint';
 export { DEFAULT_GRID_LAYOUT_LABELS, type GridLayoutLabels } from './labels';
 export type { GridLayoutDraft, GridLayoutReason } from './grid-layout-primitive';

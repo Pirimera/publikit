@@ -22,5 +22,21 @@
     "accessibility": "label names the item, its move button and its resize control.",
     "constraints": "Put sizes, static, isDraggable and isResizable on the layout entry. The item takes none of them as props. Only constraints, which are functions, go on the item.",
     "agent": []
+  },
+  "GridLayoutGroup": {
+    "choose": "Let people take items from one GridLayout to another, or add new ones from GridLayoutSource. One grid alone needs no group.",
+    "compose": "Wrap the grids and give each a name. canAccept on a grid says what may come in.",
+    "state": "Each grid's onValueChange runs with the reason transfer, first the grid the item reached. Use a functional state update when both layouts share one state, or save both in onTransfer.",
+    "accessibility": "Page Down and Page Up take a picked-up item to another grid. Give every grid an aria-label, which screen readers hear on the way.",
+    "constraints": "Keys are unique in the whole group. Give an empty grid a min height. State inside an item is lost when it changes grids. Check access again on the server before saving.",
+    "agent": []
+  },
+  "GridLayoutSource": {
+    "choose": "A button that puts a new item on a grid by dragging or from the keyboard. Use dropItem on the grid for files and other things the browser drags.",
+    "compose": "Put it in a GridLayoutGroup. Set label, and item to a function that returns a new i with w and h.",
+    "state": "Holds nothing. The grid that takes the item reports it with onValueChange. data-dragging and data-grabbed say what holds it.",
+    "accessibility": "Space or Enter puts the item in the first grid, Page Down and Page Up change the grid, the arrows move it, Space or Enter drops it and Escape puts it back.",
+    "constraints": "The host has to render an item for the new key.",
+    "agent": []
   }
 }
