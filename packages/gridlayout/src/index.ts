@@ -19,6 +19,12 @@ export {
   type GridLayoutResizerProps,
   type GridLayoutPlaceholderProps,
 } from './GridLayout';
+export {
+  ResponsiveGridLayout,
+  type ResponsiveGridLayoutProps,
+  type ResponsiveGridLayoutState,
+} from './ResponsiveGridLayout';
+export { useGridLayoutBreakpoint, type UseGridLayoutBreakpointOptions } from './use-grid-layout-breakpoint';
 export { DEFAULT_GRID_LAYOUT_LABELS, type GridLayoutLabels } from './labels';
 export type { GridLayoutDraft, GridLayoutReason } from './grid-layout-primitive';
 export * from './core';

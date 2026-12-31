@@ -375,8 +375,6 @@ const gridLayout = definePrimitive({
           stopDrag?.();
           if (store.get().active) end(state.active.layout, false, 'drag');
         }
-      } else if (next.value !== state.value || next.compactor !== state.compactor) {
-        glide.capture(following);
       }
     });
 

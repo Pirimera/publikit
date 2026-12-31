@@ -3,12 +3,16 @@ import {
   addItem,
   arrangeLayout,
   aspectRatio,
+  breakpointAt,
   cellsToPixels,
   containerBounds,
   fitLayout,
   freeCompactor,
   horizontalCompactor,
+  DEFAULT_GRID_LAYOUT_BREAKPOINTS,
+  layoutAt,
   layoutRows,
+  mapLayouts,
   maxSize,
   minSize,
   moveItem,
@@ -61,6 +65,83 @@ describe('the rules react-grid-layout users know', () => {
       const moved = moveItem(read(from), item, { x, y }, { cols, compactor: compactors[type as Kind] });
       expect(write(moved), `${from} | ${item} to ${x},${y}`).toBe(to);
     }
+  });
+});
+
+describe('breakpoints', () => {
+  const breakpoints = { lg: 1200, md: 900, sm: 0 };
+  const cols = { lg: 4, md: 3, sm: 2 };
+  const lg = read('a:0,0,2,1 b:2,0,2,1 c:0,1,4,1');
+
+  it('makes the layout of a narrower grid the way react-grid-layout does', () => {
+    for (const { type, cols, from, to } of golden.narrow) {
+      const layout = layoutAt({ lg: read(from) }, 'sm', { breakpoints, cols, compactor: compactors[type as Kind] });
+      expect(write(layout), from).toBe(to);
+    }
+  });
+
+  it('starts one pixel past its width', () => {
+    const at = (width: number) => breakpointAt(width, DEFAULT_GRID_LAYOUT_BREAKPOINTS);
+    expect([0, 480, 481, 768, 996.5, 1200, 1201, Infinity].map(at)).toEqual(['xxs', 'xxs', 'xs', 'xs', 'md', 'md', 'lg', 'lg']);
+    // The narrowest one has nothing below it, whatever its number is.
+    expect(breakpointAt(100, { big: 900, small: 300 })).toBe('small');
+  });
+
+  it('takes a missing layout from the next wider one, then from the next narrower', () => {
+    const md = read('a:0,0,1,1 b:1,0,1,1');
+    const sm = read('b:0,0,1,1 a:1,0,1,1');
+    const show = (layouts: Parameters<typeof layoutAt<'lg' | 'md' | 'sm'>>[0], name: 'lg' | 'md' | 'sm') =>
+      write(layoutAt(layouts, name, { breakpoints, cols }));
+    expect(show({ lg, md }, 'sm')).toBe(write(md));
+    expect(show({ lg }, 'sm')).toBe('a:0,0,2,1 b:0,1,2,1 c:0,2,2,1');
+    expect(show({ md, sm }, 'lg')).toBe(write(md));
+    expect(show({ sm }, 'lg')).toBe(write(sm));
+    expect(show({ lg, sm }, 'md')).toBe('a:0,0,2,1 b:1,1,2,1 c:0,2,3,1');
+    expect(show({}, 'lg')).toBe('');
+    expect(layoutAt({ lg, md }, 'lg', { breakpoints, cols })).toBe(lg);
+  });
+
+  it('never leaves items over each other, static or not, whatever closes them up', () => {
+    let seed = 9;
+    const random = (n: number) => {
+      seed = (seed * 48271) % 2147483647;
+      return seed % n;
+    };
+    for (let run = 0; run < 400; run++) {
+      const wide: GridLayoutEntry[] = [];
+      for (let tries = 0; wide.length < 8 && tries < 60; tries++) {
+        const item = {
+          i: String(tries),
+          x: random(9),
+          y: random(6),
+          w: 1 + random(4),
+          h: 1 + random(2),
+          static: run % 2 === 0 && random(4) === 0,
+        };
+        if (!wide.some((other) => overlaps(other, item))) wide.push(item);
+      }
+      for (const compactor of [...Object.values(compactors), freeCompactor]) {
+        const layout = layoutAt({ lg: wide }, 'sm', { breakpoints, cols: 3, compactor });
+        expectSound(layout, 3);
+        expect(layout).toHaveLength(wide.length);
+      }
+    }
+  });
+
+  it('puts what was side by side in reading order, not in the order it was saved', () => {
+    const swapped = read('a:2,0,2,1 b:0,0,2,1 c:0,1,4,1');
+    expect(write(layoutAt({ lg: swapped }, 'sm', { breakpoints, cols }))).toBe('b:0,0,2,1 a:0,1,2,1 c:0,2,2,1');
+    const pinned = read('a*:2,0,2,1 b*:0,0,2,1 c:0,1,4,1');
+    expect(write(layoutAt({ lg: pinned }, 'sm', { breakpoints, cols }))).toBe('b*:0,0,2,1 a*:0,1,2,1 c:0,2,2,1');
+  });
+
+  it('changes every layout there is with one call', () => {
+    const next = mapLayouts({ lg, sm: read('a:0,0,2,1') }, (layout, name) =>
+      addItem(layout, { i: 'n', w: 3, h: 1 }, { cols: cols[name], compactor: verticalCompactor }),
+    );
+    expect(Object.keys(next)).toEqual(['lg', 'sm']);
+    expect(write(next.lg ?? [])).toBe('a:0,0,2,1 b:2,0,2,1 c:0,1,4,1 n:0,2,3,1');
+    expect(write(next.sm ?? [])).toBe('a:0,0,2,1 n:0,1,2,1');
   });
 });
 
