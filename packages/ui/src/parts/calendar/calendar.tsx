@@ -52,7 +52,42 @@ function weekNumber(firstDay: string): number {
   return weekStartsOn === 1 ? getISOWeek(date) : getWeek(date, { weekStartsOn, firstWeekContainsDate: 1 });
 }
 
-const weekNumberClassName = 'w-6 p-0 text-center text-xs font-normal tabular-nums text-muted-foreground';
+interface NumberedWeeksProps {
+  weeks: readonly (readonly { date: string; hidden: boolean }[])[];
+  renderDay: (date: string) => React.ReactNode;
+}
+
+/** The rows of a month with the week number first. The SDK's `CalendarWeeks` renders days only. */
+function NumberedWeeks({ weeks, renderDay }: NumberedWeeksProps) {
+  const labels = useUiLabels();
+  return (
+    <tbody>
+      {weeks.map((week) => {
+        const firstDay = week[0]?.date;
+        if (!firstDay) return null;
+        const number = weekNumber(firstDay);
+        return (
+          <tr key={firstDay}>
+            {week.every((cell) => cell.hidden) ? (
+              <td className="w-6 p-0" />
+            ) : (
+              <th
+                scope="row"
+                className="w-6 p-0 text-center text-xs font-normal tabular-nums text-muted-foreground"
+                aria-label={labels.weekNumber(number)}
+              >
+                {number}
+              </th>
+            )}
+            {week.map((cell) => (
+              <React.Fragment key={cell.date}>{cell.hidden ? <td /> : renderDay(cell.date)}</React.Fragment>
+            ))}
+          </tr>
+        );
+      })}
+    </tbody>
+  );
+}
 
 export interface CalendarMonthsProps {
   /** How many month grids to render; match the root's `months`. */
@@ -154,28 +189,7 @@ function CalendarMonths({
                   </CalendarWeekdays>
                 )}
                 {showWeekNumbers ? (
-                  // The SDK's weeks render days only, so the rows that start with a number are ours.
-                  <tbody>
-                    {grid.weeks.map((week) => {
-                      const firstDay = week[0]?.date;
-                      if (!firstDay) return null;
-                      const number = weekNumber(firstDay);
-                      return (
-                        <tr key={firstDay}>
-                          {week.every((cell) => cell.hidden) ? (
-                            <td className="w-6 p-0" />
-                          ) : (
-                            <th scope="row" className={weekNumberClassName} aria-label={labels.weekNumber(number)}>
-                              {number}
-                            </th>
-                          )}
-                          {week.map((cell) =>
-                            cell.hidden ? <td key={cell.date} /> : <React.Fragment key={cell.date}>{renderDay(cell.date)}</React.Fragment>,
-                          )}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
+                  <NumberedWeeks weeks={grid.weeks} renderDay={renderDay} />
                 ) : (
                   <CalendarWeeks>{(cell) => renderDay(cell.date)}</CalendarWeeks>
                 )}

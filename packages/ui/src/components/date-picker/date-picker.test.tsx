@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { describe, expect, it, vi, afterEach } from 'bun:test';
 import { UiLabelsProvider } from '../../labels/ui-labels';
 import { Field, FieldError, FieldLabel } from '../../parts/field';
-import { DatePicker, type DatePickerSingleProps, type DateRange } from './date-picker';
+import { DatePicker } from './date-picker';
+import type { DatePickerSingleProps, DateRange } from './date-picker-types';
 
 afterEach(() => {
   cleanup();
