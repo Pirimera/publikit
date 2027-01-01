@@ -18,6 +18,7 @@ import {
   DatePicker as DatePickerPrimitive,
   DatePickerClear,
   DatePickerContent,
+  DatePickerPreset,
   DatePickerTrigger,
   createDatePickerController,
   type DatePickerValue,
@@ -72,6 +73,14 @@ export interface DatePickerClassNames {
   navButton?: string;
   todayButton?: string;
   clearButton?: string;
+  /** One button of `presets`. */
+  presetButton?: string;
+}
+
+/** A ready-made choice beside the calendar. A function is read each time the popup opens, for dates relative to today. */
+export interface DatePickerPresetOption<Value> {
+  label: string;
+  value: Value | (() => Value);
 }
 
 export interface DatePickerLabels {
@@ -89,6 +98,8 @@ export interface DatePickerLabels {
   month?: string;
   /** Accessible name of the year select in the popup. Default: `Year`. */
   year?: string;
+  /** Accessible name of the list of `presets`. Default: `Presets`. */
+  presets?: string;
 }
 
 export interface DatePickerSlots {
@@ -199,6 +210,8 @@ export interface DatePickerSingleProps extends DatePickerBaseProps {
   formatValue?: (date: Date, locale?: Locale) => string;
   /** Close the popover after a date is picked. Default: `true`. */
   closeOnSelect?: boolean;
+  /** Ready-made dates beside the calendar. Ones that can't be picked are disabled. */
+  presets?: readonly DatePickerPresetOption<Date>[];
   /** Override how Today computes the next single value. */
   getTodayValue?: (current: Date | undefined) => Date;
 }
@@ -215,6 +228,11 @@ export interface DatePickerRangeProps extends DatePickerBaseProps {
   startName?: string;
   /** The name the end submits under, instead of `name`. */
   endName?: string;
+  /**
+   * Ready-made ranges beside the calendar, such as the last 7 days. `min` and `max` cut them short,
+   * and ones that can't be picked are disabled.
+   */
+  presets?: readonly DatePickerPresetOption<DateRange>[];
   /** Override how Today computes the next range. */
   getTodayValue?: (current: DateRange | undefined) => DateRange;
 }
@@ -371,6 +389,36 @@ function YearGrid({ value, years, bounds, readOnly, onPick }: PeriodGridProps) {
           </Button>
         ))}
       </div>
+    </div>
+  );
+}
+
+interface PresetListProps {
+  label: string;
+  /** Read when the popup shows, so relative dates are right each time. */
+  read: () => { label: string; value: DatePickerValue }[];
+  className?: string;
+}
+
+function PresetList({ label, read, className }: PresetListProps) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      data-slot="date-picker-presets"
+      // Wraps to the width of the calendar on a phone instead of widening the popup.
+      className="flex w-0 min-w-full flex-wrap gap-1 border-b p-2 sm:w-auto sm:min-w-0 sm:flex-col sm:flex-nowrap sm:border-b-0 sm:border-e"
+    >
+      {read().map((preset) => (
+        <DatePickerPreset
+          key={preset.label}
+          value={preset.value}
+          render={<Button type="button" variant="ghost" size="sm" />}
+          className={cn('justify-start font-normal data-[selected]:bg-accent data-[selected]:text-accent-foreground', className)}
+        >
+          {preset.label}
+        </DatePickerPreset>
+      ))}
     </div>
   );
 }
@@ -594,6 +642,22 @@ export function DatePicker(props: DatePickerProps) {
     );
   };
 
+  const readPresets = () => {
+    if (props.mode === 'range') {
+      return (props.presets ?? []).map(({ label, value }) => {
+        const range = typeof value === 'function' ? value() : value;
+        const whole = granularity ? (snapRangeToGranularity(range, granularity, periodOptions) ?? range) : range;
+        const { from, to } = withinBounds(whole) ?? whole;
+        return { label, value: from ? ([toISODate(from), toISODate(to ?? from)] as [string, string]) : null };
+      });
+    }
+    return (props.presets ?? []).map(({ label, value }) => ({
+      label,
+      value: toISODate(typeof value === 'function' ? value() : value),
+    }));
+  };
+  const hasPresets = Boolean(props.presets?.length);
+
   const triggerAriaLabel = field.props['aria-label'] ?? `${chooseLabel}, ${triggerLabel}`;
 
   const showClear = clearable && !disabled && !readOnly;
@@ -703,7 +767,16 @@ export function DatePicker(props: DatePickerProps) {
           classNames?.content,
         )}
       >
-        <CalendarNavigationContext value={{ controller, min, max }}>{renderContent()}</CalendarNavigationContext>
+        <CalendarNavigationContext value={{ controller, min, max }}>
+          <div className={cn(hasPresets && 'flex flex-col sm:flex-row')}>
+            {hasPresets ? (
+              <PresetList key={String(isOpen)} label={labels.presets} read={readPresets} className={classNames?.presetButton} />
+            ) : null}
+            <div>
+              {renderContent()}
+            </div>
+          </div>
+        </CalendarNavigationContext>
       </DatePickerContent>
     </DatePickerPrimitive>
   );

@@ -1,4 +1,4 @@
-import { act, render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { act, render, screen, cleanup, fireEvent, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { settle } from '@ui-sdk/core/testing';
 import { tr } from 'date-fns/locale';
@@ -348,5 +348,60 @@ describe('DatePicker week numbers', () => {
     render(<DatePicker showWeekNumbers weekStartsOn={1} value={new Date(2026, 9, 14)} onChange={vi.fn()} />);
     await openPicker(/^Choose date, /);
     expect(screen.getByRole('rowheader', { name: 'Week 42' })).toHaveTextContent('42');
+  });
+});
+
+describe('DatePicker presets', () => {
+  it('picks a ready-made date, closes, and reads functions when it opens', async () => {
+    const onChange = vi.fn();
+    const relative = vi.fn(() => new Date(2026, 9, 20));
+    render(
+      <DatePicker
+        value={new Date(2026, 9, 14)}
+        onChange={onChange}
+        presets={[
+          { label: 'Launch', value: new Date(2026, 9, 14) },
+          { label: 'Review', value: relative },
+        ]}
+      />,
+    );
+    expect(relative).not.toHaveBeenCalled();
+    await openPicker(/^Choose date, /);
+    const list = within(screen.getByRole('group', { name: 'Presets' }));
+    expect(list.getByRole('button', { name: 'Launch' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(list.getByRole('button', { name: 'Review' }));
+    await act(settle);
+    expect(onChange).toHaveBeenCalledWith(new Date(2026, 9, 20));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('cuts a range at max and disables one that holds an unavailable day', async () => {
+    const onChange = vi.fn<(range: DateRange | undefined) => void>();
+    render(
+      <DatePicker
+        mode="range"
+        onChange={onChange}
+        max={new Date(2026, 9, 16)}
+        unavailable="2026-09-10"
+        presets={[
+          { label: 'October', value: { from: new Date(2026, 9, 1), to: new Date(2026, 9, 31) } },
+          { label: 'September', value: { from: new Date(2026, 8, 1), to: new Date(2026, 8, 30) } },
+          { label: 'November', value: { from: new Date(2026, 10, 1), to: new Date(2026, 10, 30) } },
+        ]}
+      />,
+    );
+    await openPicker(/^Choose dates, /);
+    expect(screen.getByRole('button', { name: 'September' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'November' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'October' }));
+    expect(onChange.mock.lastCall?.[0]).toEqual({ from: new Date(2026, 9, 1), to: new Date(2026, 9, 16) });
+  });
+
+  it('offers none while read-only', async () => {
+    const onChange = vi.fn();
+    render(<DatePicker readOnly onChange={onChange} presets={[{ label: 'Launch', value: new Date(2026, 9, 14) }]} />);
+    await openPicker(/^Choose date, /);
+    await userEvent.click(screen.getByRole('button', { name: 'Launch' }));
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

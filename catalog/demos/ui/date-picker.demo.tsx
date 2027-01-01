@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { format } from 'date-fns';
+import { addDays, endOfMonth, format, startOfMonth, subDays } from 'date-fns';
 import { CalendarClock, CalendarRange } from 'lucide-react';
-import { Button, DatePicker, Field, FieldError, FieldLabel, type DatePickerGranularity, type DateRange } from '@publikit/ui';
+import { Button, DatePicker, Field, FieldError, FieldLabel, type DatePickerGranularity, type DatePickerPresetOption, type DateRange } from '@publikit/ui';
 import { defineDemo, usePreviewEnv } from '../../kit';
 
 const GRANULARITIES: DatePickerGranularity[] = ['day', 'week', 'month', 'year'];
@@ -205,6 +205,40 @@ function WeekNumbers() {
   return <DatePicker value={value} onChange={setValue} locale={dateLocale} weekStartsOn={1} showWeekNumbers />;
 }
 
+const TODAY = new Date();
+
+const RANGE_PRESETS: DatePickerPresetOption<DateRange>[] = [
+  { label: 'Today', value: () => ({ from: new Date(), to: new Date() }) },
+  { label: 'Last 7 days', value: () => ({ from: subDays(new Date(), 6), to: new Date() }) },
+  { label: 'Last 30 days', value: () => ({ from: subDays(new Date(), 29), to: new Date() }) },
+  { label: 'This month', value: () => ({ from: startOfMonth(new Date()), to: endOfMonth(new Date()) }) },
+];
+
+const DATE_PRESETS: DatePickerPresetOption<Date>[] = [
+  { label: 'Tomorrow', value: () => addDays(new Date(), 1) },
+  { label: 'In a week', value: () => addDays(new Date(), 7) },
+];
+
+function Presets() {
+  const { dateLocale } = usePreviewEnv();
+  const [range, setRange] = useState<DateRange | undefined>();
+  const [value, setValue] = useState<Date | undefined>();
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <DatePicker
+        aria-label="Report period"
+        mode="range"
+        value={range}
+        onChange={setRange}
+        locale={dateLocale}
+        max={TODAY}
+        presets={RANGE_PRESETS}
+      />
+      <DatePicker aria-label="Reminder" value={value} onChange={setValue} locale={dateLocale} presets={DATE_PRESETS} />
+    </div>
+  );
+}
+
 function CustomTrigger() {
   const { dateLocale } = usePreviewEnv();
   const [value, setValue] = useState<Date | undefined>(START);
@@ -316,5 +350,10 @@ export default defineDemo({
     },
     { name: 'Read-only', description: 'The calendar opens, and the value stays.', render: ReadOnly },
     { name: 'Week numbers', description: '`showWeekNumbers` puts them before each week.', render: WeekNumbers },
+    {
+      name: 'Presets',
+      description: 'Ready-made dates and ranges beside the calendar. `max` is today, so This month ends today.',
+      render: Presets,
+    },
   ],
 });
