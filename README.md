@@ -33,15 +33,15 @@ All 21 packages are available on npm. See the [2.x migration guide](./docs/migra
 Use Node 24 or newer and your project's package manager. Apps consuming the
 packages can use npm, pnpm or Bun. This repository uses Bun for development.
 
-The commands below install the stable 2.1.0 release. Keep direct Publikit
+The commands below install the stable 2.2.0 release. Keep direct Publikit
 dependencies on one exact version. Start with a React app that meets the
 [UI peer requirements](./packages/ui/package.json). The CLI is optional.
 
 | Manager | Add the UI | Add the local CLI | Check your setup |
 | --- | --- | --- | --- |
-| npm | `npm install --save-exact @publikit/ui@2.1.0` | `npm install -D --save-exact @publikit/cli@2.1.0` | `npm exec --offline --no -- publikit doctor --json` |
-| pnpm | `pnpm add --save-exact @publikit/ui@2.1.0` | `pnpm add -D --save-exact @publikit/cli@2.1.0` | `pnpm exec publikit doctor --json` |
-| Bun | `bun add --exact @publikit/ui@2.1.0` | `bun add -D --exact @publikit/cli@2.1.0` | `bun run publikit doctor --json` |
+| npm | `npm install --save-exact @publikit/ui@2.2.0` | `npm install -D --save-exact @publikit/cli@2.2.0` | `npm exec --offline --no -- publikit doctor --json` |
+| pnpm | `pnpm add --save-exact @publikit/ui@2.2.0` | `pnpm add -D --save-exact @publikit/cli@2.2.0` | `pnpm exec publikit doctor --json` |
+| Bun | `bun add --exact @publikit/ui@2.2.0` | `bun add -D --exact @publikit/cli@2.2.0` | `bun run publikit doctor --json` |
 
 1. **Explore the UI.** Run `bun run dev` in [apps/web](./apps/web/README.md)
    with dependencies installed. Visit [localhost:6622](http://localhost:6622)
