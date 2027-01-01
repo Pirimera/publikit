@@ -74,7 +74,7 @@ async function inspect(page, lang, route, mobile) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Overflow on /' + path);
   if (route === docs || route === 'docs/ui/button/') {
     await expect(page.locator('.scenario,.work-tools')).toHaveCount(0);
-    await expect(page.locator('.doc-story[data-example]')).toHaveCount(route === docs ? 8 : 4);
+    await expect(page.locator('.doc-story[data-example]')).toHaveCount(route === docs ? 9 : 4);
     if (route === docs) await page.locator('.lab .controls-right [aria-expanded]').click();
     else await expect(page.locator('#ui-button-1 .doc-sample button').first()).toBeVisible();
   }
@@ -1102,7 +1102,7 @@ try {
   await reader.goto(url + docs);
   await expect(reader.locator('#calendar-basics tbody tr')).toHaveCount(7);
   await expect(reader.locator('#api-Calendar')).toContainText('dayClassName');
-  await expect(reader.locator('.doc-story[data-example] h2')).toHaveCount(8);
+  await expect(reader.locator('.doc-story[data-example] h2')).toHaveCount(9);
   await expect(reader.locator('#ui-calendar-3 h2 a')).toHaveAttribute('href', '#ui-calendar-3');
   await reader.goto(url + 'docs/');
   await expect(reader.locator('#theme')).toContainText('@publikit/ui/styles.css');

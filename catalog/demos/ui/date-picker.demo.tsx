@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { CalendarClock, CalendarRange } from 'lucide-react';
-import { Button, DatePicker, type DatePickerGranularity, type DateRange } from '@publikit/ui';
+import { Button, DatePicker, Field, FieldError, FieldLabel, type DatePickerGranularity, type DateRange } from '@publikit/ui';
 import { defineDemo, usePreviewEnv } from '../../kit';
 
 const GRANULARITIES: DatePickerGranularity[] = ['day', 'week', 'month', 'year'];
@@ -144,6 +144,61 @@ function CalendarOptions() {
   );
 }
 
+function MonthYearSelect() {
+  const { dateLocale } = usePreviewEnv();
+  const [birthday, setBirthday] = useState<Date | undefined>(new Date(1990, 5, 15));
+  const [range, setRange] = useState<DateRange | undefined>(RANGE);
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <DatePicker
+        aria-label="Birthday"
+        value={birthday}
+        onChange={setBirthday}
+        locale={dateLocale}
+        showMonthYearSelect
+        min={new Date(1920, 0, 1)}
+        max={START}
+      />
+      <DatePicker aria-label="Period" mode="range" value={range} onChange={setRange} locale={dateLocale} showMonthYearSelect />
+    </div>
+  );
+}
+
+function InAForm() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<Date | undefined>();
+  const [submitted, setSubmitted] = useState<string>();
+  return (
+    <form
+      className="max-w-sm space-y-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSubmitted(String(new FormData(event.currentTarget).get('due')));
+      }}
+    >
+      <Field name="due">
+        <FieldLabel>Due date</FieldLabel>
+        <DatePicker
+          value={value}
+          onChange={setValue}
+          locale={dateLocale}
+          required
+          clearable
+          unavailable={{ weekday: [0, 6] }}
+        />
+        <FieldError match="valueMissing">Choose a due date.</FieldError>
+      </Field>
+      <Button type="submit" size="sm">Save</Button>
+      <p className="text-sm text-muted-foreground">Submitted: {submitted ?? 'nothing yet'}</p>
+    </form>
+  );
+}
+
+function ReadOnly() {
+  const { dateLocale } = usePreviewEnv();
+  return <DatePicker value={START} onChange={() => undefined} locale={dateLocale} readOnly showNavigation clearable />;
+}
+
 function CustomTrigger() {
   const { dateLocale } = usePreviewEnv();
   const [value, setValue] = useState<Date | undefined>(START);
@@ -243,5 +298,16 @@ export default defineDemo({
     { name: 'Custom trigger and format', render: CustomTrigger },
     { name: 'Labels, slots and classNames', render: Customized },
     { name: 'Controlled open state', render: Controlled },
+    {
+      name: 'Month and year selects',
+      description: '`showMonthYearSelect` jumps straight to a date, such as a birthday. The years run from `min` to `max`.',
+      render: MonthYearSelect,
+    },
+    {
+      name: 'In a form',
+      description: 'Submits an ISO date. `required` blocks an empty form, `clearable` adds the clear button and `unavailable` rules out weekends.',
+      render: InAForm,
+    },
+    { name: 'Read-only', description: 'The calendar opens, and the value stays.', render: ReadOnly },
   ],
 });

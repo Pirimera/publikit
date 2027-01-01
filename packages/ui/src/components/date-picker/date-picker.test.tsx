@@ -2,9 +2,11 @@ import { act, render, screen, cleanup, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { settle } from '@ui-sdk/core/testing';
 import { tr } from 'date-fns/locale';
+import { useState } from 'react';
 import { describe, expect, it, vi, afterEach } from 'bun:test';
 import { UiLabelsProvider } from '../../labels/ui-labels';
-import { DatePicker } from './date-picker';
+import { Field, FieldError, FieldLabel } from '../../parts/field';
+import { DatePicker, type DatePickerSingleProps, type DateRange } from './date-picker';
 
 afterEach(() => {
   cleanup();
@@ -105,5 +107,223 @@ describe('DatePicker navigation', () => {
   it('formats the trigger per granularity', () => {
     render(<DatePicker value={new Date(2026, 4, 1)} onChange={vi.fn()} granularity="year" />);
     expect(screen.getByText('2026')).toBeInTheDocument();
+  });
+});
+
+const WEEKEND = { weekday: [0, 6] };
+
+async function choose(select: string, option: string) {
+  await userEvent.click(screen.getByRole('combobox', { name: select }));
+  await act(settle);
+  await userEvent.click(screen.getByRole('option', { name: option }));
+  await act(settle);
+}
+describe('DatePicker month and year selects', () => {
+  it('reaches a birthday with the selects, then returns the day', async () => {
+    const onChange = vi.fn();
+    render(
+      <DatePicker
+        value={undefined}
+        onChange={onChange}
+        showMonthYearSelect
+        min={new Date(1920, 0, 1)}
+        max={new Date(2026, 9, 16)}
+        labels={{ month: 'Birth month', year: 'Birth year' }}
+      />,
+    );
+    await openPicker(/^Choose date, /);
+    await choose('Birth year', '1990');
+    await choose('Birth month', 'June');
+    expect(screen.getByRole('dialog', { name: 'Choose date' })).toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+    await userEvent.click(dayCell(15));
+    expect(onChange).toHaveBeenCalledWith(new Date(1990, 5, 15));
+  });
+
+  it('offers the years of yearRange, and none without the prop', async () => {
+    const picker = (on: boolean) => (
+      <DatePicker value={new Date(2026, 9, 1)} onChange={vi.fn()} showMonthYearSelect={on} yearRange={{ from: 2025, to: 2027 }} />
+    );
+    const view = render(picker(true));
+    await openPicker(/^Choose date, /);
+    await userEvent.click(screen.getByRole('combobox', { name: 'Year' }));
+    await act(settle);
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['2025', '2026', '2027']);
+    await userEvent.click(screen.getByRole('option', { name: '2026' }));
+    await act(settle);
+    view.rerender(picker(false));
+    await act(settle);
+    expect(screen.queryByRole('combobox')).toBeNull();
+  });
+});
+
+describe('DatePicker period ranges', () => {
+  it('picks whole months after a jump with the selects', async () => {
+    const onChange = vi.fn<(range: DateRange | undefined) => void>();
+    render(<DatePicker mode="range" granularity="month" value={{ from: new Date(2026, 9, 1), to: new Date(2026, 9, 31) }}
+      yearRange={{ from: 2024, to: 2027 }} onChange={onChange} />);
+    await openPicker(/^Choose dates, /);
+    await choose('Year', '2024');
+    await choose('Month', 'February');
+    await userEvent.click(dayCell(5));
+    await userEvent.click(dayCell(8));
+    expect(onChange.mock.lastCall?.[0]?.from).toEqual(new Date(2024, 1, 1));
+    expect(onChange.mock.lastCall?.[0]?.to?.getDate()).toBe(29);
+  });
+});
+
+describe('DatePicker in a form', () => {
+  const entries = () => [...new FormData(screen.getByRole<HTMLFormElement>('form')).entries()];
+
+  it('submits ISO dates under its names', async () => {
+    const range = { from: new Date(2026, 9, 5), to: new Date(2026, 9, 8) };
+    render(
+      <form aria-label="Trip">
+        <DatePicker name="due" value={new Date(2026, 9, 1)} onChange={vi.fn()} />
+        <DatePicker mode="range" name="stay" value={range} onChange={vi.fn()} />
+        <DatePicker mode="range" startName="from" endName="to" value={range} onChange={vi.fn()} />
+      </form>,
+    );
+    await act(settle);
+    expect(entries()).toEqual([
+      ['due', '2026-10-01'],
+      ['stay', '2026-10-05'],
+      ['stay', '2026-10-08'],
+      ['from', '2026-10-05'],
+      ['to', '2026-10-08'],
+    ]);
+  });
+
+  it('blocks an empty required submission, shows the field error and clears it once filled', async () => {
+    function Host() {
+      const [value, setValue] = useState<Date | undefined>();
+      return (
+        <form aria-label="Invoice">
+          <Field>
+            <FieldLabel>Due</FieldLabel>
+            <DatePicker required value={value} onChange={setValue} min={new Date(2026, 9, 1)} max={new Date(2026, 9, 31)} />
+            <FieldError match="valueMissing">Choose a due date.</FieldError>
+          </Field>
+        </form>
+      );
+    }
+    render(<Host />);
+    await act(settle);
+    const form = screen.getByRole<HTMLFormElement>('form');
+    act(() => { expect(form.reportValidity()).toBe(false); });
+    await act(settle);
+    expect(screen.getByText('Choose a due date.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Due/ })).toHaveFocus();
+    await openPicker(/^Due/);
+    await userEvent.click(dayCell(15));
+    await act(settle);
+    expect(form.checkValidity()).toBe(true);
+    expect(screen.queryByText('Choose a due date.')).toBeNull();
+    expect(entries()).toEqual([]);
+  });
+
+  it('does not hold up the form while disabled or read-only', () => {
+    render(
+      <form aria-label="Locked">
+        <DatePicker required disabled onChange={vi.fn()} />
+        <DatePicker required readOnly onChange={vi.fn()} />
+      </form>,
+    );
+    expect(screen.getByRole<HTMLFormElement>('form').checkValidity()).toBe(true);
+  });
+});
+
+describe('DatePicker clear button', () => {
+  it('empties the value and returns the focus to the trigger', async () => {
+    const onChange = vi.fn();
+    function Host() {
+      const [value, setValue] = useState<Date | undefined>(new Date(2026, 9, 1));
+      return <DatePicker clearable value={value} onChange={(next) => { onChange(next); setValue(next); }} />;
+    }
+    render(<Host />);
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    await act(settle);
+    expect(onChange.mock.calls).toEqual([[undefined]]);
+    expect(screen.getByRole('button', { name: /^Choose date/ })).toHaveFocus();
+    expect(screen.getByLabelText('Clear')).toHaveAttribute('data-empty');
+  });
+
+  it('empties a range, and is off by default', async () => {
+    const onChange = vi.fn<(range: DateRange | undefined) => void>();
+    const range = { from: new Date(2026, 9, 5), to: new Date(2026, 9, 8) };
+    const view = render(<DatePicker mode="range" value={range} onChange={onChange} />);
+    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
+    view.rerender(<DatePicker mode="range" clearable labels={{ clear: 'Temizle' }} value={range} onChange={onChange} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Temizle' }));
+    expect(onChange.mock.calls).toEqual([[undefined]]);
+  });
+});
+
+describe('DatePicker read-only', () => {
+  const readOnly = (props: Partial<DatePickerSingleProps>) => {
+    const onChange = vi.fn();
+    render(<DatePicker readOnly value={new Date(2026, 9, 14)} onChange={onChange} {...props} />);
+    return onChange;
+  };
+
+  it('opens the calendar but changes nothing', async () => {
+    const onChange = readOnly({ showNavigation: true, showToday: true, clearable: true });
+    for (const name of ['Previous', 'Next', 'Today']) expect(screen.getByRole('button', { name })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
+    await openPicker(/^Choose date, /);
+    await userEvent.click(dayCell(15));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('blocks the month grid', async () => {
+    readOnly({ granularity: 'month' });
+    await openPicker(/^Choose date, /);
+    expect(screen.getByRole('button', { name: 'Mar' })).toBeDisabled();
+  });
+});
+
+describe('DatePicker unavailable days', () => {
+  it('blocks them in the calendar', async () => {
+    const onChange = vi.fn();
+    render(<DatePicker value={new Date(2026, 9, 14)} unavailable={[WEEKEND, '2026-10-29']} onChange={onChange} />);
+    await openPicker(/^Choose date, /);
+    await userEvent.click(dayCell(17));
+    await userEvent.click(dayCell(29));
+    expect(onChange).not.toHaveBeenCalled();
+    await userEvent.click(dayCell(16));
+    expect(onChange).toHaveBeenCalledWith(new Date(2026, 9, 16));
+  });
+
+  it('skips them with Previous and Next, and stops at max', () => {
+    const onChange = vi.fn();
+    const friday = new Date(2026, 9, 16);
+    const view = render(<DatePicker showNavigation value={friday} unavailable={WEEKEND} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(onChange).toHaveBeenLastCalledWith(new Date(2026, 9, 19));
+    view.rerender(<DatePicker showNavigation value={new Date(2026, 9, 19)} unavailable={WEEKEND} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
+    expect(onChange).toHaveBeenLastCalledWith(friday);
+    view.rerender(<DatePicker showNavigation value={friday} max={new Date(2026, 9, 18)} unavailable={WEEKEND} onChange={onChange} />);
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+  });
+
+  it('never moves a range or Today onto one', () => {
+    const onChange = vi.fn<(range: DateRange | undefined) => void>();
+    const week = { from: new Date(2026, 9, 12), to: new Date(2026, 9, 16) };
+    const view = render(<DatePicker mode="range" showNavigation value={week} unavailable={WEEKEND} onChange={onChange} />);
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    view.rerender(<DatePicker mode="range" showNavigation navigationUnit="week" value={week} unavailable={WEEKEND} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(onChange.mock.lastCall?.[0]).toEqual({ from: new Date(2026, 9, 19), to: new Date(2026, 9, 23) });
+    view.rerender(<DatePicker showToday unavailable={() => true} onChange={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Today' })).toBeDisabled();
+  });
+
+  it('still steps whole weeks that hold some', () => {
+    const onChange = vi.fn<(range: DateRange | undefined) => void>();
+    const week = { from: new Date(2026, 9, 12), to: new Date(2026, 9, 18) };
+    render(<DatePicker mode="range" granularity="week" weekStartsOn={1} showNavigation value={week} unavailable={WEEKEND} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(onChange.mock.lastCall?.[0]?.from).toEqual(new Date(2026, 9, 19));
   });
 });

@@ -292,6 +292,7 @@ export const DEFAULT_UI_LABELS: UiLabels = {
     previous: 'Previous',
     next: 'Next',
     today: 'Today',
+    clear: 'Clear',
     month: 'Month',
     year: 'Year',
   },

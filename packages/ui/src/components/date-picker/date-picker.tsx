@@ -1,4 +1,4 @@
-import { isValidElement, useState, type ComponentType, type MouseEvent, type ReactNode } from 'react';
+import { isValidElement, useRef, useState, type ComponentType, type MouseEvent, type ReactNode } from 'react';
 import {
   addDays,
   addMonths,
@@ -15,14 +15,14 @@ import {
 } from 'date-fns';
 import { firstDayOfWeek } from '@ui-sdk/core/date';
 import {
-  CalendarMonthSelect,
-  CalendarYearSelect,
   DatePicker as DatePickerPrimitive,
+  DatePickerClear,
   DatePickerContent,
   DatePickerTrigger,
+  createDatePickerController,
   type DatePickerValue,
 } from '@ui-sdk/react/date-picker';
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { cn } from '@publikit/utils';
 import {
   clampDate,
@@ -40,11 +40,13 @@ import {
   type GranularityOptions,
   type WeekStartsOn,
 } from './date-granularity';
+import { hasUnavailableDay, isUnavailable, nextAvailableDate } from './date-availability';
 import { fromISODate, toISODate } from './iso-date';
 import { useUiLabels, useComponentLabels } from '../../labels/ui-labels-context';
+import { CalendarNavigationContext } from '../../internal/calendar-navigation';
 import { useDocumentBody } from '../../internal/use-document-body';
 import { useFieldTrigger } from '../../internal/use-field-trigger';
-import { CalendarMonths } from '../../parts/calendar';
+import { CalendarMonths, type DateMatchers } from '../../parts/calendar';
 import { Button } from '../../parts/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../parts/select';
 
@@ -69,6 +71,7 @@ export interface DatePickerClassNames {
   calendar?: string;
   navButton?: string;
   todayButton?: string;
+  clearButton?: string;
 }
 
 export interface DatePickerLabels {
@@ -80,9 +83,11 @@ export interface DatePickerLabels {
   next?: string;
   /** Label of the Today button when `showToday` is on. Default: `Today`. */
   today?: string;
-  /** Accessible name of the month select in a month-granularity popup. Default: `Month`. */
+  /** Accessible name of the clear button when `clearable` is on. Default: `Clear`. */
+  clear?: string;
+  /** Accessible name of the month select in the popup. Default: `Month`. */
   month?: string;
-  /** Accessible name of the year select in a month- or year-granularity popup. Default: `Year`. */
+  /** Accessible name of the year select in the popup. Default: `Year`. */
   year?: string;
 }
 
@@ -104,6 +109,26 @@ interface DatePickerBaseProps {
   showIcon?: boolean;
   /** Disable the trigger. */
   disabled?: boolean;
+  /** Lets people open the calendar and look around without changing the value. */
+  readOnly?: boolean;
+  /**
+   * Blocks an empty form submission and sends the focus to the trigger. Inside a `Field`,
+   * its `FieldError` shows the problem.
+   */
+  required?: boolean;
+  /** Submits the value with its form as an ISO date, like `2026-10-27`. A range submits both ends under it. Defaults to the name of its `Field`. */
+  name?: string;
+  /** The id of the form it belongs to, when it isn't inside it. */
+  form?: string;
+  /** Render a button that empties the value. Default: `false`. */
+  clearable?: boolean;
+  /**
+   * Days that can't be picked, like weekends or holidays, written as `Calendar` takes them: ISO dates,
+   * `{ from, to }`, `{ weekday: [0, 6] }`, `{ before }`, `{ after }`, a function, or a list of these.
+   * A range can't hold one, Previous and Next skip them for a single day. With a week, month or year
+   * `granularity` only presses on the days are blocked: the chosen period may still hold some.
+   */
+  unavailable?: DateMatchers;
   /** Earliest selectable day. Previous / Next, Today, the month and year grids and snapped periods keep to it too. */
   min?: Date;
   /** Latest selectable day. */
@@ -134,7 +159,16 @@ interface DatePickerBaseProps {
    * count and starts at today unless `getTodayValue` overrides.
    */
   showToday?: boolean;
-  /** Years offered by month/year pickers. Default: current year ± 10. */
+  /**
+   * Show a month and a year select above the day calendar, to jump straight to a date such as a
+   * birthday. The years run from `min` to `max`, else over `yearRange`, else ten either side of the
+   * year shown.
+   */
+  showMonthYearSelect?: boolean;
+  /**
+   * Years offered by month/year pickers. Default: current year ± 10. Given together with
+   * `showMonthYearSelect`, days outside these years can't be picked either.
+   */
   yearRange?: DatePickerYearRange;
   /** Number of months to render. Defaults to 1 (single) / 2 (range). */
   numberOfMonths?: number;
@@ -175,6 +209,10 @@ export interface DatePickerRangeProps extends DatePickerBaseProps {
   formatValue?: (range: DateRange, locale?: Locale) => string;
   /** Close the popover once both ends of the range are selected. Default: `true`. */
   closeOnSelect?: boolean;
+  /** The name the start submits under, instead of `name`. */
+  startName?: string;
+  /** The name the end submits under, instead of `name`. */
+  endName?: string;
   /** Override how Today computes the next range. */
   getTodayValue?: (current: DateRange | undefined) => DateRange;
 }
@@ -193,9 +231,6 @@ const VARIANT_SELECTED_CLASS_NAMES: Record<DatePickerVariant, string> = {
   default: '',
   pill: 'border-primary text-primary',
 };
-
-const PERIOD_SELECT_CLASS_NAME =
-  'h-7 rounded-md border border-input bg-transparent px-1.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 function toPickerValue(props: DatePickerProps): DatePickerValue {
   if (props.mode === 'range') {
@@ -256,11 +291,12 @@ interface PeriodGridProps {
   years: number[];
   locale?: Locale;
   bounds: DateBounds;
+  readOnly: boolean;
   yearLabel: string;
   onPick: (date: Date) => void;
 }
 
-function MonthGrid({ value, years, locale, bounds, yearLabel, onPick }: PeriodGridProps) {
+function MonthGrid({ value, years, locale, bounds, readOnly, yearLabel, onPick }: PeriodGridProps) {
   const base = value ?? new Date();
   // The year only turns the page: the value changes when a month is pressed.
   const [shownYear, setShownYear] = useState(() => getYear(clampDate(base, bounds)));
@@ -299,7 +335,7 @@ function MonthGrid({ value, years, locale, bounds, yearLabel, onPick }: PeriodGr
               size="sm"
               className="h-9 text-xs"
               aria-pressed={isSelected}
-              disabled={!isPeriodWithinBounds(new Date(shownYear, month, 1), 'month', bounds)}
+              disabled={readOnly || !isPeriodWithinBounds(new Date(shownYear, month, 1), 'month', bounds)}
               // Jump straight to the target month so an intermediate February cannot shorten the day.
               onClick={() => onPick(addMonths(base, (shownYear - getYear(base)) * 12 + month - getMonth(base)))}
             >
@@ -312,7 +348,7 @@ function MonthGrid({ value, years, locale, bounds, yearLabel, onPick }: PeriodGr
   );
 }
 
-function YearGrid({ value, years, bounds, onPick }: PeriodGridProps) {
+function YearGrid({ value, years, bounds, readOnly, onPick }: PeriodGridProps) {
   const base = value ?? new Date();
 
   return (
@@ -326,7 +362,7 @@ function YearGrid({ value, years, bounds, onPick }: PeriodGridProps) {
             size="sm"
             className="h-9 text-xs"
             aria-pressed={Boolean(value) && getYear(base) === year}
-            disabled={!isPeriodWithinBounds(new Date(year, 0, 1), 'year', bounds)}
+            disabled={readOnly || !isPeriodWithinBounds(new Date(year, 0, 1), 'year', bounds)}
             onClick={() => onPick(addYears(base, year - getYear(base)))}
           >
             {year}
@@ -363,6 +399,9 @@ export function DatePicker(props: DatePickerProps) {
   const {
     showIcon = true,
     disabled: disabledProp,
+    readOnly = false,
+    required = false,
+    clearable = false,
     open,
     onOpenChange,
     locale,
@@ -371,6 +410,7 @@ export function DatePicker(props: DatePickerProps) {
     navigationUnit,
     showNavigation = false,
     showToday = false,
+    showMonthYearSelect = false,
     yearRange,
     numberOfMonths,
     align = 'start',
@@ -410,6 +450,8 @@ export function DatePicker(props: DatePickerProps) {
     onOpenChange?.(next);
   };
 
+  const [controller] = useState(createDatePickerController);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const selected = hasValue(props);
   const Icon = slots?.icon ?? CalendarIcon;
   const usesPeriodDropdown = granularity === 'month' || granularity === 'year';
@@ -418,6 +460,8 @@ export function DatePicker(props: DatePickerProps) {
   const months = numberOfMonths ?? defaultMonths;
   const years = getYears(yearRange);
   const navUnit = navigationUnit ?? granularity ?? 'day';
+  // A whole period may hold unavailable days: they only limit what can be pressed.
+  const unavailable = !granularity || granularity === 'day' ? props.unavailable : undefined;
 
   const handleValueChange = (next: DatePickerValue) => {
     if (props.mode === 'range') {
@@ -435,7 +479,10 @@ export function DatePicker(props: DatePickerProps) {
   /** What a step or Today would select, or null when all of it is outside `min` and `max`. */
   const withinBounds = (range: DateRange): DateRange | null => {
     const { from } = range;
-    return from && isWithinBounds(from, range.to ?? from, bounds) ? clampRange(range, bounds) : null;
+    if (!from || !isWithinBounds(from, range.to ?? from, bounds)) return null;
+    const clamped = clampRange(range, bounds);
+    const start = clamped.from ?? from;
+    return hasUnavailableDay(start, clamped.to ?? start, unavailable) ? null : clamped;
   };
 
   const steppedRange = (current: DateRange | undefined, step: number): DateRange | null => {
@@ -450,8 +497,9 @@ export function DatePicker(props: DatePickerProps) {
   };
 
   const steppedDate = (current: Date | undefined, step: number): Date | null => {
-    const next = current ? shiftDateByGranularity(current, navUnit, step) : new Date();
-    return isPeriodWithinBounds(next, granularity ?? 'day', bounds, periodOptions) ? clampDate(next, bounds) : null;
+    const shifted = current ? shiftDateByGranularity(current, navUnit, step) : new Date();
+    const next = unavailable ? nextAvailableDate(shifted, step, unavailable, bounds) : shifted;
+    if (!next) return null;    return isPeriodWithinBounds(next, granularity ?? 'day', bounds, periodOptions) ? clampDate(next, bounds) : null;
   };
 
   const canStep = (step: number) =>
@@ -475,7 +523,7 @@ export function DatePicker(props: DatePickerProps) {
       return next && (() => props.onChange(next));
     }
     const day = props.getTodayValue?.(props.value) ?? defaultTodaySingle();
-    return isWithinBounds(day, day, bounds) ? () => props.onChange(day) : null;
+    return isWithinBounds(day, day, bounds) && !isUnavailable(day, unavailable) ? () => props.onChange(day) : null;
   };
 
   const jumpToday = (event: MouseEvent) => {
@@ -483,26 +531,17 @@ export function DatePicker(props: DatePickerProps) {
     todayTarget()?.();
   };
 
+  const limitsYears = usesPeriodDropdown || (showMonthYearSelect && yearRange !== undefined);
   const min = props.min
     ? toISODate(props.min)
-    : usesPeriodDropdown
+    : limitsYears
       ? `${years[0] ?? getYear(new Date())}-01-01`
       : undefined;
   const max = props.max
     ? toISODate(props.max)
-    : usesPeriodDropdown
+    : limitsYears
       ? `${years[years.length - 1] ?? getYear(new Date())}-12-31`
       : undefined;
-
-  const periodHeading =
-    granularity === 'month' ? (
-      <div className="flex items-center gap-1">
-        <CalendarMonthSelect aria-label={labels.month} className={PERIOD_SELECT_CLASS_NAME} />
-        <CalendarYearSelect aria-label={labels.year} className={PERIOD_SELECT_CLASS_NAME} />
-      </div>
-    ) : granularity === 'year' ? (
-      <CalendarYearSelect aria-label={labels.year} className={PERIOD_SELECT_CLASS_NAME} />
-    ) : undefined;
 
   const selectedWeek =
     props.mode !== 'range' && granularity === 'week' && props.value
@@ -523,6 +562,7 @@ export function DatePicker(props: DatePickerProps) {
           years={years}
           locale={locale}
           bounds={bounds}
+          readOnly={readOnly}
           yearLabel={labels.year}
           onPick={(date) => {
             props.onChange(clampDate(date, bounds));
@@ -536,7 +576,8 @@ export function DatePicker(props: DatePickerProps) {
       <div className={cn('p-3', classNames?.calendar)}>
         <CalendarMonths
           months={months}
-          heading={props.mode === 'range' ? periodHeading : undefined}
+          showMonthYearSelect={granularity === 'year' ? 'year' : showMonthYearSelect || granularity === 'month'}
+          selectLabels={labels}
           hideWeekdays={props.mode === 'range' && granularity === 'year'}
           dayClassName={
             selectedWeek
@@ -550,6 +591,9 @@ export function DatePicker(props: DatePickerProps) {
 
   const triggerAriaLabel = field.props['aria-label'] ?? `${chooseLabel}, ${triggerLabel}`;
 
+  const showClear = clearable && !disabled && !readOnly;
+  const hasControls = showNavigation || showToday || clearable;
+
   const navButtonClassName = cn(
     'h-8 w-8 rounded-full p-0 hover:bg-muted',
     classNames?.navButton,
@@ -557,10 +601,11 @@ export function DatePicker(props: DatePickerProps) {
 
   // A custom trigger is named by its own content or label: the empty one clears UI SDK's English default.
   const trigger = isValidElement<{ 'aria-label'?: string }>(children) ? (
-    <DatePickerTrigger {...field.props} render={children} aria-label={field.props['aria-label'] ?? children.props['aria-label'] ?? ''} />
+    <DatePickerTrigger {...field.props} ref={triggerRef} render={children} aria-label={field.props['aria-label'] ?? children.props['aria-label'] ?? ''} />
   ) : (
     <DatePickerTrigger
       {...field.props}
+      ref={triggerRef}
       render={
         <Button
           type="button"
@@ -572,7 +617,7 @@ export function DatePicker(props: DatePickerProps) {
             selected && VARIANT_SELECTED_CLASS_NAMES[variant],
             classNames?.trigger,
             selected ? classNames?.triggerSelected : classNames?.triggerEmpty,
-            !showNavigation && !showToday && className,
+            !hasControls && className,
           )}
           data-selected={selected}
         />
@@ -597,6 +642,7 @@ export function DatePicker(props: DatePickerProps) {
 
   const picker = (
     <DatePickerPrimitive
+      controller={controller}
       mode={props.mode === 'range' ? 'range' : 'single'}
       value={toPickerValue(props)}
       onValueChange={handleValueChange}
@@ -604,6 +650,12 @@ export function DatePicker(props: DatePickerProps) {
       onOpenChange={setOpen}
       closeOnSelect={props.closeOnSelect ?? true}
       disabled={disabled}
+      readOnly={readOnly}
+      unavailable={props.unavailable}
+      name={props.name}
+      startName={props.mode === 'range' ? props.startName : undefined}
+      endName={props.mode === 'range' ? props.endName : undefined}
+      form={props.form}
       locale={locale?.code}
       weekStartsOn={weekStartsOn}
       months={months}
@@ -612,6 +664,32 @@ export function DatePicker(props: DatePickerProps) {
       className="contents"
     >
       {trigger}
+      {required && !disabled && !readOnly ? (
+        // A button can't be required, so this one holds the constraint and passes the focus on.
+        // `required` follows the value, which is how a `Field` notices that it was filled.
+        <select
+          className="pointer-events-none sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          aria-required="true"
+          required={!selected}
+          form={props.form}
+          onFocus={() => triggerRef.current?.focus()}
+        >
+          <option value="" />
+        </select>
+      ) : null}
+      {showClear ? (
+        <DatePickerClear
+          render={<Button type="button" variant="ghost" size="sm" />}
+          // Keeps its place while empty, so the buttons beside it don't move.
+          className={cn(navButtonClassName, 'data-[empty]:invisible', classNames?.clearButton)}
+          aria-label={labels.clear}
+          onClick={() => triggerRef.current?.focus()}
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </DatePickerClear>
+      ) : null}
       <DatePickerContent
         align={align}
         sideOffset={4}
@@ -621,12 +699,12 @@ export function DatePicker(props: DatePickerProps) {
           classNames?.content,
         )}
       >
-        {renderContent()}
+        <CalendarNavigationContext value={{ controller, min, max }}>{renderContent()}</CalendarNavigationContext>
       </DatePickerContent>
     </DatePickerPrimitive>
   );
 
-  if (!showNavigation && !showToday) return picker;
+  if (!hasControls) return picker;
 
   return (
     <div
@@ -639,7 +717,7 @@ export function DatePicker(props: DatePickerProps) {
           variant="ghost"
           size="sm"
           className={navButtonClassName}
-          disabled={disabled || !canStep(-1)}
+          disabled={disabled || readOnly || !canStep(-1)}
           onClick={navigate(-1)}
           aria-label={labels.previous}
         >
@@ -653,7 +731,7 @@ export function DatePicker(props: DatePickerProps) {
           variant="ghost"
           size="sm"
           className={navButtonClassName}
-          disabled={disabled || !canStep(1)}
+          disabled={disabled || readOnly || !canStep(1)}
           onClick={navigate(1)}
           aria-label={labels.next}
         >
@@ -666,7 +744,7 @@ export function DatePicker(props: DatePickerProps) {
           variant="outline"
           size="sm"
           className={cn(classNames?.todayButton)}
-          disabled={disabled || (Boolean(bounds.min || bounds.max) && !todayTarget())}
+          disabled={disabled || readOnly || (Boolean(bounds.min || bounds.max || unavailable) && !todayTarget())}
           onClick={jumpToday}
         >
           {labels.today}

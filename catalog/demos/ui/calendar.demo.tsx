@@ -151,6 +151,24 @@ function LayoutOptions() {
   );
 }
 
+function MonthYearSelect() {
+  const { locale } = usePreviewEnv();
+  return (
+    <div className="flex flex-wrap items-start gap-6">
+      <Calendar
+        aria-label="Birthday"
+        locale={locale}
+        showMonthYearSelect
+        defaultMonth="1990-06"
+        min="1920-01-01"
+        max={day(0)}
+        className="rounded-lg border"
+      />
+      <Calendar aria-label="Two months" locale={locale} mode="range" months={2} showMonthYearSelect className="rounded-lg border" />
+    </div>
+  );
+}
+
 const EVENT_DAYS = new Set([day(3), day(4), day(12), day(20), day(21), day(22)]);
 
 function MarkedDays() {
@@ -216,6 +234,11 @@ export default defineDemo({
       description:
         '`CalendarMonths` composed by hand: a heading replaced through `heading`, the weekday row hidden, and the month controlled.',
       render: CustomHeading,
+    },
+    {
+      name: 'Month and year selects',
+      description: '`showMonthYearSelect` jumps straight to a date. The years run from `min` to `max`.',
+      render: MonthYearSelect,
     },
   ],
 });

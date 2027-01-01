@@ -218,7 +218,7 @@ Styled, domain-free composites (copy via `labels` props or `UiLabelsProvider`):
   panel beside a list keeps itself open and sends focus back to the item).
 - `PersistentLayer` — fixed surface that stays usable above every popup and modal.
 - Pickers and inputs: `MultiSelect`, `MultiToggle`, `DatePicker` (single / range,
-  day–year `granularity`), `SearchInput` (optional debounce), `TagInput`, `Rating`,
+  day–year `granularity`, `showMonthYearSelect`, `clearable`, `unavailable` days, form `name` and `required`), `SearchInput` (optional debounce), `TagInput`, `Rating`,
   `TreeSelect`, `Cascader`, `LanguageSelector`, `NumberScrubber`.
 - Typed dates and files: `DateInput` (optional time), `TimeInput`, `FileInput` (trigger, drop
   zone, list), `FileTrigger` (a button that hands picked files to `onSelect`) and `FilePicker`
