@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.0
+
+### Patch Changes
+
+- Updated dependencies [f72d254]
+  - @publikit/ui@2.2.0
+  - @publikit/views@2.2.0
+
 ## 2.1.0
 
 ### Patch Changes

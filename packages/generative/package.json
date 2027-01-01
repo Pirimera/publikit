@@ -10,7 +10,7 @@
     "url": "https://github.com/Pirimera/publikit/issues"
   },
   "private": true,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Render read-only React reports from validated JSON layouts and data authorized by your app.",
   "type": "module",
   "main": "./src/index.ts",

@@ -9,7 +9,7 @@
   "bugs": {
     "url": "https://github.com/Pirimera/publikit/issues"
   },
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "A Tiptap block editor for React with extension packs and host-provided collaboration and AI services.",
   "type": "module",
   "main": "./src/index.ts",

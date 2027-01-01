@@ -9,7 +9,7 @@
   "bugs": {
     "url": "https://github.com/Pirimera/publikit/issues"
   },
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Framework-independent helpers for class names, dates, number formatting, debouncing and concurrency.",
   "type": "module",
   "main": "./src/index.ts",

@@ -9,7 +9,7 @@
   "bugs": {
     "url": "https://github.com/Pirimera/publikit/issues"
   },
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "A React filter bar with reorderable fields, saved layouts and custom rules.",
   "type": "module",
   "main": "./src/index.ts",
