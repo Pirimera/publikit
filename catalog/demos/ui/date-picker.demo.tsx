@@ -199,6 +199,12 @@ function ReadOnly() {
   return <DatePicker value={START} onChange={() => undefined} locale={dateLocale} readOnly showNavigation clearable />;
 }
 
+function WeekNumbers() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<Date | undefined>(START);
+  return <DatePicker value={value} onChange={setValue} locale={dateLocale} weekStartsOn={1} showWeekNumbers />;
+}
+
 function CustomTrigger() {
   const { dateLocale } = usePreviewEnv();
   const [value, setValue] = useState<Date | undefined>(START);
@@ -309,5 +315,6 @@ export default defineDemo({
       render: InAForm,
     },
     { name: 'Read-only', description: 'The calendar opens, and the value stays.', render: ReadOnly },
+    { name: 'Week numbers', description: '`showWeekNumbers` puts them before each week.', render: WeekNumbers },
   ],
 });

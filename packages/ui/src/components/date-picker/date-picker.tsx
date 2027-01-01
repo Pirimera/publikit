@@ -170,6 +170,8 @@ interface DatePickerBaseProps {
    * `showMonthYearSelect`, days outside these years can't be picked either.
    */
   yearRange?: DatePickerYearRange;
+  /** Number each week of the day calendar. See `Calendar`. */
+  showWeekNumbers?: boolean;
   /** Number of months to render. Defaults to 1 (single) / 2 (range). */
   numberOfMonths?: number;
   /** Popover alignment relative to the trigger. Default: `start`. */
@@ -411,6 +413,7 @@ export function DatePicker(props: DatePickerProps) {
     showNavigation = false,
     showToday = false,
     showMonthYearSelect = false,
+    showWeekNumbers = false,
     yearRange,
     numberOfMonths,
     align = 'start',
@@ -580,6 +583,7 @@ export function DatePicker(props: DatePickerProps) {
           showMonthYearSelect={granularity === 'year' ? 'year' : showMonthYearSelect || granularity === 'month'}
           selectLabels={labels}
           hideWeekdays={props.mode === 'range' && granularity === 'year'}
+          showWeekNumbers={showWeekNumbers && !usesPeriodDropdown}
           dayClassName={
             selectedWeek
               ? (day) => (day.date >= selectedWeek.from && day.date <= selectedWeek.to ? 'bg-primary/10' : undefined)

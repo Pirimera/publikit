@@ -78,4 +78,28 @@ describe('Calendar', () => {
     rerender(<Calendar months={2} locale="en" defaultMonth="2026-10" />);
     expect(container.querySelector('caption')).toBeNull();
     expect(screen.queryByRole('combobox')).toBeNull();
-  });});
+  });
+
+  it('numbers the weeks the way the week start counts them', () => {
+    const numbers = () => screen.getAllByRole('rowheader').map((node) => node.textContent);
+    const view = render(
+      <UiLabelsProvider labels={{ weekNumber: (week) => `${week}. hafta` }}>
+        <Calendar showWeekNumbers locale="en" weekStartsOn={1} defaultMonth="2027-01" />
+      </UiLabelsProvider>,
+    );
+    // January 1, 2027 is a Friday: ISO counts it in the last week of 2026.
+    expect(numbers()).toEqual(['53', '1', '2', '3', '4']);
+    expect(screen.getByRole('rowheader', { name: '53. hafta' })).toBeInTheDocument();
+    expect(screen.getAllByRole('columnheader')).toHaveLength(7);
+    view.rerender(<Calendar showWeekNumbers locale="en" weekStartsOn={0} showOutsideDays={false} fixedWeeks defaultMonth="2027-01" />);
+    expect(numbers()).toEqual(['1', '2', '3', '4', '5', '6']);
+    expect(screen.getAllByRole('gridcell')).toHaveLength(31);
+  });
+
+  it('moves the focus through days only', async () => {
+    render(<Calendar showWeekNumbers locale="en" weekStartsOn={1} defaultValue="2026-10-11" />);
+    dayCell(11).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(dayCell(12)).toHaveFocus();
+  });
+});

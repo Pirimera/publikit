@@ -62,6 +62,8 @@ export interface UiLabels {
   previousMonth: string;
   /** Calendar: show the month after. */
   nextMonth: string;
+  /** Calendar: what a week number is read as. */
+  weekNumber: (week: number) => string;
   /** Date picker popup, single date. */
   chooseDate: string;
   /** Date picker popup, range. */
@@ -215,6 +217,7 @@ export const DEFAULT_UI_LABELS: UiLabels = {
   notifications: 'Notifications',
   previousMonth: 'Previous month',
   nextMonth: 'Next month',
+  weekNumber: (week) => `Week ${week}`,
   chooseDate: 'Choose date',
   chooseDates: 'Choose dates',
   previousSlide: 'Previous slide',

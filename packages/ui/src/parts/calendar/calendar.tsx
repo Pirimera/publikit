@@ -12,6 +12,7 @@ import {
   createCalendarController,
   type CalendarDayState,
 } from '@ui-sdk/react/calendar';
+import { getISOWeek, getWeek, parseISO, type Day } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@publikit/utils';
 import { CalendarNavigationContext } from '../../internal/calendar-navigation';
@@ -44,6 +45,15 @@ const calendarDayClassName = cn(
   'data-[range-start]:not-data-[range-end]:rounded-e-none data-[range-end]:not-data-[range-start]:rounded-s-none',
 );
 
+/** ISO weeks where the week starts on Monday. Elsewhere January 1 is in week 1. */
+function weekNumber(firstDay: string): number {
+  const date = parseISO(firstDay);
+  const weekStartsOn = date.getDay() as Day;
+  return weekStartsOn === 1 ? getISOWeek(date) : getWeek(date, { weekStartsOn, firstWeekContainsDate: 1 });
+}
+
+const weekNumberClassName = 'w-6 p-0 text-center text-xs font-normal tabular-nums text-muted-foreground';
+
 export interface CalendarMonthsProps {
   /** How many month grids to render; match the root's `months`. */
   months?: number;
@@ -65,6 +75,11 @@ export interface CalendarMonthsProps {
   selectLabels?: { month?: string; year?: string };
   /** Hide the weekday header row. */
   hideWeekdays?: boolean;
+  /**
+   * Number each week at the start of its row: ISO weeks where the week starts on Monday, else
+   * weeks counted from the one that holds January 1. Read as `labels.weekNumber`.
+   */
+  showWeekNumbers?: boolean;
 }
 
 /**
@@ -79,8 +94,12 @@ function CalendarMonths({
   showMonthYearSelect = false,
   selectLabels,
   hideWeekdays = false,
+  showWeekNumbers = false,
 }: CalendarMonthsProps) {
   const labels = useUiLabels();
+  const renderDay = (date: string) => (
+    <CalendarDay value={date} className={(day) => cn(calendarDayClassName, dayClassName?.(day))} />
+  );
   const showSelects = Boolean(showMonthYearSelect) && !headingProp;
   const heading = showSelects ? (
     <div className="flex max-w-[calc(100%-4.5rem)] items-center gap-1">
@@ -124,21 +143,42 @@ function CalendarMonths({
                 {hideWeekdays ? null : (
                   <CalendarWeekdays>
                     {(index) => (
-                      <CalendarWeekday
-                        index={index}
-                        className="size-9 p-0 text-[0.8rem] font-normal text-muted-foreground"
-                      />
+                      <>
+                        {showWeekNumbers && index === 0 ? <td className="w-6 p-0" /> : null}
+                        <CalendarWeekday
+                          index={index}
+                          className="size-9 p-0 text-[0.8rem] font-normal text-muted-foreground"
+                        />
+                      </>
                     )}
                   </CalendarWeekdays>
                 )}
-                <CalendarWeeks>
-                  {(cell) => (
-                    <CalendarDay
-                      value={cell.date}
-                      className={(day) => cn(calendarDayClassName, dayClassName?.(day))}
-                    />
-                  )}
-                </CalendarWeeks>
+                {showWeekNumbers ? (
+                  // The SDK's weeks render days only, so the rows that start with a number are ours.
+                  <tbody>
+                    {grid.weeks.map((week) => {
+                      const firstDay = week[0]?.date;
+                      if (!firstDay) return null;
+                      const number = weekNumber(firstDay);
+                      return (
+                        <tr key={firstDay}>
+                          {week.every((cell) => cell.hidden) ? (
+                            <td className="w-6 p-0" />
+                          ) : (
+                            <th scope="row" className={weekNumberClassName} aria-label={labels.weekNumber(number)}>
+                              {number}
+                            </th>
+                          )}
+                          {week.map((cell) =>
+                            cell.hidden ? <td key={cell.date} /> : <React.Fragment key={cell.date}>{renderDay(cell.date)}</React.Fragment>,
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                ) : (
+                  <CalendarWeeks>{(cell) => renderDay(cell.date)}</CalendarWeeks>
+                )}
               </>
             )}
           </CalendarGrid>
@@ -149,7 +189,7 @@ function CalendarMonths({
 }
 
 export type CalendarProps = React.ComponentProps<typeof CalendarPrimitive> &
-  Pick<CalendarMonthsProps, 'dayClassName' | 'showMonthYearSelect'>;
+  Pick<CalendarMonthsProps, 'dayClassName' | 'showMonthYearSelect' | 'showWeekNumbers'>;
 
 /**
  * Months of days with one tab stop. Pass children to compose the UI SDK parts yourself.
@@ -160,6 +200,7 @@ function Calendar({
   className,
   dayClassName,
   showMonthYearSelect,
+  showWeekNumbers,
   months = 1,
   weekdayFormat = 'narrow',
   controller: controllerProp,
@@ -180,7 +221,12 @@ function Calendar({
         {...props}
       >
         {children ?? (
-          <CalendarMonths months={months} dayClassName={dayClassName} showMonthYearSelect={showMonthYearSelect} />
+          <CalendarMonths
+            months={months}
+            dayClassName={dayClassName}
+            showMonthYearSelect={showMonthYearSelect}
+            showWeekNumbers={showWeekNumbers}
+          />
         )}
       </CalendarPrimitive>
     </CalendarNavigationContext>

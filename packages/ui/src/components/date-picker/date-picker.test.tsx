@@ -342,3 +342,11 @@ describe('DatePicker unavailable days', () => {
     expect(onChange.mock.lastCall?.[0]?.from).toEqual(new Date(2026, 9, 19));
   });
 });
+
+describe('DatePicker week numbers', () => {
+  it('numbers the weeks of the day calendar', async () => {
+    render(<DatePicker showWeekNumbers weekStartsOn={1} value={new Date(2026, 9, 14)} onChange={vi.fn()} />);
+    await openPicker(/^Choose date, /);
+    expect(screen.getByRole('rowheader', { name: 'Week 42' })).toHaveTextContent('42');
+  });
+});
