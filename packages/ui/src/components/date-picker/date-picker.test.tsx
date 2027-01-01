@@ -572,3 +572,54 @@ describe('DatePicker time', () => {
     expect(screen.getByRole('group', { name: 'Time' })).toHaveAttribute('data-disabled');
   });
 });
+
+describe('DatePicker multiple days', () => {
+  it('adds and removes days while open, and submits each', async () => {
+    const onChange = vi.fn<(days: Date[]) => void>();
+    function Host() {
+      const [value, setValue] = useState<Date[]>([new Date(2026, 9, 14)]);
+      return (
+        <form aria-label="Shifts">
+          <Field name="days">
+            <FieldLabel>Days</FieldLabel>
+            <DatePicker mode="multiple" clearable showMonthYearSelect value={value} onChange={(next) => { onChange(next); setValue(next); }} />
+          </Field>
+        </form>
+      );
+    }
+    render(<Host />);
+    await act(settle);
+    const trigger = screen.getByRole('button', { name: /^Days/ });
+    expect(trigger).toHaveTextContent('Oct 14, 2026');
+    await openPicker(/^Days/);
+    expect(dayCell(14)).toHaveFocus();
+    await userEvent.click(dayCell(16));
+    await act(settle);
+    expect(onChange.mock.lastCall?.[0]).toEqual([new Date(2026, 9, 14), new Date(2026, 9, 16)]);
+    expect(screen.getByRole('dialog', { name: 'Choose dates' })).toBeInTheDocument();
+    expect(trigger).toHaveTextContent('2 selected');
+    const form = screen.getByRole<HTMLFormElement>('form');
+    expect([...new FormData(form).entries()]).toEqual([['days', '2026-10-14'], ['days', '2026-10-16']]);
+    await userEvent.click(dayCell(14));
+    await act(settle);
+    expect(onChange.mock.lastCall?.[0]).toEqual([new Date(2026, 9, 16)]);
+    await userEvent.keyboard('{Escape}');
+    await act(settle);
+    expect(trigger).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    await act(settle);
+    expect(onChange.mock.lastCall?.[0]).toEqual([]);
+  });
+
+  it('keeps to unavailable days and read-only', async () => {
+    const onChange = vi.fn();
+    const value = [new Date(2026, 9, 14)];
+    const view = render(<DatePicker mode="multiple" value={value} unavailable={WEEKEND} onChange={onChange} />);
+    await openPicker(/^Choose dates, /);
+    await userEvent.click(dayCell(17));
+    view.rerender(<DatePicker mode="multiple" readOnly value={value} onChange={onChange} />);
+    await act(settle);
+    await userEvent.click(dayCell(16));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});

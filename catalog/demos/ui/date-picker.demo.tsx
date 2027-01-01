@@ -271,6 +271,19 @@ function Time() {
   );
 }
 
+function MultipleDays() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<Date[]>([START, addDays(START, 5)]);
+  return (
+    <div className="space-y-2">
+      <DatePicker mode="multiple" value={value} onChange={setValue} locale={dateLocale} clearable />
+      <p className="text-sm text-muted-foreground">
+        Value: {value.map((date) => format(date, 'yyyy-MM-dd')).join(', ') || 'none'}
+      </p>
+    </div>
+  );
+}
+
 function CustomTrigger() {
   const { dateLocale } = usePreviewEnv();
   const [value, setValue] = useState<Date | undefined>(START);
@@ -393,5 +406,5 @@ export default defineDemo({
       render: Typed,
     },
     { name: 'Date and time', description: '`showTime` adds a time below the calendar.', render: Time },
-  ],
+    { name: 'Multiple days', description: '`mode="multiple"`. Press a chosen day again to take it out.', render: MultipleDays },  ],
 });

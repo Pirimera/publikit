@@ -4,6 +4,7 @@ export type {
   DatePickerProps,
   DatePickerSingleProps,
   DatePickerRangeProps,
+  DatePickerMultipleProps,
   DatePickerPresetOption,
   DatePickerMode,
   DatePickerAlign,

@@ -15,6 +15,7 @@ import {
   type Locale,
 } from 'date-fns';
 import { datePattern, firstDayOfWeek } from '@ui-sdk/core/date';
+import { createCalendarController } from '@ui-sdk/react/calendar';
 import {
   DatePicker as DatePickerPrimitive,
   DatePickerClear,
@@ -51,14 +52,14 @@ import { FieldValues } from '../../internal/field-values';
 import { useDocumentBody } from '../../internal/use-document-body';
 import { segmentedInputClassName } from '../../internal/segmented-input-class-names';
 import { useFieldTrigger } from '../../internal/use-field-trigger';
-import { CalendarMonths, type DateMatchers } from '../../parts/calendar';
+import { Calendar, CalendarMonths, type DateMatchers } from '../../parts/calendar';
 import { Button } from '../../parts/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../parts/select';
 import { TimeInput } from '../../parts/time-input';
 
 export type { DateRange, DatePickerGranularity, WeekStartsOn };
 
-export type DatePickerMode = 'single' | 'range';
+export type DatePickerMode = 'single' | 'range' | 'multiple';
 
 export type DatePickerAlign = 'start' | 'center' | 'end';
 
@@ -111,6 +112,8 @@ export interface DatePickerLabels {
   end?: string;
   /** Accessible name of the list of `presets`. Default: `Presets`. */
   presets?: string;
+  /** What the trigger shows for several dates in `multiple` mode, with `{count}`. Default: `{count} selected`. */
+  selectedCount?: string;
 }
 
 export interface DatePickerSlots {
@@ -260,7 +263,23 @@ export interface DatePickerRangeProps extends DatePickerBaseProps {
   getTodayValue?: (current: DateRange | undefined) => DateRange;
 }
 
-export type DatePickerProps = DatePickerSingleProps | DatePickerRangeProps;
+/** Any number of days. The popup stays open, and pressing a chosen day again takes it out. */
+export interface DatePickerMultipleProps
+  extends Omit<DatePickerBaseProps, 'granularity' | 'navigationUnit' | 'showNavigation' | 'showToday' | 'allowInput'> {
+  mode: 'multiple';
+  value?: Date[];
+  /** The days in order, empty once none is left. */
+  onChange: (value: Date[]) => void;
+  /** Format the chosen days. Defaults to the date for one, else `labels.selectedCount`. */
+  formatValue?: (dates: Date[], locale?: Locale) => string;
+  granularity?: undefined;
+  navigationUnit?: undefined;
+  showNavigation?: false;
+  showToday?: false;
+  allowInput?: false;
+}
+
+export type DatePickerProps = DatePickerSingleProps | DatePickerRangeProps | DatePickerMultipleProps;
 
 const DEFAULT_YEAR_SPAN = 10;
 
@@ -276,6 +295,8 @@ const VARIANT_SELECTED_CLASS_NAMES: Record<DatePickerVariant, string> = {
 };
 
 function toPickerValue(props: DatePickerProps): DatePickerValue {
+  // Its own calendar holds the days: the picker around it only knows whether there are any.
+  if (props.mode === 'multiple') return props.value?.[0] ? toISODate(props.value[0]) : null;
   if (props.mode === 'range') {
     const from = props.value?.from;
     if (!from) return null;
@@ -304,6 +325,7 @@ function formatRangeValue(range: DateRange, locale?: Locale): string {
 }
 
 function hasValue(props: DatePickerProps): boolean {
+  if (props.mode === 'multiple') return Boolean(props.value?.length);
   if (props.mode === 'range') return Boolean(props.value?.from);
   return Boolean(props.value);
 }
@@ -311,10 +333,17 @@ function hasValue(props: DatePickerProps): boolean {
 function getTriggerLabel(
   props: DatePickerProps,
   periodOptions: GranularityOptions,
-  placeholder: string,
+  labels: Required<DatePickerLabels>,
 ): string {
   const { granularity, locale } = props;
+  const { placeholder } = labels;
 
+  if (props.mode === 'multiple') {
+    const [first, ...others] = props.value ?? [];
+    if (!first) return placeholder;
+    if (props.formatValue) return props.formatValue([first, ...others], locale);
+    return others.length ? labels.selectedCount.replace('{count}', String(others.length + 1)) : formatSingle(first, locale);
+  }
   if (props.mode === 'range') {
     if (!props.value?.from) return placeholder;
     if (props.formatValue) return props.formatValue(props.value, locale);
@@ -516,8 +545,8 @@ export function DatePicker(props: DatePickerProps) {
     (body ? firstDayOfWeek(body.ownerDocument.documentElement.lang || undefined) : 1)) as WeekStartsOn;
   const periodOptions: GranularityOptions = { locale, weekStartsOn };
   const bounds: DateBounds = { min: props.min, max: props.max };
-  const triggerLabel = getTriggerLabel(props, periodOptions, labels.placeholder);
-  const chooseLabel = props.mode === 'range' ? baseLabels.chooseDates : baseLabels.chooseDate;
+  const triggerLabel = getTriggerLabel(props, periodOptions, labels);
+  const chooseLabel = props.mode === 'range' || props.mode === 'multiple' ? baseLabels.chooseDates : baseLabels.chooseDate;
   const triggerRef = useRef<HTMLButtonElement>(null);
   const field = useFieldTrigger(
     {
@@ -538,6 +567,7 @@ export function DatePicker(props: DatePickerProps) {
   };
 
   const [controller] = useState(createDatePickerController);
+  const [daysController] = useState(createCalendarController);
   const inputBoxRef = useRef<HTMLDivElement>(null);
   const selected = hasValue(props);
   const Icon = slots?.icon ?? CalendarIcon;
@@ -549,11 +579,16 @@ export function DatePicker(props: DatePickerProps) {
   const navUnit = navigationUnit ?? granularity ?? 'day';
   // A whole period may hold unavailable days: they only limit what can be pressed.
   const unavailable = hasDays(granularity) ? props.unavailable : undefined;
-  const single = props.mode === 'range' ? null : props;
+  const single = props.mode === 'range' || props.mode === 'multiple' ? null : props;
   const timed = Boolean(single?.showTime) && hasDays(granularity);
   const typed = allowInput && hasDays(granularity) && !timed && children == null;
-  const closeOnSelect = props.closeOnSelect ?? !timed;
+  const closeOnSelect = props.mode === 'multiple' ? false : (props.closeOnSelect ?? !timed);
   const handleValueChange = (next: DatePickerValue) => {
+    if (props.mode === 'multiple') {
+      // Only the clear button reaches the picker around the calendar.
+      if (next === null) props.onChange([]);
+      return;
+    }
     if (props.mode === 'range') {
       const range: DateRange | undefined = Array.isArray(next)
         ? { from: fromISODate(next[0]), to: fromISODate(next[1]) }
@@ -645,6 +680,30 @@ export function DatePicker(props: DatePickerProps) {
       : null;
 
   const renderContent = () => {
+    if (props.mode === 'multiple') {
+      return (
+        <Calendar
+          mode="multiple"
+          controller={daysController}
+          value={(props.value ?? []).map(toISODate)}
+          onValueChange={(days) => {
+            if (Array.isArray(days)) props.onChange(days.map(fromISODate));
+          }}
+          min={min}
+          max={max}
+          unavailable={props.unavailable}
+          readOnly={readOnly}
+          locale={locale?.code}
+          weekStartsOn={weekStartsOn}
+          weekdayFormat="short"
+          months={months}
+          showMonthYearSelect={showMonthYearSelect}
+          showWeekNumbers={showWeekNumbers}
+          selectLabels={labels}
+          className={classNames?.calendar}
+        />
+      );
+    }
     if (single && (granularity === 'month' || granularity === 'year')) {
       const Grid = granularity === 'month' ? MonthGrid : YearGrid;
       return (
@@ -684,6 +743,7 @@ export function DatePicker(props: DatePickerProps) {
   };
 
   const readPresets = () => {
+    if (props.mode === 'multiple') return [];
     if (props.mode === 'range') {
       return (props.presets ?? []).map(({ label, value }) => {
         const range = typeof value === 'function' ? value() : value;
@@ -697,7 +757,7 @@ export function DatePicker(props: DatePickerProps) {
       value: toISODate(typeof value === 'function' ? value() : value),
     }));
   };
-  const hasPresets = Boolean(props.presets?.length);
+  const hasPresets = props.mode !== 'multiple' && Boolean(props.presets?.length);
 
   const renderTime = () =>
     single && timed ? (
@@ -852,8 +912,8 @@ export function DatePicker(props: DatePickerProps) {
       unavailable={props.unavailable}
       // `required` follows the value here too: without a name the picker has no form input to tell a `Field` of a pressed day.
       required={typed && required && !selected}
-      // The picker submits a date, so a time is submitted below. An empty name also keeps it from taking its field's.
-      name={timed ? '' : props.name}
+      // The picker submits a date, so a time and several days are submitted below. An empty name also keeps it from taking its field's.
+      name={timed || props.mode === 'multiple' ? '' : props.name}
       startName={props.mode === 'range' ? props.startName : undefined}
       endName={props.mode === 'range' ? props.endName : undefined}
       form={props.form}
@@ -869,6 +929,14 @@ export function DatePicker(props: DatePickerProps) {
         <FieldValues
           name={props.name ?? field.name}
           value={single.value && format(single.value, "yyyy-MM-dd'T'HH:mm")}
+          disabled={disabled}
+          form={props.form}
+        />
+      ) : null}
+      {props.mode === 'multiple' ? (
+        <FieldValues
+          name={props.name ?? field.name}
+          value={props.value?.map(toISODate)}
           disabled={disabled}
           form={props.form}
         />
@@ -904,6 +972,10 @@ export function DatePicker(props: DatePickerProps) {
         sideOffset={4}
         aria-label={chooseLabel}
         anchor={typed ? { getBoundingClientRect: () => inputBoxRef.current?.getBoundingClientRect() ?? new DOMRect() } : undefined}
+        onFocus={(event) => {
+          // The picker looks for a day of its own to focus. Several days are in a calendar it doesn't know.
+          if (props.mode === 'multiple' && event.target === event.currentTarget) daysController.focus();
+        }}
         className={cn(
           'm-0 rounded-md border bg-popover p-0 text-popover-foreground shadow-md outline-none transition-[opacity,scale] duration-150 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 motion-reduce:transition-none',
           classNames?.content,

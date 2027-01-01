@@ -302,6 +302,7 @@ export const DEFAULT_UI_LABELS: UiLabels = {
     start: 'Start date',
     end: 'End date',
     presets: 'Presets',
+    selectedCount: '{count} selected',
   },
   dataTable: {
     table: 'Table',

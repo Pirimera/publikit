@@ -189,7 +189,7 @@ function CalendarMonths({
 }
 
 export type CalendarProps = React.ComponentProps<typeof CalendarPrimitive> &
-  Pick<CalendarMonthsProps, 'dayClassName' | 'showMonthYearSelect' | 'showWeekNumbers'>;
+  Pick<CalendarMonthsProps, 'dayClassName' | 'showMonthYearSelect' | 'showWeekNumbers' | 'selectLabels'>;
 
 /**
  * Months of days with one tab stop. Pass children to compose the UI SDK parts yourself.
@@ -201,6 +201,7 @@ function Calendar({
   dayClassName,
   showMonthYearSelect,
   showWeekNumbers,
+  selectLabels,
   months = 1,
   weekdayFormat = 'narrow',
   controller: controllerProp,
@@ -226,6 +227,7 @@ function Calendar({
             dayClassName={dayClassName}
             showMonthYearSelect={showMonthYearSelect}
             showWeekNumbers={showWeekNumbers}
+            selectLabels={selectLabels}
           />
         )}
       </CalendarPrimitive>
