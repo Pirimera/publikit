@@ -62,6 +62,8 @@ export interface UiLabels {
   previousMonth: string;
   /** Calendar: show the month after. */
   nextMonth: string;
+  /** Calendar: what a week number is read as. */
+  weekNumber: (week: number) => string;
   /** Date picker popup, single date. */
   chooseDate: string;
   /** Date picker popup, range. */
@@ -157,6 +159,12 @@ export interface UiLabels {
     rejected: (names: string) => string;
     remove: (name: string) => string;
   };
+  /** An empty FieldError: text that isn't a date or a time, and a date that can't be picked. */
+  fieldError: {
+    invalidDate: string;
+    invalidTime: string;
+    unavailableDate: string;
+  };
   /** Breadcrumb landmark. */
   breadcrumb: string;
   /** ColorPickerEyeDropper: picks a color from the screen. */
@@ -215,6 +223,7 @@ export const DEFAULT_UI_LABELS: UiLabels = {
   notifications: 'Notifications',
   previousMonth: 'Previous month',
   nextMonth: 'Next month',
+  weekNumber: (week) => `Week ${week}`,
   chooseDate: 'Choose date',
   chooseDates: 'Choose dates',
   previousSlide: 'Previous slide',
@@ -275,6 +284,11 @@ export const DEFAULT_UI_LABELS: UiLabels = {
     rejected: (names) => `Not added: ${names}.`,
     remove: (name) => `Remove ${name}`,
   },
+  fieldError: {
+    invalidDate: 'Enter a valid date.',
+    invalidTime: 'Enter a valid time.',
+    unavailableDate: "This date isn't available.",
+  },
   breadcrumb: 'Breadcrumb',
   eyeDropper: 'Pick a color from the screen',
   multiSelect: {
@@ -292,8 +306,14 @@ export const DEFAULT_UI_LABELS: UiLabels = {
     previous: 'Previous',
     next: 'Next',
     today: 'Today',
+    clear: 'Clear',
     month: 'Month',
     year: 'Year',
+    time: 'Time',
+    start: 'Start date',
+    end: 'End date',
+    presets: 'Presets',
+    selectedCount: '{count} selected',
   },
   dataTable: {
     table: 'Table',

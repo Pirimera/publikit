@@ -151,6 +151,40 @@ function LayoutOptions() {
   );
 }
 
+function MonthYearSelect() {
+  const { locale } = usePreviewEnv();
+  return (
+    <div className="flex flex-wrap items-start gap-6">
+      <Calendar
+        aria-label="Birthday"
+        locale={locale}
+        showMonthYearSelect
+        defaultMonth="1990-06"
+        min="1920-01-01"
+        max={day(0)}
+        className="rounded-lg border"
+      />
+      <Calendar aria-label="Two months" locale={locale} mode="range" months={2} showMonthYearSelect className="rounded-lg border" />
+    </div>
+  );
+}
+
+function WeekNumbers() {
+  const { locale } = usePreviewEnv();
+  return (
+    <div className="flex flex-wrap items-start gap-6">
+      <figure className="space-y-2">
+        <Calendar aria-label="ISO weeks" locale={locale} weekStartsOn={1} showWeekNumbers className="rounded-lg border" />
+        <figcaption className="text-xs text-muted-foreground">Weeks from Monday: ISO numbers</figcaption>
+      </figure>
+      <figure className="space-y-2">
+        <Calendar aria-label="Weeks from January 1" locale={locale} weekStartsOn={0} showWeekNumbers className="rounded-lg border" />
+        <figcaption className="text-xs text-muted-foreground">Weeks from Sunday: January 1 is in week 1</figcaption>
+      </figure>
+    </div>
+  );
+}
+
 const EVENT_DAYS = new Set([day(3), day(4), day(12), day(20), day(21), day(22)]);
 
 function MarkedDays() {
@@ -217,5 +251,11 @@ export default defineDemo({
         '`CalendarMonths` composed by hand: a heading replaced through `heading`, the weekday row hidden, and the month controlled.',
       render: CustomHeading,
     },
+    {
+      name: 'Month and year selects',
+      description: '`showMonthYearSelect` jumps straight to a date. The years run from `min` to `max`.',
+      render: MonthYearSelect,
+    },
+    { name: 'Week numbers', description: '`showWeekNumbers` counts the way the week start does.', render: WeekNumbers },
   ],
 });

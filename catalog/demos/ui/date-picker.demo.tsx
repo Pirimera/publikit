@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { format } from 'date-fns';
+import { addDays, endOfMonth, format, startOfMonth, subDays } from 'date-fns';
 import { CalendarClock, CalendarRange } from 'lucide-react';
-import { Button, DatePicker, type DatePickerGranularity, type DateRange } from '@publikit/ui';
+import { Button, DatePicker, Field, FieldError, FieldLabel, type DatePickerGranularity, type DatePickerPresetOption, type DateRange } from '@publikit/ui';
 import { defineDemo, usePreviewEnv } from '../../kit';
 
 const GRANULARITIES: DatePickerGranularity[] = ['day', 'week', 'month', 'year'];
@@ -144,6 +144,146 @@ function CalendarOptions() {
   );
 }
 
+function MonthYearSelect() {
+  const { dateLocale } = usePreviewEnv();
+  const [birthday, setBirthday] = useState<Date | undefined>(new Date(1990, 5, 15));
+  const [range, setRange] = useState<DateRange | undefined>(RANGE);
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <DatePicker
+        aria-label="Birthday"
+        value={birthday}
+        onChange={setBirthday}
+        locale={dateLocale}
+        showMonthYearSelect
+        min={new Date(1920, 0, 1)}
+        max={START}
+      />
+      <DatePicker aria-label="Period" mode="range" value={range} onChange={setRange} locale={dateLocale} showMonthYearSelect />
+    </div>
+  );
+}
+
+function InAForm() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<Date | undefined>();
+  const [submitted, setSubmitted] = useState<string>();
+  return (
+    <form
+      className="max-w-sm space-y-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSubmitted(String(new FormData(event.currentTarget).get('due')));
+      }}
+    >
+      <Field name="due">
+        <FieldLabel>Due date</FieldLabel>
+        <DatePicker
+          value={value}
+          onChange={setValue}
+          locale={dateLocale}
+          required
+          clearable
+          unavailable={{ weekday: [0, 6] }}
+        />
+        <FieldError match="valueMissing">Choose a due date.</FieldError>
+      </Field>
+      <Button type="submit" size="sm">Save</Button>
+      <p className="text-sm text-muted-foreground">Submitted: {submitted ?? 'nothing yet'}</p>
+    </form>
+  );
+}
+
+function ReadOnly() {
+  const { dateLocale } = usePreviewEnv();
+  return <DatePicker value={START} onChange={() => undefined} locale={dateLocale} readOnly showNavigation clearable />;
+}
+
+function WeekNumbers() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<Date | undefined>(START);
+  return <DatePicker value={value} onChange={setValue} locale={dateLocale} weekStartsOn={1} showWeekNumbers />;
+}
+
+const TODAY = new Date();
+
+const RANGE_PRESETS: DatePickerPresetOption<DateRange>[] = [
+  { label: 'Today', value: () => ({ from: new Date(), to: new Date() }) },
+  { label: 'Last 7 days', value: () => ({ from: subDays(new Date(), 6), to: new Date() }) },
+  { label: 'Last 30 days', value: () => ({ from: subDays(new Date(), 29), to: new Date() }) },
+  { label: 'This month', value: () => ({ from: startOfMonth(new Date()), to: endOfMonth(new Date()) }) },
+];
+
+const DATE_PRESETS: DatePickerPresetOption<Date>[] = [
+  { label: 'Tomorrow', value: () => addDays(new Date(), 1) },
+  { label: 'In a week', value: () => addDays(new Date(), 7) },
+];
+
+function Presets() {
+  const { dateLocale } = usePreviewEnv();
+  const [range, setRange] = useState<DateRange | undefined>();
+  const [value, setValue] = useState<Date | undefined>();
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <DatePicker
+        aria-label="Report period"
+        mode="range"
+        value={range}
+        onChange={setRange}
+        locale={dateLocale}
+        max={TODAY}
+        presets={RANGE_PRESETS}
+      />
+      <DatePicker aria-label="Reminder" value={value} onChange={setValue} locale={dateLocale} presets={DATE_PRESETS} />
+    </div>
+  );
+}
+
+function Typed() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<Date | undefined>();
+  const [range, setRange] = useState<DateRange | undefined>(RANGE);
+  return (
+    <form className="max-w-sm space-y-4" onSubmit={(event) => event.preventDefault()}>
+      <Field name="delivery">
+        <FieldLabel>Delivery</FieldLabel>
+        <DatePicker allowInput required clearable value={value} onChange={setValue} locale={dateLocale} />
+        <FieldError match="valueMissing">Type or choose a date.</FieldError>
+        <FieldError match="customError" />
+      </Field>
+      <Field name="stay">
+        <FieldLabel>Stay</FieldLabel>
+        <DatePicker mode="range" allowInput value={range} onChange={setRange} locale={dateLocale} />
+      </Field>
+      <Button type="submit" size="sm">Save</Button>
+    </form>
+  );
+}
+
+function Time() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<Date | undefined>(new Date(2026, 4, 14, 14, 30));
+  return (
+    <div className="space-y-2">
+      <DatePicker value={value} onChange={setValue} locale={dateLocale} showTime clearable />
+      <p className="text-sm text-muted-foreground">Value: {value ? format(value, "yyyy-MM-dd'T'HH:mm") : 'none'}</p>
+    </div>
+  );
+}
+
+function MultipleDays() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<Date[]>([START, addDays(START, 5)]);
+  return (
+    <div className="space-y-2">
+      <DatePicker mode="multiple" value={value} onChange={setValue} locale={dateLocale} clearable />
+      <p className="text-sm text-muted-foreground">
+        Value: {value.map((date) => format(date, 'yyyy-MM-dd')).join(', ') || 'none'}
+      </p>
+    </div>
+  );
+}
+
 function CustomTrigger() {
   const { dateLocale } = usePreviewEnv();
   const [value, setValue] = useState<Date | undefined>(START);
@@ -243,5 +383,28 @@ export default defineDemo({
     { name: 'Custom trigger and format', render: CustomTrigger },
     { name: 'Labels, slots and classNames', render: Customized },
     { name: 'Controlled open state', render: Controlled },
-  ],
+    {
+      name: 'Month and year selects',
+      description: '`showMonthYearSelect` jumps straight to a date, such as a birthday. The years run from `min` to `max`.',
+      render: MonthYearSelect,
+    },
+    {
+      name: 'In a form',
+      description: 'Submits an ISO date. `required` blocks an empty form, `clearable` adds the clear button and `unavailable` rules out weekends.',
+      render: InAForm,
+    },
+    { name: 'Read-only', description: 'The calendar opens, and the value stays.', render: ReadOnly },
+    { name: 'Week numbers', description: '`showWeekNumbers` puts them before each week.', render: WeekNumbers },
+    {
+      name: 'Presets',
+      description: 'Ready-made dates and ranges beside the calendar. `max` is today, so This month ends today.',
+      render: Presets,
+    },
+    {
+      name: 'Typed dates',
+      description: '`allowInput` takes the date in the short form of the language. The button still opens the calendar.',
+      render: Typed,
+    },
+    { name: 'Date and time', description: '`showTime` adds a time below the calendar.', render: Time },
+    { name: 'Multiple days', description: '`mode="multiple"`. Press a chosen day again to take it out.', render: MultipleDays },  ],
 });

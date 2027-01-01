@@ -4,6 +4,8 @@ export type {
   DatePickerProps,
   DatePickerSingleProps,
   DatePickerRangeProps,
+  DatePickerMultipleProps,
+  DatePickerPresetOption,
   DatePickerMode,
   DatePickerAlign,
   DatePickerVariant,
@@ -14,5 +16,5 @@ export type {
   DatePickerSlots,
   DateRange,
   WeekStartsOn,
-} from './date-picker';
+} from './date-picker-types';
 export { fromISODate, toISODate, toISOMonth, type ISODate } from './iso-date';

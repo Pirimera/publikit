@@ -1,4 +1,4 @@
-## @publikit/ui (904)
+## @publikit/ui (906)
 value Accordion
 value AccordionContent
 type  AccordionContentProps
@@ -257,6 +257,8 @@ type  DatePickerClassNames
 type  DatePickerGranularity
 type  DatePickerLabels
 type  DatePickerMode
+type  DatePickerMultipleProps
+type  DatePickerPresetOption
 type  DatePickerProps
 type  DatePickerRangeProps
 type  DatePickerSingleProps
