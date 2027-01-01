@@ -3,6 +3,7 @@ import { addMonths, addYears, format, getMonth, getYear, type Locale } from 'dat
 import { Button } from '../../parts/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../parts/select';
 import { clampDate, isPeriodWithinBounds, type DateBounds } from './date-granularity';
+import { today } from './date-steps';
 
 interface PeriodGridProps {
   value: Date | undefined;
@@ -15,7 +16,7 @@ interface PeriodGridProps {
 }
 
 export function MonthGrid({ value, years, locale, bounds, readOnly, yearLabel, onPick }: PeriodGridProps) {
-  const base = value ?? new Date();
+  const base = value ?? today();
   // The year only turns the page: the value changes when a month is pressed.
   const [shownYear, setShownYear] = useState(() => getYear(clampDate(base, bounds)));
 
@@ -67,7 +68,7 @@ export function MonthGrid({ value, years, locale, bounds, readOnly, yearLabel, o
 }
 
 export function YearGrid({ value, years, bounds, readOnly, onPick }: PeriodGridProps) {
-  const base = value ?? new Date();
+  const base = value ?? today();
 
   return (
     <div className="w-[280px] p-3" data-slot="date-picker-year-grid">

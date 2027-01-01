@@ -47,10 +47,7 @@ export function pickableRange(range: DateRange, { bounds, unavailable }: Pick<St
 
 /** The range one step from `current`, or null when it can't be picked. Empty → today. */
 export function stepRange(current: DateRange | undefined, step: number, rules: StepRules): DateRange | null {
-  if (!current?.from) {
-    const now = new Date();
-    return pickableRange({ from: now, to: now }, rules);
-  }
+  if (!current?.from) return pickableRange(todayRange(undefined), rules);
   const { unit, granularity, periodOptions } = rules;
   const shifted = shiftRangeByGranularity(current, unit, step, periodOptions);
   // Rebuild whole periods only when stepping by that period. A one-day shift of a week spans two weeks.
@@ -61,7 +58,7 @@ export function stepRange(current: DateRange | undefined, step: number, rules: S
 /** The date one step from `current`, past unavailable days, or null when there is none. Empty → today. */
 export function stepDate(current: Date | undefined, step: number, rules: StepRules): Date | null {
   const { unit, granularity, periodOptions, bounds, unavailable } = rules;
-  const shifted = current ? shiftDateByGranularity(current, unit, step) : new Date();
+  const shifted = current ? shiftDateByGranularity(current, unit, step) : today();
   const next = unavailable ? nextAvailableDate(shifted, step, unavailable, bounds) : shifted;
   if (!next) return null;
   return isPeriodWithinBounds(next, granularity ?? 'day', bounds, periodOptions) ? clampDate(next, bounds) : null;

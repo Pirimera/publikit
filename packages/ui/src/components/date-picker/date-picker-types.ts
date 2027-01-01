@@ -218,6 +218,9 @@ export interface DatePickerMultipleProps
   onChange: (value: Date[]) => void;
   /** Format the chosen days. Defaults to the date for one, else `labels.selectedCount`. */
   formatValue?: (dates: Date[], locale?: Locale) => string;
+  closeOnSelect?: false;
+  getTodayValue?: undefined;
+  presets?: undefined;
   granularity?: undefined;
   navigationUnit?: undefined;
   showNavigation?: false;

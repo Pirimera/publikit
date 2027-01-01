@@ -1,6 +1,7 @@
 import { useContext } from 'react';
 import { CalendarMonthSelect, CalendarYearSelect, type ISOMonth } from '@ui-sdk/react/calendar';
 import { CalendarNavigationContext } from '../../internal/calendar-navigation';
+import { Field } from '../field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../select';
 
 /** The month `picked` leads to, or the nearest one that holds a day inside the bounds. */
@@ -23,30 +24,30 @@ export function CalendarPeriodSelect({ kind, label }: { kind: 'month' | 'year'; 
       render={(_props, { value, options, disabled }) => {
         const items = options.map((option) => ({ ...option, value: String(option.value) }));
         return (
-          <Select
-            items={items}
-            value={String(value)}
-            disabled={disabled}
-            onValueChange={(picked) => {
-              if (picked) {
-                controller.setMonth(targetMonth(controller.getMonth(), kind, picked, min, max), { reason: 'select-change' });
-              }
-            }}
-          >
-            <SelectTrigger
-              aria-label={label}
-              className={`h-7 w-auto gap-0.5 bg-transparent px-1.5 py-0 font-medium ${kind === 'month' ? 'min-w-0' : 'shrink-0'}`}
+          // A field of its own, so that one around the calendar doesn't submit it under its name.
+          <Field className={kind === 'month' ? 'min-w-0' : 'shrink-0'}>
+            <Select
+              items={items}
+              value={String(value)}
+              disabled={disabled}
+              onValueChange={(picked) => {
+                if (picked) {
+                  controller.setMonth(targetMonth(controller.getMonth(), kind, picked, min, max), { reason: 'select-change' });
+                }
+              }}
             >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="max-h-[min(18rem,var(--available-height))] min-w-[var(--anchor-width)]">
-              {items.map((item) => (
-                <SelectItem key={item.value} value={item.value} disabled={item.disabled}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+              <SelectTrigger aria-label={label} className="h-7 w-auto min-w-0 gap-0.5 bg-transparent px-1.5 py-0 font-medium">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="max-h-[min(18rem,var(--available-height))] min-w-[var(--anchor-width)]">
+                {items.map((item) => (
+                  <SelectItem key={item.value} value={item.value} disabled={item.disabled}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
         );
       }}
     />

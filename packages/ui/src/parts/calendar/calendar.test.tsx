@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { settle } from '@ui-sdk/core/testing';
 import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { UiLabelsProvider } from '../../labels/ui-labels';
+import { Field, FieldLabel } from '../field';
 import { Calendar } from './calendar';
 
 function dayCell(day: number): HTMLElement {
@@ -70,6 +71,22 @@ describe('Calendar', () => {
     await userEvent.click(screen.getByRole('combobox', { name: 'Month' }));
     await act(settle);
     expect(screen.getByRole('option', { name: 'May' })).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('keeps its selects out of a field around it', async () => {
+    render(
+      <form aria-label="Trip">
+        <Field name="day">
+          <FieldLabel>Day</FieldLabel>
+          <Calendar showMonthYearSelect locale="en" defaultMonth="2026-10" />
+        </Field>
+      </form>,
+    );
+    await act(settle);
+    expect([...new FormData(screen.getByRole<HTMLFormElement>('form')).keys()]).toEqual([]);
+    const [month, year] = screen.getAllByRole('combobox');
+    expect(month).toHaveAccessibleName('Month');
+    expect(year?.id).not.toBe(month?.id);
   });
 
   it('captions each grid when the selects stand for several months', () => {

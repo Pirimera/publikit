@@ -277,10 +277,12 @@ export function DatePicker(props: DatePickerProps) {
         return { label, value: from ? ([toISODate(from), toISODate(to ?? from)] as [string, string]) : null };
       });
     }
-    return (props.presets ?? []).map(({ label, value }) => ({
-      label,
-      value: toISODate(typeof value === 'function' ? value() : value),
-    }));
+    return (props.presets ?? []).map(({ label, value }) => {
+      const day = typeof value === 'function' ? value() : value;
+      // Pressed once its week is chosen, which is held as the first day of it.
+      const snaps = granularity === 'week' && isWithinBounds(day, day, bounds);
+      return { label, value: toISODate(snaps ? clampDate(startOfWeek(day, periodOptions), bounds) : day) };
+    });
   };
   const hasPresets = props.mode !== 'multiple' && Boolean(props.presets?.length);
 

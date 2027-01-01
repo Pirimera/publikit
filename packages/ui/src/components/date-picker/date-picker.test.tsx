@@ -105,6 +105,13 @@ describe('DatePicker navigation', () => {
     expect(onChange).toHaveBeenCalledWith(new Date(2026, 1, 15));
   });
 
+  it('starts at today, at midnight as the calendar does', () => {
+    const onChange = vi.fn();
+    render(<DatePicker showTime showNavigation onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(onChange).toHaveBeenCalledWith(new Date(new Date().setHours(0, 0, 0, 0)));
+  });
+
   it('formats the trigger per granularity', () => {
     render(<DatePicker value={new Date(2026, 4, 1)} onChange={vi.fn()} granularity="year" />);
     expect(screen.getByText('2026')).toBeInTheDocument();
@@ -396,6 +403,20 @@ describe('DatePicker presets', () => {
     expect(screen.getByRole('button', { name: 'November' })).toBeDisabled();
     await userEvent.click(screen.getByRole('button', { name: 'October' }));
     expect(onChange.mock.lastCall?.[0]).toEqual({ from: new Date(2026, 9, 1), to: new Date(2026, 9, 16) });
+  });
+
+  it('marks the preset of the chosen week', async () => {
+    render(
+      <DatePicker
+        granularity="week"
+        weekStartsOn={1}
+        value={new Date(2026, 9, 12)}
+        onChange={vi.fn()}
+        presets={[{ label: 'Launch week', value: new Date(2026, 9, 14) }]}
+      />,
+    );
+    await openPicker(/^Choose date, /);
+    expect(screen.getByRole('button', { name: 'Launch week' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('offers none while read-only', async () => {
