@@ -410,14 +410,16 @@ describe('DatePicker typed input', () => {
   function Typed({ onChange, ...props }: Partial<DatePickerSingleProps> & { onChange: (date: Date | undefined) => void }) {
     const [value, setValue] = useState<Date | undefined>();
     return (
+      <UiLabelsProvider labels={{ fieldError: { invalidDate: 'Write a date.' } }}>
       <form aria-label="Invoice" onSubmit={(event) => event.preventDefault()}>
         <Field name="due">
           <FieldLabel>Due</FieldLabel>
           <DatePicker allowInput locale={enGB} {...props} value={value} onChange={(next) => { onChange(next); setValue(next); }} />
           <FieldError match="valueMissing">Choose a due date.</FieldError>
-          <FieldError match="customError">Write a date.</FieldError>
+          <FieldError match="customError" />
         </Field>
       </form>
+      </UiLabelsProvider>
     );
   }
 

@@ -14,7 +14,9 @@ Five more props do more with the day calendar:
 - `showTime` adds a time, and submits `2026-10-27T14:30`.
 - `mode="multiple"` picks any number of days. Its `value` is a `Date[]`.
 
-The new texts are `UiLabels.weekNumber` and `start`, `end`, `time`, `presets` and `selectedCount` of `UiLabels.datePicker`.
+An empty `FieldError` now words the problems of a typed date or time from `UiLabels.fieldError`, which `DateInput` and `TimeInput` showed in English only.
+
+The new texts are `UiLabels.weekNumber`, `UiLabels.fieldError` and `start`, `end`, `time`, `presets` and `selectedCount` of `UiLabels.datePicker`.
 
 ```tsx
 <DatePicker value={birthday} onChange={setBirthday} showMonthYearSelect min={new Date(1920, 0, 1)} max={new Date()} />

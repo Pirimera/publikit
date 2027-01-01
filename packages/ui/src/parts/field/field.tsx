@@ -11,6 +11,7 @@ import {
 } from "@ui-sdk/react/field";
 
 import { cn } from "@publikit/utils";
+import { useUiLabels, type UiLabels } from "../../labels/ui-labels-context";
 
 export type FieldProps = React.ComponentProps<typeof FieldPrimitive>;
 export type FieldLabelProps = React.ComponentProps<typeof FieldLabelPrimitive>;
@@ -46,8 +47,32 @@ function FieldDescription({ className, ...props }: FieldDescriptionProps) {
   return <FieldDescriptionPrimitive className={cn("text-[0.8rem] text-muted-foreground", className)} {...props} />;
 }
 
-function FieldError({ className, ...props }: FieldErrorProps) {
-  return <FieldErrorPrimitive className={cn("text-[0.8rem] font-medium text-destructive", className)} {...props} />;
+/**
+ * The problems UI SDK words itself, in English only. The browser words every other one in the
+ * reader's language. Drop this once the SDK takes the text: vercel-labs/ui#2118.
+ */
+const SDK_MESSAGES = new Map<string, keyof UiLabels["fieldError"]>([
+  ["Enter a valid date.", "invalidDate"],
+  ["Enter a valid time.", "invalidTime"],
+  ["This date isn't available.", "unavailableDate"],
+]);
+
+/**
+ * Shows when the field's control is invalid. Without children it says what the browser says, and
+ * `UiLabels.fieldError` words the problems of a typed date or time.
+ */
+function FieldError({ className, children, ...props }: FieldErrorProps) {
+  const { fieldError } = useUiLabels();
+  return (
+    <FieldErrorPrimitive className={cn("text-[0.8rem] font-medium text-destructive", className)} {...props}>
+      {children === undefined
+        ? ({ message }) => {
+            const label = SDK_MESSAGES.get(message);
+            return label ? fieldError[label] : message;
+          }
+        : children}
+    </FieldErrorPrimitive>
+  );
 }
 
 function FieldSet({ className, ...props }: FieldSetProps) {

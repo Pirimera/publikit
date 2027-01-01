@@ -159,6 +159,12 @@ export interface UiLabels {
     rejected: (names: string) => string;
     remove: (name: string) => string;
   };
+  /** An empty FieldError: text that isn't a date or a time, and a date that can't be picked. */
+  fieldError: {
+    invalidDate: string;
+    invalidTime: string;
+    unavailableDate: string;
+  };
   /** Breadcrumb landmark. */
   breadcrumb: string;
   /** ColorPickerEyeDropper: picks a color from the screen. */
@@ -277,6 +283,11 @@ export const DEFAULT_UI_LABELS: UiLabels = {
     removed: (names) => `Removed ${names}.`,
     rejected: (names) => `Not added: ${names}.`,
     remove: (name) => `Remove ${name}`,
+  },
+  fieldError: {
+    invalidDate: 'Enter a valid date.',
+    invalidTime: 'Enter a valid time.',
+    unavailableDate: "This date isn't available.",
   },
   breadcrumb: 'Breadcrumb',
   eyeDropper: 'Pick a color from the screen',

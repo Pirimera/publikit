@@ -224,7 +224,8 @@ Styled, domain-free composites (copy via `labels` props or `UiLabelsProvider`):
 - Typed dates and files: `DateInput` (optional time), `TimeInput`, `FileInput` (trigger, drop
   zone, list), `FileTrigger` (a button that hands picked files to `onSelect`) and `FilePicker`
   (the same without a button, opened from a controller, for menu items). Use these
-  instead of native `type="date"`, `"datetime-local"`, `"time"` and `"file"` inputs.
+  instead of native `type="date"`, `"datetime-local"`, `"time"` and `"file"` inputs. An empty `FieldError` takes
+  the text for a wrong date or time from `UiLabels.fieldError`.
 - Navigation: `NavItem`, `QuickActionsBar` (a toolbar of links; a menu on mobile). The mobile bar is
   [`@publikit/bottomnavigation`](../bottomnavigation/README.md).
 - `DataTable` uses stable row and column IDs to keep focus through sorting and reordering.

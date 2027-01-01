@@ -249,7 +249,7 @@ function Typed() {
         <FieldLabel>Delivery</FieldLabel>
         <DatePicker allowInput required clearable value={value} onChange={setValue} locale={dateLocale} />
         <FieldError match="valueMissing">Type or choose a date.</FieldError>
-        <FieldError match="customError">That is not a date.</FieldError>
+        <FieldError match="customError" />
       </Field>
       <Field name="stay">
         <FieldLabel>Stay</FieldLabel>
