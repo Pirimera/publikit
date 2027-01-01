@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type Ref } from 'react';
 import { useFieldControl } from '@ui-sdk/react/field';
 
 export interface FieldTriggerProps {
@@ -6,6 +6,8 @@ export interface FieldTriggerProps {
   'aria-label'?: string;
   'aria-labelledby'?: string;
   'aria-describedby'?: string;
+  /** Joined with the field's own, which its label focuses the button through. */
+  ref?: Ref<HTMLButtonElement>;
 }
 
 /**

@@ -433,12 +433,14 @@ export function DatePicker(props: DatePickerProps) {
   const bounds: DateBounds = { min: props.min, max: props.max };
   const triggerLabel = getTriggerLabel(props, periodOptions, labels.placeholder);
   const chooseLabel = props.mode === 'range' ? baseLabels.chooseDates : baseLabels.chooseDate;
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const field = useFieldTrigger(
     {
       id: props.id,
       'aria-label': props['aria-label'],
       'aria-labelledby': props['aria-labelledby'],
       'aria-describedby': props['aria-describedby'],
+      ref: triggerRef,
     },
     triggerLabel,
     disabledProp,
@@ -451,7 +453,6 @@ export function DatePicker(props: DatePickerProps) {
   };
 
   const [controller] = useState(createDatePickerController);
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const selected = hasValue(props);
   const Icon = slots?.icon ?? CalendarIcon;
   const usesPeriodDropdown = granularity === 'month' || granularity === 'year';
@@ -462,7 +463,6 @@ export function DatePicker(props: DatePickerProps) {
   const navUnit = navigationUnit ?? granularity ?? 'day';
   // A whole period may hold unavailable days: they only limit what can be pressed.
   const unavailable = !granularity || granularity === 'day' ? props.unavailable : undefined;
-
   const handleValueChange = (next: DatePickerValue) => {
     if (props.mode === 'range') {
       const range: DateRange | undefined = Array.isArray(next)
@@ -499,7 +499,8 @@ export function DatePicker(props: DatePickerProps) {
   const steppedDate = (current: Date | undefined, step: number): Date | null => {
     const shifted = current ? shiftDateByGranularity(current, navUnit, step) : new Date();
     const next = unavailable ? nextAvailableDate(shifted, step, unavailable, bounds) : shifted;
-    if (!next) return null;    return isPeriodWithinBounds(next, granularity ?? 'day', bounds, periodOptions) ? clampDate(next, bounds) : null;
+    if (!next) return null;
+    return isPeriodWithinBounds(next, granularity ?? 'day', bounds, periodOptions) ? clampDate(next, bounds) : null;
   };
 
   const canStep = (step: number) =>
@@ -601,11 +602,10 @@ export function DatePicker(props: DatePickerProps) {
 
   // A custom trigger is named by its own content or label: the empty one clears UI SDK's English default.
   const trigger = isValidElement<{ 'aria-label'?: string }>(children) ? (
-    <DatePickerTrigger {...field.props} ref={triggerRef} render={children} aria-label={field.props['aria-label'] ?? children.props['aria-label'] ?? ''} />
+    <DatePickerTrigger {...field.props} render={children} aria-label={field.props['aria-label'] ?? children.props['aria-label'] ?? ''} />
   ) : (
     <DatePickerTrigger
       {...field.props}
-      ref={triggerRef}
       render={
         <Button
           type="button"

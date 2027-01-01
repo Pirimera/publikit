@@ -222,6 +222,21 @@ describe('DatePicker in a form', () => {
     expect(entries()).toEqual([]);
   });
 
+  it('focuses the trigger from its field label without opening the calendar', async () => {
+    render(
+      <Field>
+        <FieldLabel>Due</FieldLabel>
+        <DatePicker clearable required onChange={vi.fn()} />
+      </Field>,
+    );
+    await act(settle);
+    await userEvent.click(screen.getByText('Due'));
+    await act(settle);
+    const trigger = screen.getByRole('button', { name: /^Due/ });
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('does not hold up the form while disabled or read-only', () => {
     render(
       <form aria-label="Locked">
