@@ -9,7 +9,7 @@
   "bugs": {
     "url": "https://github.com/Pirimera/publikit/issues"
   },
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "React list, card, board, inbox, calendar, activity and table layouts with keyboard navigation and selection.",
   "type": "module",
   "main": "./src/index.ts",

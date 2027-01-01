@@ -2,6 +2,15 @@
 
 All notable changes to `@publikit/navigationrail` will be documented in this file.
 
+## 2.2.0
+
+### Patch Changes
+
+- Updated dependencies [f72d254]
+  - @publikit/ui@2.2.0
+  - @publikit/hooks@2.2.0
+  - @publikit/utils@2.2.0
+
 ## 2.1.0
 
 ### Patch Changes
