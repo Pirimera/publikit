@@ -8,6 +8,7 @@ import {
   getMonth,
   getYear,
   isSameDay,
+  set,
   startOfDay,
   startOfWeek,
   endOfWeek,
@@ -46,12 +47,14 @@ import { hasUnavailableDay, isUnavailable, nextAvailableDate } from './date-avai
 import { fromISODate, toISODate } from './iso-date';
 import { useUiLabels, useComponentLabels } from '../../labels/ui-labels-context';
 import { CalendarNavigationContext } from '../../internal/calendar-navigation';
+import { FieldValues } from '../../internal/field-values';
 import { useDocumentBody } from '../../internal/use-document-body';
 import { segmentedInputClassName } from '../../internal/segmented-input-class-names';
 import { useFieldTrigger } from '../../internal/use-field-trigger';
 import { CalendarMonths, type DateMatchers } from '../../parts/calendar';
 import { Button } from '../../parts/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../parts/select';
+import { TimeInput } from '../../parts/time-input';
 
 export type { DateRange, DatePickerGranularity, WeekStartsOn };
 
@@ -100,6 +103,8 @@ export interface DatePickerLabels {
   month?: string;
   /** Accessible name of the year select in the popup. Default: `Year`. */
   year?: string;
+  /** Label of the time field when `showTime` is on. Default: `Time`. */
+  time?: string;
   /** Accessible name of the first input when `allowInput` is on for a range. Default: `Start date`. */
   start?: string;
   /** Accessible name of the second input when `allowInput` is on for a range. Default: `End date`. */
@@ -192,8 +197,8 @@ interface DatePickerBaseProps {
   /**
    * Type the date, or both ends of a range, in the language's short form, with a button beside it
    * for the calendar. Text that isn't a date, or is one that can't be picked, stays invalid and holds
-   * up the form. Needs the day calendar: a week, month or year `granularity` and a custom trigger
-   * leave it out.
+   * up the form. Needs the day calendar: a week, month or year `granularity`, `showTime` and a custom
+   * trigger leave it out.
    */
   allowInput?: boolean;
   /** Number of months to render. Defaults to 1 (single) / 2 (range). */
@@ -221,8 +226,13 @@ export interface DatePickerSingleProps extends DatePickerBaseProps {
   onChange: (value: Date | undefined) => void;
   /** Format the selected date. Defaults to `MMM d, yyyy` (or the granularity format). */
   formatValue?: (date: Date, locale?: Locale) => string;
-  /** Close the popover after a date is picked. Default: `true`. */
+  /** Close the popover after a date is picked. Default: `true`, or `false` with `showTime`. */
   closeOnSelect?: boolean;
+  /**
+   * Choose a time below the calendar too. A new day keeps the time, midnight at first, and the
+   * popup stays open unless `closeOnSelect` is on. Submits `2026-10-27T14:30`. Needs the day calendar.
+   */
+  showTime?: boolean;
   /** Ready-made dates beside the calendar. Ones that can't be picked are disabled. */
   presets?: readonly DatePickerPresetOption<Date>[];
   /** Override how Today computes the next single value. */
@@ -279,6 +289,10 @@ function hasDays(granularity: DatePickerGranularity | undefined): boolean {
   return !granularity || granularity === 'day';
 }
 
+function withTimeOf(date: Date, time: Date): Date {
+  return set(date, { hours: time.getHours(), minutes: time.getMinutes(), seconds: 0, milliseconds: 0 });
+}
+
 function formatSingle(date: Date, locale?: Locale): string {
   return format(date, 'MMM d, yyyy', { locale });
 }
@@ -312,6 +326,7 @@ function getTriggerLabel(
 
   if (!props.value) return placeholder;
   if (props.formatValue) return props.formatValue(props.value, locale);
+  if (props.showTime && hasDays(granularity)) return format(props.value, 'MMM d, yyyy, p', { locale });
   return granularity
     ? formatDateByGranularity(props.value, granularity, periodOptions)
     : formatSingle(props.value, locale);
@@ -534,7 +549,10 @@ export function DatePicker(props: DatePickerProps) {
   const navUnit = navigationUnit ?? granularity ?? 'day';
   // A whole period may hold unavailable days: they only limit what can be pressed.
   const unavailable = hasDays(granularity) ? props.unavailable : undefined;
-  const typed = allowInput && hasDays(granularity) && children == null;
+  const single = props.mode === 'range' ? null : props;
+  const timed = Boolean(single?.showTime) && hasDays(granularity);
+  const typed = allowInput && hasDays(granularity) && !timed && children == null;
+  const closeOnSelect = props.closeOnSelect ?? !timed;
   const handleValueChange = (next: DatePickerValue) => {
     if (props.mode === 'range') {
       const range: DateRange | undefined = Array.isArray(next)
@@ -544,7 +562,8 @@ export function DatePicker(props: DatePickerProps) {
       props.onChange(snapped && clampRange(snapped, bounds));
       return;
     }
-    const date = typeof next === 'string' ? fromISODate(next) : undefined;
+    const day = typeof next === 'string' ? fromISODate(next) : undefined;
+    const date = day && timed && props.value ? withTimeOf(day, props.value) : day;
     props.onChange(date && granularity === 'week' ? clampDate(startOfWeek(date, periodOptions), bounds) : date);
   };
 
@@ -576,7 +595,7 @@ export function DatePicker(props: DatePickerProps) {
   };
 
   const canStep = (step: number) =>
-    (props.mode === 'range' ? steppedRange(props.value, step) : steppedDate(props.value, step)) !== null;
+    (props.mode === 'range' ? steppedRange(props.value, step) : steppedDate(single?.value, step)) !== null;
 
   const navigate = (step: number) => (event: MouseEvent) => {
     event.stopPropagation();
@@ -585,8 +604,8 @@ export function DatePicker(props: DatePickerProps) {
       if (next) props.onChange(next);
       return;
     }
-    const next = steppedDate(props.value, step);
-    if (next) props.onChange(next);
+    const next = steppedDate(single?.value, step);
+    if (next) single?.onChange(next);
   };
 
   const todayTarget = () => {
@@ -595,8 +614,9 @@ export function DatePicker(props: DatePickerProps) {
       const next = withinBounds(range);
       return next && (() => props.onChange(next));
     }
-    const day = props.getTodayValue?.(props.value) ?? defaultTodaySingle();
-    return isWithinBounds(day, day, bounds) && !isUnavailable(day, unavailable) ? () => props.onChange(day) : null;
+    const today = defaultTodaySingle();
+    const day = single?.getTodayValue?.(single.value) ?? (timed && single?.value ? withTimeOf(today, single.value) : today);
+    return isWithinBounds(day, day, bounds) && !isUnavailable(day, unavailable) ? () => single?.onChange(day) : null;
   };
 
   const jumpToday = (event: MouseEvent) => {
@@ -617,29 +637,29 @@ export function DatePicker(props: DatePickerProps) {
       : undefined;
 
   const selectedWeek =
-    props.mode !== 'range' && granularity === 'week' && props.value
+    granularity === 'week' && single?.value
       ? {
-          from: toISODate(startOfWeek(props.value, periodOptions)),
-          to: toISODate(endOfWeek(props.value, periodOptions)),
+          from: toISODate(startOfWeek(single.value, periodOptions)),
+          to: toISODate(endOfWeek(single.value, periodOptions)),
         }
       : null;
 
   const renderContent = () => {
-    if (props.mode !== 'range' && (granularity === 'month' || granularity === 'year')) {
+    if (single && (granularity === 'month' || granularity === 'year')) {
       const Grid = granularity === 'month' ? MonthGrid : YearGrid;
       return (
         <Grid
           // Each opening starts from the selected year.
           key={String(isOpen)}
-          value={props.value}
+          value={single.value}
           years={years}
           locale={locale}
           bounds={bounds}
           readOnly={readOnly}
           yearLabel={labels.year}
           onPick={(date) => {
-            props.onChange(clampDate(date, bounds));
-            if (props.closeOnSelect ?? true) setOpen(false);
+            single.onChange(clampDate(date, bounds));
+            if (closeOnSelect) setOpen(false);
           }}
         />
       );
@@ -678,6 +698,36 @@ export function DatePicker(props: DatePickerProps) {
     }));
   };
   const hasPresets = Boolean(props.presets?.length);
+
+  const renderTime = () =>
+    single && timed ? (
+      <div className="flex items-center justify-between gap-3 border-t p-3" data-slot="date-picker-time">
+        <span className="text-sm" aria-hidden="true">
+          {labels.time}
+        </span>
+        <TimeInput
+          aria-label={labels.time}
+          className="h-9 w-auto"
+          locale={locale?.code}
+          value={single.value ? format(single.value, 'HH:mm') : null}
+          onValueChange={(time) => {
+            const [hours, minutes] = (time ?? '').split(':').map(Number);
+            if (single.value && hours !== undefined && minutes !== undefined) {
+              single.onChange(set(single.value, { hours, minutes, seconds: 0, milliseconds: 0 }));
+            }
+          }}
+          // A time alone is not a value.
+          disabled={!single.value}
+          readOnly={readOnly}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter') return;
+            // The popup sits inside the form, which Enter would submit.
+            event.preventDefault();
+            setOpen(false);
+          }}
+        />
+      </div>
+    ) : null;
 
   const triggerAriaLabel = field.props['aria-label'] ?? `${chooseLabel}, ${triggerLabel}`;
 
@@ -796,13 +846,14 @@ export function DatePicker(props: DatePickerProps) {
       onValueChange={handleValueChange}
       open={isOpen}
       onOpenChange={setOpen}
-      closeOnSelect={props.closeOnSelect ?? true}
+      closeOnSelect={closeOnSelect}
       disabled={disabled}
       readOnly={readOnly}
       unavailable={props.unavailable}
       // `required` follows the value here too: without a name the picker has no form input to tell a `Field` of a pressed day.
       required={typed && required && !selected}
-      name={props.name}
+      // The picker submits a date, so a time is submitted below. An empty name also keeps it from taking its field's.
+      name={timed ? '' : props.name}
       startName={props.mode === 'range' ? props.startName : undefined}
       endName={props.mode === 'range' ? props.endName : undefined}
       form={props.form}
@@ -814,6 +865,14 @@ export function DatePicker(props: DatePickerProps) {
       className="contents"
     >
       {trigger}
+      {single && timed ? (
+        <FieldValues
+          name={props.name ?? field.name}
+          value={single.value && format(single.value, "yyyy-MM-dd'T'HH:mm")}
+          disabled={disabled}
+          form={props.form}
+        />
+      ) : null}
       {required && !typed && !disabled && !readOnly ? (
         // A button can't be required, so this one holds the constraint and passes the focus on.
         // `required` follows the value, which is how a `Field` notices that it was filled.
@@ -857,6 +916,7 @@ export function DatePicker(props: DatePickerProps) {
             ) : null}
             <div>
               {renderContent()}
+              {renderTime()}
             </div>
           </div>
         </CalendarNavigationContext>

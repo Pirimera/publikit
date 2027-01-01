@@ -520,3 +520,55 @@ describe('DatePicker typed input', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 });
+
+describe('DatePicker time', () => {
+  function Timed({ onChange, onSubmit }: { onChange: (date: Date | undefined) => void; onSubmit?: () => void }) {
+    const [value, setValue] = useState<Date | undefined>();
+    return (
+      <form aria-label="Meeting" onSubmit={(event) => { event.preventDefault(); onSubmit?.(); }}>
+        <Field name="at">
+          <FieldLabel>At</FieldLabel>
+          <DatePicker showTime showMonthYearSelect locale={enGB} min={new Date(2026, 9, 1)} max={new Date(2026, 9, 31)}
+            value={value} onChange={(next) => { onChange(next); setValue(next); }} />
+        </Field>
+        <button type="submit">Save</button>
+      </form>
+    );
+  }
+  const entries = () => [...new FormData(screen.getByRole<HTMLFormElement>('form')).entries()];
+
+  it('keeps the time across days, stays open, and submits both under the field name only', async () => {
+    const onChange = vi.fn();
+    const onSubmit = vi.fn();
+    render(<Timed onChange={onChange} onSubmit={onSubmit} />);
+    await act(settle);
+    expect(entries()).toEqual([]);
+    await openPicker(/^At/);
+    await userEvent.click(dayCell(15));
+    await act(settle);
+    expect(onChange).toHaveBeenLastCalledWith(new Date(2026, 9, 15, 0, 0));
+    const time = within(screen.getByRole('group', { name: 'Time' }));
+    const [hour] = time.getAllByRole('spinbutton');
+    if (!hour) throw new Error('No hour segment');
+    await userEvent.click(hour);
+    await userEvent.keyboard('1430');
+    await act(settle);
+    expect(onChange).toHaveBeenLastCalledWith(new Date(2026, 9, 15, 14, 30));
+    await userEvent.click(dayCell(16));
+    await act(settle);
+    expect(onChange).toHaveBeenLastCalledWith(new Date(2026, 9, 16, 14, 30));
+    expect(entries()).toEqual([['at', '2026-10-16T14:30']]);
+    await userEvent.click(hour);
+    await userEvent.keyboard('{Enter}');
+    await act(settle);
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: /^At/ })).toHaveTextContent('Oct 16, 2026, 14:30');
+  });
+
+  it('takes a time only once there is a day', async () => {
+    render(<DatePicker showTime onChange={vi.fn()} />);
+    await openPicker(/^Choose date, /);
+    expect(screen.getByRole('group', { name: 'Time' })).toHaveAttribute('data-disabled');
+  });
+});

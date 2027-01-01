@@ -260,6 +260,17 @@ function Typed() {
   );
 }
 
+function Time() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<Date | undefined>(new Date(2026, 4, 14, 14, 30));
+  return (
+    <div className="space-y-2">
+      <DatePicker value={value} onChange={setValue} locale={dateLocale} showTime clearable />
+      <p className="text-sm text-muted-foreground">Value: {value ? format(value, "yyyy-MM-dd'T'HH:mm") : 'none'}</p>
+    </div>
+  );
+}
+
 function CustomTrigger() {
   const { dateLocale } = usePreviewEnv();
   const [value, setValue] = useState<Date | undefined>(START);
@@ -381,5 +392,6 @@ export default defineDemo({
       description: '`allowInput` takes the date in the short form of the language. The button still opens the calendar.',
       render: Typed,
     },
+    { name: 'Date and time', description: '`showTime` adds a time below the calendar.', render: Time },
   ],
 });
