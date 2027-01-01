@@ -31,6 +31,8 @@ export function useFieldTrigger(own: FieldTriggerProps, value: string, disabledP
   const id = merged.id ?? (names ? madeId : undefined);
   return {
     name: field?.name,
+    /** Whether a `Field` is around it. */
+    inField: field !== null,
     disabled,
     open,
     setOpen,

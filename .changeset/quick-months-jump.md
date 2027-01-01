@@ -6,12 +6,13 @@ Jump straight to a month and a year: `showMonthYearSelect` on `Calendar`, `Calen
 
 `DatePicker` also takes `name` (with `startName` and `endName` for a range), `form`, `required`, `readOnly`, `clearable` and `unavailable`. It submits ISO dates, and an empty `required` picker shows the `FieldError` of its `Field`. Previous and Next skip unavailable days. Each prop is off by default. Translate the clear button with `UiLabels.datePicker.clear`.
 
-Two more props do more with the day calendar:
+Three more props do more with the day calendar:
 
 - `showWeekNumbers`, also on `Calendar` and `CalendarMonths`, numbers the weeks.
 - `presets` lists ready-made dates or ranges beside the calendar.
+- `allowInput` lets people type the date, or both ends of a range.
 
-The new texts are `UiLabels.weekNumber` and `UiLabels.datePicker.presets`.
+The new texts are `UiLabels.weekNumber` and `start`, `end` and `presets` of `UiLabels.datePicker`.
 
 ```tsx
 <DatePicker value={birthday} onChange={setBirthday} showMonthYearSelect min={new Date(1920, 0, 1)} max={new Date()} />

@@ -239,6 +239,27 @@ function Presets() {
   );
 }
 
+function Typed() {
+  const { dateLocale } = usePreviewEnv();
+  const [value, setValue] = useState<Date | undefined>();
+  const [range, setRange] = useState<DateRange | undefined>(RANGE);
+  return (
+    <form className="max-w-sm space-y-4" onSubmit={(event) => event.preventDefault()}>
+      <Field name="delivery">
+        <FieldLabel>Delivery</FieldLabel>
+        <DatePicker allowInput required clearable value={value} onChange={setValue} locale={dateLocale} />
+        <FieldError match="valueMissing">Type or choose a date.</FieldError>
+        <FieldError match="customError">That is not a date.</FieldError>
+      </Field>
+      <Field name="stay">
+        <FieldLabel>Stay</FieldLabel>
+        <DatePicker mode="range" allowInput value={range} onChange={setRange} locale={dateLocale} />
+      </Field>
+      <Button type="submit" size="sm">Save</Button>
+    </form>
+  );
+}
+
 function CustomTrigger() {
   const { dateLocale } = usePreviewEnv();
   const [value, setValue] = useState<Date | undefined>(START);
@@ -354,6 +375,11 @@ export default defineDemo({
       name: 'Presets',
       description: 'Ready-made dates and ranges beside the calendar. `max` is today, so This month ends today.',
       render: Presets,
+    },
+    {
+      name: 'Typed dates',
+      description: '`allowInput` takes the date in the short form of the language. The button still opens the calendar.',
+      render: Typed,
     },
   ],
 });

@@ -1,7 +1,7 @@
 import { act, render, screen, cleanup, fireEvent, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { settle } from '@ui-sdk/core/testing';
-import { tr } from 'date-fns/locale';
+import { enGB, tr } from 'date-fns/locale';
 import { useState } from 'react';
 import { describe, expect, it, vi, afterEach } from 'bun:test';
 import { UiLabelsProvider } from '../../labels/ui-labels';
@@ -403,5 +403,120 @@ describe('DatePicker presets', () => {
     await openPicker(/^Choose date, /);
     await userEvent.click(screen.getByRole('button', { name: 'Launch' }));
     expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('DatePicker typed input', () => {
+  function Typed({ onChange, ...props }: Partial<DatePickerSingleProps> & { onChange: (date: Date | undefined) => void }) {
+    const [value, setValue] = useState<Date | undefined>();
+    return (
+      <form aria-label="Invoice" onSubmit={(event) => event.preventDefault()}>
+        <Field name="due">
+          <FieldLabel>Due</FieldLabel>
+          <DatePicker allowInput locale={enGB} {...props} value={value} onChange={(next) => { onChange(next); setValue(next); }} />
+          <FieldError match="valueMissing">Choose a due date.</FieldError>
+          <FieldError match="customError">Write a date.</FieldError>
+        </Field>
+      </form>
+    );
+  }
+
+  it('takes a typed date, names the input from its field and submits it', async () => {
+    const onChange = vi.fn();
+    render(<Typed required onChange={onChange} />);
+    await act(settle);
+    const input = screen.getByRole('textbox', { name: 'Due' });
+    await userEvent.type(input, '20/10/2026');
+    await userEvent.tab();
+    await act(settle);
+    expect(onChange).toHaveBeenLastCalledWith(new Date(2026, 9, 20));
+    const form = screen.getByRole<HTMLFormElement>('form');
+    expect([...new FormData(form).entries()]).toEqual([['due', '2026-10-20']]);
+    expect(form.checkValidity()).toBe(true);
+  });
+
+  it('focuses the input from the label, and holds up an empty or wrong one', async () => {
+    const onChange = vi.fn();
+    render(<Typed required onChange={onChange} max={new Date(2026, 9, 31)} />);
+    await act(settle);
+    await userEvent.click(screen.getByText('Due'));
+    const input = screen.getByRole('textbox', { name: 'Due' });
+    expect(input).toHaveFocus();
+    const form = screen.getByRole<HTMLFormElement>('form');
+    act(() => { expect(form.reportValidity()).toBe(false); });
+    await act(settle);
+    expect(screen.getByText('Choose a due date.')).toBeInTheDocument();
+    await userEvent.type(input, 'someday');
+    await userEvent.tab();
+    await act(settle);
+    act(() => { expect(form.reportValidity()).toBe(false); });
+    await act(settle);
+    expect(screen.getByText('Write a date.')).toBeInTheDocument();
+    expect(onChange.mock.calls.filter(([date]) => date)).toEqual([]);
+  });
+
+  it('opens the calendar from its button and clears back to the input', async () => {
+    const onChange = vi.fn();
+    render(<Typed clearable required onChange={onChange} />);
+    await openPicker('Choose date');
+    await userEvent.click(dayCell(15));
+    await act(settle);
+    expect(onChange.mock.lastCall?.[0]?.getDate()).toBe(15);
+    expect(screen.queryByText('Choose a due date.')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    await act(settle);
+    expect(onChange).toHaveBeenLastCalledWith(undefined);
+    expect(screen.getByRole('textbox', { name: 'Due' })).toHaveFocus();
+  });
+
+  it('clears the error of a field without a name once a day is picked', async () => {
+    function Host() {
+      const [value, setValue] = useState<Date | undefined>();
+      return (
+        <form aria-label="Invoice">
+          <Field>
+            <FieldLabel>Due</FieldLabel>
+            <DatePicker allowInput required value={value} onChange={setValue} />
+            <FieldError match="valueMissing">Choose a due date.</FieldError>
+          </Field>
+        </form>
+      );
+    }
+    render(<Host />);
+    await act(settle);
+    const form = screen.getByRole<HTMLFormElement>('form');
+    act(() => { expect(form.reportValidity()).toBe(false); });
+    await act(settle);
+    expect(screen.getByText('Choose a due date.')).toBeInTheDocument();
+    await openPicker('Choose date');
+    await userEvent.click(dayCell(15));
+    await act(settle);
+    expect(form.checkValidity()).toBe(true);
+    expect(screen.queryByText('Choose a due date.')).toBeNull();
+  });
+
+  it('types both ends of a range, each with its name', async () => {
+    const onChange = vi.fn<(range: DateRange | undefined) => void>();
+    render(
+      <DatePicker mode="range" allowInput aria-label="Stay" locale={enGB} onChange={onChange}
+        value={{ from: new Date(2026, 9, 5), to: new Date(2026, 9, 8) }} />,
+    );
+    await act(settle);
+    const group = within(screen.getByRole('group', { name: 'Stay' }));
+    expect(group.getByRole('textbox', { name: 'Start date' })).toHaveValue('05/10/2026');
+    const end = group.getByRole('textbox', { name: 'End date' });
+    await userEvent.clear(end);
+    await userEvent.type(end, '12/10/2026{Enter}');
+    await act(settle);
+    expect(onChange.mock.lastCall?.[0]).toEqual({ from: new Date(2026, 9, 5), to: new Date(2026, 9, 12) });
+  });
+
+  it('names a lone input, and keeps the button for other units and triggers', () => {
+    const view = render(<DatePicker allowInput onChange={vi.fn()} />);
+    expect(screen.getByRole('textbox', { name: 'Choose date' })).toBeInTheDocument();
+    view.rerender(<DatePicker allowInput granularity="month" onChange={vi.fn()} />);
+    expect(screen.queryByRole('textbox')).toBeNull();
+    view.rerender(<DatePicker allowInput onChange={vi.fn()}>Pick</DatePicker>);
+    expect(screen.queryByRole('textbox')).toBeNull();
   });
 });

@@ -13,11 +13,12 @@ import {
   endOfWeek,
   type Locale,
 } from 'date-fns';
-import { firstDayOfWeek } from '@ui-sdk/core/date';
+import { datePattern, firstDayOfWeek } from '@ui-sdk/core/date';
 import {
   DatePicker as DatePickerPrimitive,
   DatePickerClear,
   DatePickerContent,
+  DatePickerInput,
   DatePickerPreset,
   DatePickerTrigger,
   createDatePickerController,
@@ -46,6 +47,7 @@ import { fromISODate, toISODate } from './iso-date';
 import { useUiLabels, useComponentLabels } from '../../labels/ui-labels-context';
 import { CalendarNavigationContext } from '../../internal/calendar-navigation';
 import { useDocumentBody } from '../../internal/use-document-body';
+import { segmentedInputClassName } from '../../internal/segmented-input-class-names';
 import { useFieldTrigger } from '../../internal/use-field-trigger';
 import { CalendarMonths, type DateMatchers } from '../../parts/calendar';
 import { Button } from '../../parts/button';
@@ -98,6 +100,10 @@ export interface DatePickerLabels {
   month?: string;
   /** Accessible name of the year select in the popup. Default: `Year`. */
   year?: string;
+  /** Accessible name of the first input when `allowInput` is on for a range. Default: `Start date`. */
+  start?: string;
+  /** Accessible name of the second input when `allowInput` is on for a range. Default: `End date`. */
+  end?: string;
   /** Accessible name of the list of `presets`. Default: `Presets`. */
   presets?: string;
 }
@@ -183,6 +189,13 @@ interface DatePickerBaseProps {
   yearRange?: DatePickerYearRange;
   /** Number each week of the day calendar. See `Calendar`. */
   showWeekNumbers?: boolean;
+  /**
+   * Type the date, or both ends of a range, in the language's short form, with a button beside it
+   * for the calendar. Text that isn't a date, or is one that can't be picked, stays invalid and holds
+   * up the form. Needs the day calendar: a week, month or year `granularity` and a custom trigger
+   * leave it out.
+   */
+  allowInput?: boolean;
   /** Number of months to render. Defaults to 1 (single) / 2 (range). */
   numberOfMonths?: number;
   /** Popover alignment relative to the trigger. Default: `start`. */
@@ -259,6 +272,11 @@ function toPickerValue(props: DatePickerProps): DatePickerValue {
     return [toISODate(from), toISODate(props.value?.to ?? from)];
   }
   return props.value ? toISODate(props.value) : null;
+}
+
+/** Whether single days are picked, not whole periods. */
+function hasDays(granularity: DatePickerGranularity | undefined): boolean {
+  return !granularity || granularity === 'day';
 }
 
 function formatSingle(date: Date, locale?: Locale): string {
@@ -462,6 +480,7 @@ export function DatePicker(props: DatePickerProps) {
     showToday = false,
     showMonthYearSelect = false,
     showWeekNumbers = false,
+    allowInput = false,
     yearRange,
     numberOfMonths,
     align = 'start',
@@ -504,6 +523,7 @@ export function DatePicker(props: DatePickerProps) {
   };
 
   const [controller] = useState(createDatePickerController);
+  const inputBoxRef = useRef<HTMLDivElement>(null);
   const selected = hasValue(props);
   const Icon = slots?.icon ?? CalendarIcon;
   const usesPeriodDropdown = granularity === 'month' || granularity === 'year';
@@ -513,7 +533,8 @@ export function DatePicker(props: DatePickerProps) {
   const years = getYears(yearRange);
   const navUnit = navigationUnit ?? granularity ?? 'day';
   // A whole period may hold unavailable days: they only limit what can be pressed.
-  const unavailable = !granularity || granularity === 'day' ? props.unavailable : undefined;
+  const unavailable = hasDays(granularity) ? props.unavailable : undefined;
+  const typed = allowInput && hasDays(granularity) && children == null;
   const handleValueChange = (next: DatePickerValue) => {
     if (props.mode === 'range') {
       const range: DateRange | undefined = Array.isArray(next)
@@ -668,8 +689,67 @@ export function DatePicker(props: DatePickerProps) {
     classNames?.navButton,
   );
 
+  const renderInput = () => {
+    const range = props.mode === 'range';
+    const fieldNames = field.props['aria-labelledby']?.split(' ').filter((id) => id !== field.props.id).join(' ');
+    const placeholder = body || locale
+      ? datePattern(locale?.code ?? (body?.ownerDocument.documentElement.lang || undefined)).placeholder
+      : undefined;
+    const inputProps = {
+      placeholder,
+      'aria-required': required || undefined,
+      className:
+        'w-[11.5ch] min-w-0 bg-transparent outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed',
+    };
+    const named = field.inField || props.id || props['aria-labelledby'];
+    return (
+      <div
+        ref={inputBoxRef}
+        {...(range
+          ? { role: 'group', 'aria-label': props['aria-label'], 'aria-labelledby': props['aria-label'] ? undefined : fieldNames }
+          : {})}
+        className={cn(
+          segmentedInputClassName,
+          'w-fit gap-1 py-0 pe-1',
+          variant === 'pill' && 'h-8 rounded-full text-sm',
+          disabled && 'cursor-not-allowed opacity-50',
+          classNames?.trigger,
+          selected ? classNames?.triggerSelected : classNames?.triggerEmpty,
+          !hasControls && className,
+        )}
+        data-slot="date-picker-input"
+      >
+        <DatePickerInput
+          {...inputProps}
+          id={props.id}
+          aria-label={range ? labels.start : (props['aria-label'] ?? (named ? undefined : chooseLabel))}
+          aria-labelledby={range ? undefined : props['aria-labelledby']}
+          aria-describedby={props['aria-describedby']}
+        />
+        {range ? (
+          <>
+            <span className="text-muted-foreground" aria-hidden="true">
+              –
+            </span>
+            <DatePickerInput {...inputProps} end aria-label={labels.end} aria-describedby={props['aria-describedby']} />
+          </>
+        ) : null}
+        <DatePickerTrigger
+          ref={triggerRef}
+          render={<Button type="button" variant="ghost" size="sm" />}
+          className="h-7 w-7 shrink-0 rounded p-0"
+          aria-label={selected ? `${chooseLabel}, ${triggerLabel}` : chooseLabel}
+        >
+          <Icon className={cn('h-4 w-4 opacity-70', classNames?.icon)} data-slot="date-picker-icon" />
+        </DatePickerTrigger>
+      </div>
+    );
+  };
+
   // A custom trigger is named by its own content or label: the empty one clears UI SDK's English default.
-  const trigger = isValidElement<{ 'aria-label'?: string }>(children) ? (
+  const trigger = typed ? (
+    renderInput()
+  ) : isValidElement<{ 'aria-label'?: string }>(children) ? (
     <DatePickerTrigger {...field.props} render={children} aria-label={field.props['aria-label'] ?? children.props['aria-label'] ?? ''} />
   ) : (
     <DatePickerTrigger
@@ -720,6 +800,8 @@ export function DatePicker(props: DatePickerProps) {
       disabled={disabled}
       readOnly={readOnly}
       unavailable={props.unavailable}
+      // `required` follows the value here too: without a name the picker has no form input to tell a `Field` of a pressed day.
+      required={typed && required && !selected}
       name={props.name}
       startName={props.mode === 'range' ? props.startName : undefined}
       endName={props.mode === 'range' ? props.endName : undefined}
@@ -732,7 +814,7 @@ export function DatePicker(props: DatePickerProps) {
       className="contents"
     >
       {trigger}
-      {required && !disabled && !readOnly ? (
+      {required && !typed && !disabled && !readOnly ? (
         // A button can't be required, so this one holds the constraint and passes the focus on.
         // `required` follows the value, which is how a `Field` notices that it was filled.
         <select
@@ -753,7 +835,7 @@ export function DatePicker(props: DatePickerProps) {
           // Keeps its place while empty, so the buttons beside it don't move.
           className={cn(navButtonClassName, 'data-[empty]:invisible', classNames?.clearButton)}
           aria-label={labels.clear}
-          onClick={() => triggerRef.current?.focus()}
+          onClick={typed ? undefined : () => triggerRef.current?.focus()}
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </DatePickerClear>
@@ -762,6 +844,7 @@ export function DatePicker(props: DatePickerProps) {
         align={align}
         sideOffset={4}
         aria-label={chooseLabel}
+        anchor={typed ? { getBoundingClientRect: () => inputBoxRef.current?.getBoundingClientRect() ?? new DOMRect() } : undefined}
         className={cn(
           'm-0 rounded-md border bg-popover p-0 text-popover-foreground shadow-md outline-none transition-[opacity,scale] duration-150 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 motion-reduce:transition-none',
           classNames?.content,

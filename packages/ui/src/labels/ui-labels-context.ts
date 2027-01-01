@@ -298,6 +298,8 @@ export const DEFAULT_UI_LABELS: UiLabels = {
     clear: 'Clear',
     month: 'Month',
     year: 'Year',
+    start: 'Start date',
+    end: 'End date',
     presets: 'Presets',
   },
   dataTable: {
